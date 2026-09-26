@@ -2880,4 +2880,6 @@
     <string name="l10n_app_changelog_sync_status_that_stays_visible_fddeede7">Status synchronizacji pozostaje widoczny</string>
     <string name="l10n_app_changelog_a_quieter_sync_status_2143a1db">Bardziej dyskretny stan synchronizacji</string>
     <string name="l10n_app_changelog_more_reliable_battery_alerts_and_imports_1a0aa6ef">Niezawodniejsze alerty baterii i importy</string>
+    <string name="settings_oura_met_calories_title">Kalorie aktywne ze strumienia MET pierścienia</string>
+    <string name="settings_oura_met_calories_caption">Używa udokumentowanej metody Oura: intensywność każdej minuty powyżej 1,5 MET, według standardowej stawki MET dla Twojej wagi, dodatkowo do energii spoczynkowej za minuty zgłoszone przez pierścień. To szacunek, nie pomiar — w dniu bez zarejestrowanego treningu zgadza się z wartością samej aplikacji Oura (Oura przelicza minuty zarejestrowanego treningu według typu aktywności, czego NOOP nie robi), a dzień, którego pierścień nie pokrył w co najmniej połowie, nie pokazuje żadnej liczby zamiast zgadywania. Włączenie rozpoczyna też zapisywanie próbek MET pierścienia na tym urządzeniu; nigdy nie zasila oceny regeneracji ani choroby. Domyślnie wyłączone.</string>
 </resources>
