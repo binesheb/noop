@@ -1,0 +1,148 @@
+# Implementation Roadmap
+
+> **Authority:** This is the canonical implementation and governance roadmap for the independent `binesheb/noop` distribution. It does not represent upstream `ryanbr/noop` plans or decisions. Preserve upstream ownership, attribution, notices, and license.
+>
+> **Assessment state:** Documentation baseline established from the repository README and `docs/INDEPENDENT_MAINTENANCE.md`. A complete source/CI/dependency audit has not yet been performed in this run. Uninspected controls remain **NOT ASSESSED**; no certification or compliance claim is made.
+
+## 1. Scope and lifecycle
+
+NOOP is a local-first, multi-platform companion for supported wearable devices. The documented architecture includes Swift packages and macOS/iOS clients, a Kotlin Android client, Bluetooth protocol handling, local SQLite persistence, importers, analytics, and optional integrations. The product's stated privacy boundary is on-device processing by default, with optional network features documented separately.
+
+Lifecycle: requirements and protocol research → design/ADR → implementation → automated verification → platform/hardware validation → signed/reproducible release where feasible → supported maintenance and security response. This roadmap governs the independent distribution only.
+
+## 2. Requirements and traceability
+
+The README is the current product overview and feature inventory; `docs/SCOPE.md`, `docs/PRIVACY_SECURITY.md`, `docs/PROTOCOL.md`, platform build guides, and release notes are supporting normative sources where applicable. There is no separately verified PRD in the material inspected for this update.
+
+| Requirement area | Source of truth | Implementation / verification trace |
+|---|---|---|
+| Supported devices and protocol behavior | `docs/PROTOCOL.md`, protocol package docs | Protocol decoders, fixtures, compatibility tests |
+| Local persistence and analytics | README architecture; package docs | `WhoopStore`, `StrandAnalytics`, migration and calculation tests |
+| Imports and exports | README; importer docs | `StrandImport`, fixture-based parser tests |
+| Privacy and network behavior | `docs/PRIVACY_SECURITY.md` | Per-feature data-flow review and opt-in/default tests |
+| Platform behavior | `docs/BUILD.md`, `docs/IOS.md`, platform docs | Platform CI plus physical-device smoke tests |
+| Distribution and updates | `docs/INDEPENDENT_MAINTENANCE.md`, release notes | Release workflow and artifact/install verification |
+
+Maintain a stable requirement ID for each new normative requirement and link its implementation, tests, and release evidence. Record contradictions rather than silently choosing between documents.
+
+## 3. Architecture and decisions
+
+Documented architecture boundaries:
+- Protocol packages decode BLE frames and device-specific data.
+- Store layer owns local SQLite persistence and schema migrations.
+- Analytics layer performs local calculations and should remain deterministic and testable.
+- Import layer parses user-provided exports.
+- Platform applications own UI, Bluetooth lifecycle, permissions, and platform integrations.
+
+Maintain ADRs for changes to trust boundaries, cryptography/key storage, protocol compatibility, database schema, network egress, update/release mechanisms, and cross-platform parity. Each ADR records context, decision, alternatives, consequences, security/privacy impact, and migration/rollback.
+
+## 4. Prioritized phased milestones
+
+Owners are **UNASSIGNED** unless explicitly recorded in repository governance. Dates are intentionally not invented.
+
+| ID | Priority / phase | Deliverable and dependency | Owner | Status | Acceptance criteria |
+|---|---|---|---|---|---|
+| R-001 | P0 Governance baseline | Confirm PRD/spec index and link all canonical documents; depends on doc inventory | Unassigned | IN PROGRESS | One authoritative roadmap; every normative doc linked; requirements trace to tests |
+| R-002 | P0 Security baseline | Complete source-level threat model and security review; depends on source/CI inventory | Unassigned | NOT ASSESSED | Findings have IDs, evidence, CWE, severity, remediation, tests, residual risk |
+| R-003 | P0 Privacy boundary | Reconcile README claims with `PRIVACY_SECURITY.md`, platform code, telemetry/update/network paths | Unassigned | NOT ASSESSED | Every network path has purpose, destination, payload, trigger, consent/default, retention |
+| R-004 | P1 Protocol reliability | Maintain device/firmware compatibility matrix and protocol fixtures | Unassigned | NOT ASSESSED | Supported claims backed by reproducible fixture and hardware evidence |
+| R-005 | P1 Data integrity | Verify SQLite migrations, import idempotency, backup/export and recovery behavior | Unassigned | NOT ASSESSED | Migration tests, corruption/error handling, restore test and data-integrity checks |
+| R-006 | P1 Platform parity | Track macOS, iOS, Android capability and limitation matrix | Unassigned | NOT ASSESSED | Every advertised feature has platform-specific tests or an explicit limitation |
+| R-007 | P1 Build and supply chain | Harden CI, dependency review, SBOM, provenance and artifact integrity | Unassigned | NOT ASSESSED | Least-privilege workflows; scans and SBOM attached to release; provenance/signing documented |
+| R-008 | P2 Release assurance | Reproducible release process, checksums, install/upgrade/rollback and hardware smoke tests | Unassigned | NOT ASSESSED | Release checklist evidence for each platform; failed/partial workflow cannot be announced |
+| R-009 | P2 Operations and support | Incident, vulnerability intake, support, deprecation and recovery runbooks | Unassigned | NOT ASSESSED | Named response path, supported-version policy, restore/rollback procedure and user notice |
+
+## 5. Security and privacy governance
+
+Baseline:
+- NIST SP 800-218 SSDF 1.1 (final); track SP 800-218 Rev. 1 / SSDF 1.2 as a draft until finalized.
+- OWASP ASVS 5.0.0 applies only to web/API surfaces if present; select Level 1 as a provisional baseline for low-risk public web/API functionality, Level 2 for authenticated or sensitive-data surfaces, and document exclusions. This is not a blanket certification.
+- OWASP Top 10 and relevant Cheat Sheets inform applicable application reviews.
+- CWE identifiers classify weaknesses.
+- SLSA and OpenSSF Scorecard guide build and supply-chain controls.
+- Apply relevant Apple, Android, Swift, Kotlin, SQLite, Bluetooth/BLE and OS vendor guidance. CIS benchmarks apply to any managed build/release infrastructure, not indiscriminately to end-user devices.
+
+For this native/embedded-adjacent product, prioritize BLE trust and pairing, parser bounds/robustness, local database protection, OS keychain/keystore use, export/import safety, optional AI/network data minimization, update integrity, permissions, diagnostics redaction, and dependency/CI integrity.
+
+### Finding register
+
+No new source-level finding is asserted from the limited material inspected in this update. Findings must use stable IDs and this schema:
+
+| Field | Required content |
+|---|---|
+| ID / status | Stable ID; NOT ASSESSED, OPEN, PLANNED, IN PROGRESS, BLOCKED, FIXED—UNVERIFIED, VERIFIED, ACCEPTED RISK |
+| Severity / confidence | Critical, High, Medium, Low, Informational; confidence High/Medium/Low |
+| Evidence | Exact file and line/section, commit/ref, reproducible observation |
+| Impact / assets | Confidentiality, integrity, availability, privacy; affected data/platform/release path |
+| Classification | Relevant CWE and mapped SSDF/OWASP/SLSA/CIS/vendor control |
+| Remediation | Specific change and linked roadmap task |
+| Verification | Test/scan/review evidence, reviewer and date; required before VERIFIED |
+| Residual risk | Remaining exposure and explicit acceptance authority where accepted |
+
+## 6. Test strategy and quality gates
+
+Required proportionate gates:
+1. Reproducible build or documented reproducibility limitation per platform.
+2. Unit tests for protocol parsing, analytics, persistence/migrations and importers.
+3. Integration tests for BLE/session lifecycle, database flows and optional integrations.
+4. Static analysis and language-native compiler/linter checks.
+5. Dependency/SCA and license review; pin and review dependency changes.
+6. Secret scanning and safe handling of test fixtures.
+7. IaC/container scanning only where those assets exist.
+8. SBOM per release; artifact provenance and signing where feasible.
+9. Least-privilege CI permissions, pinned third-party actions, protected branches and review.
+10. Release/rollback runbook and install/upgrade smoke test on supported platforms.
+11. Backup/export and restore test for stateful local data paths.
+
+Risk thresholds must account for legacy compatibility. Do not perform blanket dependency or protocol upgrades without compatibility tests and a rollback path.
+
+## 7. Deployment, rollback and release gates
+
+Use `docs/INDEPENDENT_MAINTENANCE.md` as the release-process authority. A release is ready only when version metadata agrees across platforms, the complete intended workflow succeeds, expected assets and checksums are present, release notes are accurate, install/upgrade smoke tests pass, and platform limitations are disclosed. Keep prior known-good artifacts and document downgrade/data-migration compatibility before recommending rollback. Never describe a source snapshot or tag as a verified binary release.
+
+## 8. Operations, observability and support
+
+Document user-visible diagnostics without collecting health data by default. Logs must avoid secrets, biometric payloads, auth keys, and unnecessary identifiers. Record supported platform/OS/firmware versions, known limitations, vulnerability reporting channel, incident triage, dependency update cadence, deprecation policy, and recovery/export guidance. Optional network features must be independently disableable where practical and reflected in the privacy inventory.
+
+## 9. Documentation map and maintenance
+
+- Product overview and feature claims: `README.md`
+- Scope and exclusions: `docs/SCOPE.md`
+- Protocol behavior: `docs/PROTOCOL.md` and device-specific protocol docs
+- Privacy/security and network inventory: `docs/PRIVACY_SECURITY.md`
+- Build and platform setup: `docs/BUILD.md`, `docs/IOS.md`, platform-specific docs
+- Independent ownership and release policy: `docs/INDEPENDENT_MAINTENANCE.md`
+- Release history: `CHANGELOG.md` and `docs/releases/`
+- This document: canonical implementation roadmap
+
+Update this roadmap whenever requirements, architecture, release workflow, security posture, or phase status changes. Link detailed plans rather than duplicating their task lists. Review status on each engineering audit.
+
+## 10. Risks and release gates
+
+| Risk | Mitigation / gate |
+|---|---|
+| Device firmware/protocol drift | Versioned fixtures, compatibility matrix, hardware validation; mark unsupported combinations explicitly |
+| Incorrect or overconfident health-derived metrics | Clearly label approximations and non-medical status; validate algorithms and avoid clinical claims |
+| Sensitive biometric data exposure | Local-first defaults, explicit opt-in, data minimization, redacted diagnostics, documented exports |
+| Optional AI/network feature scope creep | Explicit consent, endpoint/payload inventory, key storage and disable controls |
+| Cross-platform behavioral divergence | Shared requirement IDs, parity matrix and platform-specific regression tests |
+| Unsigned or unverifiable distribution | Document signing/notarization limitations, publish checksums/provenance where feasible, disclose warnings accurately |
+| Database migration/data loss | Migration fixtures, export/backup guidance, restore and downgrade tests |
+
+## 11. Standards references
+
+- NIST SP 800-218 SSDF 1.1: https://csrc.nist.gov/pubs/sp/800/218/final
+- NIST SP 800-218 Rev. 1 initial public draft (not final): https://csrc.nist.gov/pubs/sp/800/218/r1/ipd
+- OWASP ASVS 5.0.0: https://asvs.owasp.org/
+- OWASP Top 10: https://owasp.org/www-project-top-ten/
+- OWASP Cheat Sheet Series: https://cheatsheetseries.owasp.org/
+- CWE: https://cwe.mitre.org/
+- SLSA: https://slsa.dev/
+- OpenSSF Scorecard: https://scorecard.dev/
+- CIS Benchmarks: https://www.cisecurity.org/cis-benchmarks
+- Apple Platform Security: https://support.apple.com/guide/security/welcome/web
+- Android Security: https://source.android.com/docs/security
+
+## 12. Audit record
+
+- 2026-12-16: Created canonical roadmap from the available README and independent-maintenance policy. Source, tests, dependency manifests, workflows, platform configuration and release artifacts remain to be inspected; related controls are NOT ASSESSED until evidence is collected.
