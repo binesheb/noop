@@ -28,7 +28,7 @@ final class UpdateChecker: ObservableObject {
 
     @Published var state: State = .idle
 
-    private static let endpoint = URL(string: "https://api.github.com/repos/ryanbr/noop/releases/latest")!
+    static let releasesEndpoint = URL(string: "https://api.github.com/repos/binesheb/noop/releases/latest")!
 
     /// One release read. Shared by the button and the automatic check (#1659) so there is exactly one
     /// copy of the endpoint, the headers and the parsing — a second copy is how the two would drift into
@@ -41,7 +41,7 @@ final class UpdateChecker: ObservableObject {
 
     static func fetchLatest() async -> Release? {
         do {
-            var req = URLRequest(url: Self.endpoint, timeoutInterval: 12)
+            var req = URLRequest(url: Self.releasesEndpoint, timeoutInterval: 12)
             req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
             let (data, resp) = try await URLSession.shared.data(for: req)
             guard (resp as? HTTPURLResponse)?.statusCode == 200,
