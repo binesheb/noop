@@ -8,6 +8,17 @@ import XCTest
 /// result is worth a row in the Updates inbox.
 final class UpdateAvailabilityTests: XCTestCase {
 
+    /// The independent distribution must never poll the upstream maintainer's release feed.
+    @MainActor
+    func testReleaseFeedUsesTheIndependentFork() {
+        XCTAssertEqual(
+            UpdateChecker.releasesEndpoint.absoluteString,
+            "https://api.github.com/repos/binesheb/noop/releases/latest"
+        )
+        XCTAssertFalse(UpdateChecker.releasesEndpoint.absoluteString.contains("ryanbr/noop"))
+    }
+
+
     private let day = UpdateAvailability.checkInterval
 
     // MARK: - when it may look
