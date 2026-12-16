@@ -1,5 +1,6 @@
 package com.noop.update
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -10,6 +11,17 @@ import org.junit.Test
  * "1.10". Also covers the demo flavour's "-demo" suffix and a leading "v".
  */
 class UpdateCheckTest {
+
+    /** The independent distribution must never poll the upstream maintainer's release feed. */
+    @Test
+    fun releaseFeedUsesTheIndependentFork() {
+        assertEquals(
+            "https://api.github.com/repos/binesheb/noop/releases/latest",
+            UpdateCheck.ENDPOINT,
+        )
+        assertFalse(UpdateCheck.ENDPOINT.contains("ryanbr/noop"))
+    }
+
 
     @Test
     fun newer() {
