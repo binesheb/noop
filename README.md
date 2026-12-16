@@ -58,14 +58,14 @@ Pre-built apps you can run right now:
 
 <p>
   <a href="https://github.com/binesheb/noop/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/binesheb/noop?style=flat-square"></a>
-  <img alt="Released" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fryanbr%2Fnoop%2Fmain%2Fdocs%2Fstats%2Freleased.json&style=flat-square">
+  <img alt="Latest release date" src="https://img.shields.io/github/release-date/binesheb/noop?style=flat-square">
 </p>
 
 | Platform | Build | Notes |
 |---|---|---|
-| **macOS** | `NOOP.app` (see [Releases](https://github.com/binesheb/noop/releases)) | Apple Silicon + Intel. Drag to Applications. Not notarized — see **First launch on macOS** below. _(A Homebrew cask isn't currently published for this fork — grab the `.app` from Releases.)_ |
-| **Android** | `NOOP-full.apk` (see [Releases](https://github.com/binesheb/noop/releases)) | The full app. `minSdk 26` (Android 8+). Sideload — enable "install unknown apps". Blocked by Play Protect? See **Installing on Android** below. |
-| **iOS** | **AltStore / SideStore source** (recommended — one-tap install + auto-updates): add `https://raw.githubusercontent.com/binesheb/noop/main/altstore-source.json` as a source. Or a **direct** [`NOOP-vX-ios.ipa`](https://github.com/binesheb/noop/releases) download. | The `.ipa` is unsigned; **you** sign it on your iPhone with your own free Apple ID (no App Store, no developer account — NOOP stays anonymous). Re-signs every 7 days (AltStore/SideStore automates it). See [docs/IOS.md](docs/IOS.md). Or build from source in Xcode. |
+| **macOS** | `NOOP-macos-vX.Y.Z.zip` (see [Releases](https://github.com/binesheb/noop/releases)) | Universal Apple Silicon + Intel app. Unzip, then right-click → Open. Not notarized — see **First launch on macOS** below. Installs beside the official app. |
+| **Android** | `NOOP-android-vX.Y.Z.apk` (see [Releases](https://github.com/binesheb/noop/releases)) | Staging build (`com.noop.whoop.staging`), `minSdk 26` (Android 8+). Sideload — enable "install unknown apps". Installs beside the official app. Blocked by Play Protect? See **Installing on Android** below. |
+| **iOS** | **AltStore / SideStore source** (recommended — one-tap install + auto-updates): add `https://raw.githubusercontent.com/binesheb/noop/main/altstore-source.json` as a source. Or download [`NOOP-ios-unsigned-vX.Y.Z.ipa`](https://github.com/binesheb/noop/releases). | The `.ipa` is unsigned; **you** sign it with AltStore, SideStore or Sideloadly. Important: this build uses the production bundle ID, so installing it replaces an installed official NOOP app and uses its data. Back up first. Re-signing is required periodically. See [docs/IOS.md](docs/IOS.md). |
 
 > **First launch on macOS.** NOOP is **not notarized** by Apple — notarization needs a paid Apple
 > Developer ID tied to a real identity, which doesn't fit an anonymous, free project. The app *is*
