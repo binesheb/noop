@@ -157,5 +157,12 @@ final class UpdateAvailabilityTests: XCTestCase {
         UserDefaults.standard.set(true, forKey: key)
         XCTAssertTrue(UpdateWatch.isEnabled)
     }
-}
 
+    @MainActor
+    func testUpdateCheckerUsesIndependentForkReleaseFeed() {
+        XCTAssertEqual(
+            UpdateChecker.releasesEndpoint.absoluteString,
+            "https://api.github.com/repos/binesheb/noop/releases/latest"
+        )
+    }
+}
