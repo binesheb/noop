@@ -861,7 +861,10 @@ object WearableExportImporter {
         if (!name.endsWith(".json")) return false
         val hints = listOf("sleep", "heart", "rate", "step", "stress", "activit", "readiness", "wellness",
             "rhr", "oura", "calorie", "spo2", "respiration", "temperature", "biometric", "summarizedactivities", "di_connect")
-        return hints.any { name.contains(it) }
+        if (hints.any { name.contains(it) }) return true
+        // Date-only daily exports have no filename hint; use the same bounded content probe
+        // as brand detection so wellness JSON reaches the parser without admitting arbitrary JSON.
+        return brandFromJsonShape(data) != null
     }
 
 

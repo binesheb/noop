@@ -278,7 +278,11 @@ public struct WearableExportImporter {
         let hints = ["sleep", "heart", "rate", "step", "stress", "activit", "readiness",
                      "wellness", "rhr", "oura", "calorie", "spo2", "respiration", "temperature",
                      "biometric", "summarizedactivities", "di_connect"]
-        return hints.contains(where: { name.contains($0) })
+        if hints.contains(where: { name.contains($0) }) { return true }
+        // Date-only daily exports (for example "2026-07-17.json") have no filename hint.
+        // Reuse the bounded JSON-shape probe used by brand detection so recognized wellness data
+        // reaches the parser while unrelated JSON remains filtered out.
+        return brandFromJSONShape(data) != nil
     }
 
     // MARK: - Summary
