@@ -39,22 +39,17 @@ struct GlobalSyncProgressView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 7) {
                         Image(systemName: "arrow.triangle.2.circlepath")
-                        Text("Syncing strap history")
+                        Text(SyncActivityCopy.syncing(chunks: chunks, pagesBehind: pagesBehind).status)
                             .font(.system(size: 11, weight: .semibold))
+                            .monospacedDigit()
                         Spacer(minLength: 8)
-                        if chunks > 0 {
-                            Text(String(localized: "\(chunks) chunks received"))
-                                .font(.system(size: 10, weight: .medium, design: .rounded))
-                                .monospacedDigit()
-                                .foregroundStyle(StrandPalette.textSecondary)
-                        }
                     }
                     ProgressView()
                         .progressViewStyle(.linear)
                         .tint(StrandPalette.accent)
                         .accessibilityLabel("Syncing strap history")
-                    if let pagesBehind {
-                        Text("\(pagesBehind) pages behind at connect")
+                    if let detail = SyncActivityCopy.syncing(chunks: chunks, pagesBehind: pagesBehind).detail {
+                        Text(detail)
                             .font(.system(size: 10))
                             .foregroundStyle(StrandPalette.textSecondary)
                     }
@@ -82,9 +77,7 @@ struct GlobalSyncProgressView: View {
     }
 
     private func syncingAccessibilityLabel(chunks: Int, pagesBehind: Int?) -> String {
-        var parts = [String(localized: "Syncing strap history")]
-        if chunks > 0 { parts.append(String(localized: "\(chunks) chunks received")) }
-        if let pagesBehind { parts.append(String(localized: "\(pagesBehind) pages behind at connect")) }
-        return parts.joined(separator: ", ")
+        let line = SyncActivityCopy.syncing(chunks: chunks, pagesBehind: pagesBehind)
+        return [line.status, line.detail].compactMap { $0 }.joined(separator: ", ")
     }
 }
