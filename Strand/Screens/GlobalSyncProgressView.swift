@@ -37,20 +37,20 @@ struct GlobalSyncProgressView: View {
                 HStack(spacing: 8) {
                     switch displayedState {
                     case let .syncing(chunks, pagesBehind):
+                        let copy = SyncActivityCopy.syncing(chunks: chunks, pagesBehind: pagesBehind)
                         Image(systemName: "arrow.triangle.2.circlepath")
                             .foregroundStyle(StrandPalette.accent)
-                        Text(SyncActivityCopy.syncing(chunks: chunks, pagesBehind: pagesBehind).status)
+                        Text([copy.status, copy.detail].compactMap { $0 }.joined(separator: " · "))
                             .font(.system(size: 11, weight: .semibold))
                             .monospacedDigit()
                             .lineLimit(1)
+                            .accessibilityLabel(syncingAccessibilityLabel(chunks: chunks, pagesBehind: pagesBehind))
                         Spacer(minLength: 4)
                         ProgressView()
                             .progressViewStyle(.linear)
                             .tint(StrandPalette.accent)
                             .frame(width: 52)
                             .accessibilityLabel("Syncing strap history")
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(syncingAccessibilityLabel(chunks: chunks, pagesBehind: pagesBehind))
                     case .pending:
                         Image(systemName: "clock.arrow.circlepath")
                             .foregroundStyle(StrandPalette.textSecondary)
