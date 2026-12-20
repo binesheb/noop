@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.0.0"
+    const val CURRENT_VERSION = "12.1.1"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.1.1",
+            title = uiString(R.string.l10n_app_changelog_updates_now_come_from_the_independent_95d4e0f8),
+            date = "December 2026",
+            items = listOf(
+                "**Your update source is now independent.** NOOP checks for new releases from [binesheb/noop](https://github.com/binesheb/noop), rather than [ryanbr/noop](https://github.com/ryanbr/noop). Existing installations of this independent build will now discover updates published by this project. The check reads public GitHub release information only; it does not upload your health data or personal data.",
+            ),
+        ),
         Release(
             version = "12.0.0",
             title = uiString(R.string.l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3),

@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.0.0"
+    static let currentVersion = "12.1.1"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,14 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.1.1",
+            title: "Updates now come from the independent NOOP release",
+            date: "December 2026",
+            items: [
+                "**Your update source is now independent.** NOOP checks for new releases from [binesheb/noop](https://github.com/binesheb/noop), rather than [ryanbr/noop](https://github.com/ryanbr/noop). Existing installations of this independent build will now discover updates published by this project. The check reads public GitHub release information only; it does not upload your health data or personal data.",
+            ]
+        ),
         Release(
             version: "12.0.0",
             title: "Today your way, heart rate any app can read, and Italian",
