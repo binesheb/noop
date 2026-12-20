@@ -1001,6 +1001,28 @@ private fun GlobalSyncProgressIndicator(
     modifier: Modifier = Modifier,
 ) {
     if (state == GlobalSyncProgressState.Hidden) return
+    val pendingLabel = stringResource(R.string.global_sync_pending_notice)
+    val syncLabel = when (state) {
+        is GlobalSyncProgressState.Syncing -> {
+            val chunks = state.chunks
+            val pages = state.pagesBehindAtConnect
+            val chunksText = if (chunks > 0) {
+                pluralStringResource(R.plurals.sync_chip_chunks_count, chunks, chunks)
+            } else null
+            val pagesText = pages?.let {
+                pluralStringResource(R.plurals.sync_chip_pages_behind_count, it, it)
+            }
+            when {
+                chunksText != null && pagesText != null ->
+                    stringResource(R.string.l10n_today_screen_sync_chip_syncing_pages_desc_ad763b39, chunksText, pagesText)
+                chunksText != null ->
+                    stringResource(R.string.l10n_today_screen_sync_chip_syncing_desc_92daf60c, chunksText)
+                else -> stringResource(R.string.fgs_title_syncing)
+            }
+        }
+        GlobalSyncProgressState.Pending -> pendingLabel
+        GlobalSyncProgressState.Hidden -> ""
+    }
     Surface(
         modifier = modifier,
         color = Palette.surfaceBase.copy(alpha = 0.97f),
@@ -1008,52 +1030,21 @@ private fun GlobalSyncProgressIndicator(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
-                .semantics {
-                    contentDescription = when (state) {
-                        is GlobalSyncProgressState.Syncing -> buildString {
-                            append("Syncing strap history")
-                            if (state.chunks > 0) append(", ${state.chunks} chunks received")
-                            state.pagesBehindAtConnect?.let { append(", $it pages behind at connect") }
-                        }
-                        GlobalSyncProgressState.Pending -> "History updates pending; displayed data may be incomplete"
-                        GlobalSyncProgressState.Hidden -> ""
-                    }
-                },
+                .semantics { contentDescription = syncLabel },
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             when (state) {
                 is GlobalSyncProgressState.Syncing -> {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.fgs_title_syncing), style = NoopType.label, color = Palette.textPrimary)
-                        Spacer(Modifier.weight(1f))
-                        if (state.chunks > 0) {
-                            Text(
-                                pluralStringResource(R.plurals.sync_chip_chunks_count, state.chunks, state.chunks) + " received",
-                                style = NoopType.label,
-                                color = Palette.textSecondary,
-                            )
-                        }
-                    }
+                    Text(syncLabel, style = NoopType.label, color = Palette.textPrimary)
                     // The strap exposes no reliable total, so this stays indeterminate (never a fake %).
                     LinearProgressIndicator(
                         modifier = Modifier.fillMaxWidth().height(3.dp),
                         color = Palette.accent,
                         trackColor = Palette.textTertiary.copy(alpha = 0.25f),
                     )
-                    state.pagesBehindAtConnect?.let { pages ->
-                        Text(
-                            pluralStringResource(R.plurals.sync_chip_pages_behind_count, pages, pages),
-                            style = NoopType.label,
-                            color = Palette.textSecondary,
-                        )
-                    }
                 }
                 GlobalSyncProgressState.Pending -> {
-                    Text(
-                        stringResource(R.string.global_sync_pending_notice),
-                        style = NoopType.label,
-                        color = Palette.textPrimary,
-                    )
+                    Text(pendingLabel, style = NoopType.label, color = Palette.textPrimary)
                 }
                 GlobalSyncProgressState.Hidden -> Unit
             }
