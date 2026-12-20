@@ -62,15 +62,23 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -509,6 +517,10 @@ object BottomBarStyleStore {
 @Composable
 fun AppRoot(viewModel: AppViewModel = viewModel()) {
     val nav = rememberNavController()
+    val live by viewModel.live.collectAsState()
+    val syncProgress = remember(live.backfilling, live.syncChunksThisSession, live.pagesBehindAtConnect, live.historyPendingSync) {
+        GlobalSyncProgressState.resolve(live.backfilling, live.syncChunksThisSession, live.pagesBehindAtConnect, live.historyPendingSync)
+    }
 
     val backStack by nav.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
@@ -957,6 +969,80 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                     BottomBarStyleStore.barHeight = with(density) { it.height.toDp() }
                 },
         )
+
+        // App-wide sync status is drawn above every NavHost destination. It is outside
+        // individual screens and does not reserve content space or intercept touches.
+        GlobalSyncProgressIndicator(
+            state = syncProgress,
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.statusBars),
+        )
+    }
+}
+
+@Composable
+private fun GlobalSyncProgressIndicator(
+    state: GlobalSyncProgressState,
+    modifier: Modifier = Modifier,
+) {
+    if (state == GlobalSyncProgressState.Hidden) return
+    Surface(
+        modifier = modifier,
+        color = Palette.surfaceBase.copy(alpha = 0.97f),
+        tonalElevation = 0.dp,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
+                .semantics {
+                    contentDescription = when (state) {
+                        is GlobalSyncProgressState.Syncing -> buildString {
+                            append("Syncing strap history")
+                            if (state.chunks > 0) append(", ${state.chunks} chunks received")
+                            state.pagesBehindAtConnect?.let { append(", $it pages behind at connect") }
+                        }
+                        GlobalSyncProgressState.Pending -> "History updates pending; displayed data may be incomplete"
+                        GlobalSyncProgressState.Hidden -> ""
+                    }
+                },
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            when (state) {
+                is GlobalSyncProgressState.Syncing -> {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.fgs_title_syncing), style = NoopType.label, color = Palette.textPrimary)
+                        Spacer(Modifier.weight(1f))
+                        if (state.chunks > 0) {
+                            Text(
+                                pluralStringResource(R.plurals.sync_chip_chunks_count, state.chunks, state.chunks) + " received",
+                                style = NoopType.label,
+                                color = Palette.textSecondary,
+                            )
+                        }
+                    }
+                    // The strap exposes no reliable total, so this stays indeterminate (never a fake %).
+                    LinearProgressIndicator(
+                        modifier = Modifier.fillMaxWidth().height(3.dp),
+                        color = Palette.accent,
+                        trackColor = Palette.textTertiary.copy(alpha = 0.25f),
+                    )
+                    state.pagesBehindAtConnect?.let { pages ->
+                        Text(
+                            pluralStringResource(R.plurals.sync_chip_pages_behind_count, pages, pages),
+                            style = NoopType.label,
+                            color = Palette.textSecondary,
+                        )
+                    }
+                }
+                GlobalSyncProgressState.Pending -> {
+                    Text(
+                        stringResource(R.string.global_sync_pending_notice),
+                        style = NoopType.label,
+                        color = Palette.textPrimary,
+                    )
+                }
+                GlobalSyncProgressState.Hidden -> Unit
+            }
+        }
     }
 }
 
