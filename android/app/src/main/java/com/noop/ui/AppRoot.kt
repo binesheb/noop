@@ -976,7 +976,7 @@ private fun GlobalSyncProgressHost(
         }.distinctUntilChanged()
     }
     val state by syncProgressFlow.collectAsState(initial = GlobalSyncProgressState.Hidden)
-    var displayedState by remember { mutableStateOf(GlobalSyncProgressState.Hidden) }
+    var displayedState by remember { mutableStateOf<GlobalSyncProgressState>(GlobalSyncProgressState.Hidden) }
     LaunchedEffect(state) {
         if (state != GlobalSyncProgressState.Hidden) {
             displayedState = state
