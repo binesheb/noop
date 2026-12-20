@@ -1001,7 +1001,8 @@ private fun GlobalSyncProgressIndicator(
     modifier: Modifier = Modifier,
 ) {
     if (state == GlobalSyncProgressState.Hidden) return
-    val pendingLabel = stringResource(R.string.global_sync_pending_notice)
+    val pendingLabel = stringResource(R.string.l10n_today_screen_pending_sync_cbe01f9e)
+    val incompleteLabel = stringResource(R.string.l10n_sleep_screen_may_be_incomplete_7230dc27)
     val syncLabel = when (state) {
         is GlobalSyncProgressState.Syncing -> {
             val chunks = state.chunks
@@ -1044,7 +1045,10 @@ private fun GlobalSyncProgressIndicator(
                     )
                 }
                 GlobalSyncProgressState.Pending -> {
-                    Text(pendingLabel, style = NoopType.label, color = Palette.textPrimary)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text(pendingLabel, style = NoopType.label, color = Palette.textPrimary)
+                        Text(incompleteLabel, style = NoopType.label, color = Palette.textSecondary)
+                    }
                 }
                 GlobalSyncProgressState.Hidden -> Unit
             }
