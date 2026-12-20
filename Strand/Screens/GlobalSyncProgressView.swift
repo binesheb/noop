@@ -1,4 +1,5 @@
 import SwiftUI
+import StrandDesign
 
 /// App-shell sync state. The strap protocol does not expose a reliable total record count,
 /// so the UI must never turn acknowledged chunks into a percentage.
@@ -38,7 +39,6 @@ struct GlobalSyncProgressView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 7) {
                         Image(systemName: "arrow.triangle.2.circlepath")
-                            .symbolEffect(.rotate, options: .repeating)
                         Text("Syncing strap history")
                             .font(.system(size: 11, weight: .semibold))
                         Spacer(minLength: 8)
