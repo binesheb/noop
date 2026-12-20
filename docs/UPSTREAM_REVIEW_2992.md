@@ -1,0 +1,70 @@
+# Upstream PR #2992 review — date-named wellness JSON import
+
+**Upstream PR:** [ryanbr/noop#2992](https://github.com/ryanbr/noop/pull/2992)  
+**Title:** `fix(import): let date-named wellness JSON reach brand detection`  
+**Author:** @coder-kuttappan  
+**Classification:** Bug fix  
+**Upstream base/head:** `2a1de7609843b095505274ad6fc811757210be80` / `8b45fcd5040236d3771da46b7229f2521667b99f`  
+**Review snapshot:** 2026-12-20
+
+## Problem and expected behaviour
+
+A valid wellness JSON export can be named only by date (for example `2026-07-17.json`). The import gate currently accepts JSON only when the filename contains one of a fixed set of wellness keywords. A date-only filename therefore gets discarded before the importer can inspect its content and detect Garmin/Fitbit/Oura data.
+
+Expected: accept date-named JSON only when the existing brand-shape detector recognizes its content; continue rejecting unrelated JSON and non-wellness files.
+
+## Upstream PR contents
+
+| Area | Upstream change | Review finding |
+|---|---|---|
+| Swift importer | After filename hints fail, call `brandFromJSONShape(data)`. | Reuses the same content probe already used for brand detection. |
+| Swift test | Date-named Garmin JSON is accepted; unrelated JSON is rejected. | Appropriate positive and negative regression assertions. |
+| Kotlin importer | Adds the same fallback using `brandFromJsonShape(data)`. | Required platform-parity twin. |
+| Kotlin test | Adds equivalent positive and negative assertions. | Appropriate twin test. |
+
+**Diff size:** 4 files, 31 additions, 3 deletions.  
+**Directly linked upstream issue:** none identified in the PR body or explicit references.
+
+## PR discussion and upstream verification
+
+- A reviewer noted that the initial Swift-only fix left the identical Android gate unfixed and requested the Kotlin twin.
+- The author replied that commit `8b45fcd5040236d3771da46b7229f2521667b99f` added the Kotlin fallback and matching test.
+- The author explicitly stated that Android tests had not been run locally because no Android toolchain was available.
+- The upstream PR had no review submissions or inline review threads in the inspected response. Its head commit status was pending with zero status checks at review time.
+- The description reports the Swift `StrandImport` package tests passing; this is author-reported, not independent verification by this fork.
+
+## Independent fork review
+
+The same defect was present in both current `binesheb/noop` importer gates:
+
+- `Packages/StrandImport/Sources/StrandImport/WearableExportImporter.swift`
+- `android/app/src/main/java/com/noop/ingest/WearableExportImporter.kt`
+
+The existing brand detectors already recognize the Garmin daily JSON shape using `calendarDate` together with `deepSleepSeconds` or `restingHeartRate`. Reusing those helpers keeps filename filtering and brand detection aligned; it avoids introducing a second schema detector.
+
+## Implementation in binesheb/noop
+
+Implemented directly on `main` (no feature branch created):
+
+| Commit | Change |
+|---|---|
+| [`a70b4cd`](https://github.com/binesheb/noop/commit/a70b4cd7d4591babf1dcfedde76a732fce6ac245) | Add content-probe fallback and paired Swift/Kotlin regression tests. |
+| [`467ae89`](https://github.com/binesheb/noop/commit/467ae8957c7b7ca52cc8f601cf4eddcf08089f52) | Correct Swift raw-string fixture and clean test-file whitespace. |
+| [`f71f28a`](https://github.com/binesheb/noop/commit/f71f28a29fc15e926f6797ee0784e577e28c47d5) | Correct Kotlin JSON fixture literal. |
+| [`39144ad`](https://github.com/binesheb/noop/commit/39144add34f74c4db0a9ad2e40e38fc61b93f9fd) | Clarify the Kotlin gate's filename/content-probe behaviour. |
+
+### Acceptance criteria
+
+- [x] Date-named Garmin wellness JSON reaches the brand-detection gate on Swift.
+- [x] Equivalent Kotlin fallback is implemented.
+- [x] Positive regression fixture added for both platforms.
+- [x] Negative fixture added to ensure unrelated JSON remains rejected.
+- [x] Existing filename-hint and CSV filtering behaviour retained by the patch.
+- [ ] Swift `StrandImport` unit tests pass in CI on the final commit.
+- [ ] Android importer unit tests pass in CI on the final commit.
+- [ ] Source hygiene and remaining relevant CI jobs pass on the final commit.
+- [ ] Final diff reviewed for unintended changes.
+
+## Current disposition
+
+**Implemented in fork; verification pending.** Do not mark this item verified or upstream-ready until the CI jobs above pass. If CI fails, fix the failure and rerun before moving to the next item.
