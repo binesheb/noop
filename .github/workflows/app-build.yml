@@ -39,12 +39,21 @@ on:
       - 'Packages/**'
       - 'project.yml'
       - '.github/workflows/app-build.yml'
-  # No `push: main` leg. Every change reaches main through a PR, which the trigger above already
-  # gates, so a push run rebuilt content that had just been built - on macOS runners, which GitHub
-  # bills at 10x Linux for a two-runner matrix (macos-15 for the universal macOS leg, macos-26 for
-  # the iOS 26 SDK). A RELEASE pushes straight to main with no PR, but fork-release.yml builds both
-  # Strand and NOOPiOS itself, so that path keeps its own compile gate. The gap this leaves is a
-  # direct non-release push to main; `workflow_dispatch` below covers checking one on demand.
+  # Verify direct pushes and release/version commits to main as well as PRs. This keeps
+  # Apple targets from depending on a maintainer remembering to start a manual build.
+  push:
+    branches: [main]
+    paths:
+      - 'Strand/**'
+      - 'StrandTests/**'
+      - 'StrandiOS/**'
+      - 'StrandiOSShared/**'
+      - 'StrandiOSWidgets/**'
+      - 'NOOPWatch/**'
+      - 'NOOPWatchComplications/**'
+      - 'Packages/**'
+      - 'project.yml'
+      - '.github/workflows/app-build.yml'
   # `pr:` builds a PR's MERGE RESULT without pushing anything. Checking "does this PR compile once
   # merged?" used to mean creating a throwaway `ci/` branch holding main+PR and dispatching at it —
   # which left a "Compare & pull request" banner behind for every probe, because GitHub keys that
