@@ -1036,7 +1036,7 @@ private fun GlobalSyncProgressIndicator(
         ) {
             when (state) {
                 is GlobalSyncProgressState.Syncing -> {
-                    Text(syncLabel, style = NoopType.label, color = Palette.textPrimary)
+                    Text(syncLabel, style = NoopType.subhead, color = Palette.textPrimary)
                     // The strap exposes no reliable total, so this stays indeterminate (never a fake %).
                     LinearProgressIndicator(
                         modifier = Modifier.fillMaxWidth().height(3.dp),
@@ -1046,8 +1046,8 @@ private fun GlobalSyncProgressIndicator(
                 }
                 GlobalSyncProgressState.Pending -> {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Text(pendingLabel, style = NoopType.label, color = Palette.textPrimary)
-                        Text(incompleteLabel, style = NoopType.label, color = Palette.textSecondary)
+                        Text(pendingLabel, style = NoopType.subhead, color = Palette.textPrimary)
+                        Text(incompleteLabel, style = NoopType.subhead, color = Palette.textSecondary)
                     }
                 }
                 GlobalSyncProgressState.Hidden -> Unit
