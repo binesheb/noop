@@ -10,11 +10,11 @@
 - **Open issues indexed:** 447
 - **Classification by upstream labels:** Bug report: 152; Unclassified / discussion: 206; Feature request: 87; Documentation: 1; Question: 1
 - Labels are used as reported. Unlabelled issues remain **Unclassified / discussion** until manually triaged; do not infer a feature or bug category from title alone.
-- Linked PRs below are matched from PR body references and are not a substitute for reading the issue/PR conversation.
+- PRs below are candidate cross-references found when an open PR body mentions the issue number; this does not prove the PR fixes or implements the issue. Verify the relationship in the full conversation and diff.
 
 ## Issue register
 
-| Issue | Title | Category | Labels | Report summary / requested outcome | Matching PR reference(s) | Comments | Updated | Our status |
+| Issue | Title | Category | Labels | Report summary / requested outcome | PRs mentioning this issue number | Comments | Updated | Our status |
 |---|---|---|---|---|---|---:|---|---|
 | [#2995](https://github.com/ryanbr/noop/issues/2995) | Historical data offload (`puffin`) stalls with idle timeout (`rows=0`) while live HR streaming still works | Bug report | bug | NOOP version 12.0.0 Platform iOS OS version iOS 18.6 WHOOP strap / Oura ring model WHOOP 5.0 Where the data is coming from Live Bluetooth (WHOOP strap connected) Test Centre profile Not a t… | — | 0 | 2026-12-18 | Open — not triaged |
 | [#2993](https://github.com/ryanbr/noop/issues/2993) | Maintenance status: 190 open PRs — request for collaborators or a maintenance path forward | Unclassified / discussion | — | Hi @ryanbr — first, thanks for keeping NOOP alive as the de-facto mainline of this project. Current state of the repo: main last received a commit on 2026-10-26. There are now 190 open PRs… | [#2994](https://github.com/ryanbr/noop/pull/2994) | 6 | 2026-12-20 | Open — not triaged |
