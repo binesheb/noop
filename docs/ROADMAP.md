@@ -1,0 +1,96 @@
+# NOOP independent maintenance roadmap
+
+**Repository:** [binesheb/noop](https://github.com/binesheb/noop)  
+**Upstream:** [ryanbr/noop](https://github.com/ryanbr/noop)  
+**Roadmap baseline:** 20 December 2026  
+**Product direction:** maintain a faithful, independently distributed fork first. Preserve upstream attribution, license notices, product behavior and community credit. Fork-specific product changes require a documented rationale and review.
+
+This roadmap distinguishes implemented source changes from work that still requires a release, CI evidence, or physical-device validation. A checked item is not a claim of a published or device-verified release.
+
+## Current status
+
+- [x] Independent GitHub repository and fork identity documented.
+- [x] Android and Apple in-app update endpoints target `binesheb/noop`.
+- [x] Android and Swift regression tests pin the independent release endpoint.
+- [x] Versioned 12.1.1 release notes prepared, including the one-time "What's New" explanation.
+- [x] Source Hygiene, i18n Coverage and Tools Python CI passed for commit `9c0dd3de0175213484b8aeec84a5ccefb0082ea0`.
+- [ ] Publish v12.1.1 and verify all three platform artifacts.
+- [ ] Verify the one-time changelog card in installed Android and Apple builds.
+- [ ] Smoke-test upgrade and update discovery on physical devices.
+- [ ] Verify the independent AltStore / SideStore source end to end.
+
+## Phase 1 — Independent distribution integrity
+
+**Goal:** ensure every new installation and update path resolves to this fork.
+
+- [x] Pin Android release metadata checks to the fork.
+- [x] Pin Apple release metadata checks to the fork.
+- [x] Add endpoint regression tests on both platforms.
+- [x] Point the AltStore / SideStore manifest and iOS installation guide to this fork.
+- [ ] Publish a complete v12.1.1 release.
+- [ ] Confirm new release entries use fork-owned IPA URLs; retain upstream URLs only for historical releases that were originally distributed upstream.
+- [ ] Validate the source JSON against the current AltStore / SideStore schema and test source refresh on-device.
+
+**Acceptance:** no new-release endpoint, install guide or current manifest entry directs users to the upstream release feed or upstream binary. Historical provenance remains explicit.
+
+## Phase 2 — Release engineering and artifact integrity
+
+**Goal:** make releases repeatable and fail closed when required outputs are missing.
+
+- [x] Versioned release notes are the source for the in-app changelog.
+- [x] Release workflow now treats changelog generation and the AltStore manifest update as required gates.
+- [ ] Add SHA-256 checksums for every published binary and verify them after download.
+- [ ] Add a release summary that records source commit, tag, build numbers, artifact names and checksums.
+- [ ] Verify the generated APK, universal macOS archive and unsigned iOS IPA are attached to the same non-prerelease tag.
+- [ ] Evaluate signed provenance / attestations where the build environment and project identity make them meaningful.
+- [ ] Document macOS notarization and Android signing limitations accurately; do not imply that unsigned or ad-hoc artifacts are platform-vetted.
+
+**Acceptance:** a release cannot be marked complete if any supported platform asset, changelog entry, or AltStore manifest update is missing. Every asset has a published checksum and traceable source commit.
+
+## Phase 3 — Security and privacy assurance
+
+**Goal:** preserve the offline-first model and reduce supply-chain and local-input risks.
+
+- [ ] Establish a repeatable dependency inventory and vulnerability review for Swift packages, Gradle dependencies and build tooling.
+- [ ] Review GitHub Actions permissions and pin third-party actions to immutable commit SHAs.
+- [ ] Add automated secret scanning and repository security checks where available.
+- [ ] Review Bluetooth frame parsing, archive/CSV imports, SQLite migrations and file handling as untrusted-input boundaries.
+- [ ] Re-check that update requests transmit only public release metadata requests and no health, account or device data.
+- [ ] Review optional network paths against `docs/PRIVACY_SECURITY.md`; keep default-off features and user consent explicit.
+- [ ] Record findings with severity, evidence, remediation, tests and residual risk.
+
+**Acceptance:** each security finding has reproducible evidence and a verification result; no privacy claim is broader than the source and network inventory support.
+
+## Phase 4 — Cross-platform quality
+
+**Goal:** keep the independent distribution reliable across Android, iOS and macOS.
+
+- [ ] Run platform build and unit-test workflows for release candidates, not only source-hygiene checks.
+- [ ] Add or maintain parity tests for shared update, version comparison and changelog behavior.
+- [ ] Test fresh install, upgrade, first launch, one-time changelog display and dismissal persistence.
+- [ ] Test update checks with network failure, rate limiting, malformed release metadata and no newer release.
+- [ ] Maintain a hardware/device smoke-test matrix with OS version, device model, build, result and date.
+- [ ] Track known platform-specific limitations in release notes and installation docs.
+
+**Acceptance:** release CI is green, and each platform's installation/update path has documented test evidence. CI alone is not treated as physical-device validation.
+
+## Phase 5 — Sustainable fork maintenance
+
+**Goal:** integrate upstream improvements without losing independent release control.
+
+- [ ] Establish a regular upstream comparison and review cadence.
+- [ ] Classify incoming changes as security, correctness, compatibility, feature, UI or documentation.
+- [ ] Merge selectively after reviewing license, attribution, tests and platform impact.
+- [ ] Keep fork-only changes in small, clearly named commits with regression tests.
+- [ ] Maintain a concise changelog and decision record for every fork-specific behavior change.
+- [ ] Revisit product branding only after the fork's maintenance, release and support model is stable.
+
+**Acceptance:** upstream synchronization is deliberate, auditable and does not overwrite fork-specific update infrastructure or documentation.
+
+## Release blockers and known constraints
+
+1. The prepared v12.1.1 workflow requires a manual GitHub Actions dispatch; it is not triggered by a normal push.
+2. The GitHub integration available to this assistant can inspect and edit repository files, but does not expose the workflow-dispatch action. A repository maintainer must start the release workflow in GitHub Actions.
+3. The iOS IPA uses the production bundle identifier and can replace an existing official NOOP installation. Back up data before installing it.
+4. macOS notarization and production signing are not claimed. Follow the repository's installation instructions and inspect artifacts before use.
+5. The current successful CI evidence covers Source Hygiene, i18n Coverage and Tools Python CI for the recorded commit; it does not prove platform builds or physical-device behavior.
