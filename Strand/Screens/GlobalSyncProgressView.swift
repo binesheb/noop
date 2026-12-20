@@ -18,10 +18,11 @@ enum GlobalSyncProgressState: Equatable {
     }
 }
 
-/// A single app-wide sync indicator, mounted by the platform navigation shells rather than screens.
-/// It stays visible while navigating and distinguishes an active transfer from a known pending backlog.
+/// Compact, transient app-wide status. Platform shells place this in their content flow
+/// (safeAreaInset / a vertical stack), so it always reserves its own space and never overlays a screen.
 struct GlobalSyncProgressView: View {
     @EnvironmentObject private var live: LiveState
+    @State private var displayedState: GlobalSyncProgressState = .hidden
 
     var body: some View {
         let state = GlobalSyncProgressState.resolve(
@@ -32,50 +33,64 @@ struct GlobalSyncProgressView: View {
         )
 
         Group {
-            switch state {
-            case .hidden:
-                EmptyView()
-            case let .syncing(chunks, pagesBehind):
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 7) {
+            if displayedState != .hidden {
+                HStack(spacing: 8) {
+                    switch displayedState {
+                    case let .syncing(chunks, pagesBehind):
                         Image(systemName: "arrow.triangle.2.circlepath")
+                            .foregroundStyle(StrandPalette.accent)
                         Text(SyncActivityCopy.syncing(chunks: chunks, pagesBehind: pagesBehind).status)
                             .font(.system(size: 11, weight: .semibold))
                             .monospacedDigit()
-                        Spacer(minLength: 8)
-                    }
-                    ProgressView()
-                        .progressViewStyle(.linear)
-                        .tint(StrandPalette.accent)
-                        .accessibilityLabel("Syncing strap history")
-                    if let detail = SyncActivityCopy.syncing(chunks: chunks, pagesBehind: pagesBehind).detail {
-                        Text(detail)
+                            .lineLimit(1)
+                        Spacer(minLength: 4)
+                        ProgressView()
+                            .progressViewStyle(.linear)
+                            .tint(StrandPalette.accent)
+                            .frame(width: 52)
+                            .accessibilityLabel("Syncing strap history")
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(syncingAccessibilityLabel(chunks: chunks, pagesBehind: pagesBehind))
+                    case .pending:
+                        Image(systemName: "clock.arrow.circlepath")
+                            .foregroundStyle(StrandPalette.textSecondary)
+                        Text("Pending sync")
+                            .font(.system(size: 11, weight: .semibold))
+                        Text("May be incomplete")
                             .font(.system(size: 10))
                             .foregroundStyle(StrandPalette.textSecondary)
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                    case .hidden:
+                        EmptyView()
                     }
                 }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(syncingAccessibilityLabel(chunks: chunks, pagesBehind: pagesBehind))
-            case .pending:
-                HStack(spacing: 7) {
-                    Image(systemName: "clock.arrow.circlepath")
-                    Text("Pending sync")
-                        .font(.system(size: 11, weight: .semibold))
-                    Text("May be incomplete")
-                        .font(.system(size: 10))
-                        .foregroundStyle(StrandPalette.textSecondary)
-                    Spacer(minLength: 0)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(StrandPalette.surfaceBase)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(StrandPalette.hairline).frame(height: 1)
                 }
                 .accessibilityElement(children: .combine)
+                .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        .background(StrandPalette.surfaceBase.opacity(0.97))
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(StrandPalette.hairline).frame(height: 1)
+        .animation(.easeOut(duration: 0.18), value: displayedState)
+        .task(id: state) {
+            switch state {
+            case .syncing:
+                displayedState = state
+            case .pending:
+                displayedState = .pending
+                try? await Task.sleep(nanoseconds: 4_500_000_000)
+                if !Task.isCancelled { displayedState = .hidden }
+            case .hidden:
+                // Keep the final sync status briefly, then remove the row automatically.
+                try? await Task.sleep(nanoseconds: 1_800_000_000)
+                if !Task.isCancelled { displayedState = .hidden }
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .allowsHitTesting(false)
     }
 
