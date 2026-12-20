@@ -68,6 +68,8 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -515,10 +517,6 @@ object BottomBarStyleStore {
 @Composable
 fun AppRoot(viewModel: AppViewModel = viewModel()) {
     val nav = rememberNavController()
-    val live by viewModel.live.collectAsState()
-    val syncProgress = remember(live.backfilling, live.syncChunksThisSession, live.pagesBehindAtConnect, live.historyPendingSync) {
-        GlobalSyncProgressState.resolve(live.backfilling, live.syncChunksThisSession, live.pagesBehindAtConnect, live.historyPendingSync)
-    }
 
     val backStack by nav.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
@@ -970,12 +968,31 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
 
         // App-wide sync status is drawn above every NavHost destination. It is outside
         // individual screens and does not reserve content space or intercept touches.
-        GlobalSyncProgressIndicator(
-            state = syncProgress,
+        GlobalSyncProgressHost(
+            viewModel = viewModel,
             modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.statusBars),
         )
     }
+}
+
+@Composable
+private fun GlobalSyncProgressHost(
+    viewModel: AppViewModel,
+    modifier: Modifier = Modifier,
+) {
+    // Observe only sync fields. LiveState also carries high-frequency HR/R-R updates; keeping
+    // this collector inside its own leaf prevents those emissions from recomposing the NavHost.
+    val syncProgressFlow = remember(viewModel) {
+        viewModel.live.map { live ->
+            GlobalSyncProgressState.resolve(
+                live.backfilling, live.syncChunksThisSession,
+                live.pagesBehindAtConnect, live.historyPendingSync,
+            )
+        }.distinctUntilChanged()
+    }
+    val state by syncProgressFlow.collectAsState(initial = GlobalSyncProgressState.Hidden)
+    GlobalSyncProgressIndicator(state = state, modifier = modifier)
 }
 
 @Composable
