@@ -2862,4 +2862,5 @@
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">Hoy a tu manera, frecuencia cardíaca para cualquier aplicación e italiano</string>
     <string name="l10n_app_changelog_updates_now_come_from_the_independent_95d4e0f8">Las actualizaciones llegan ahora desde la versión independiente de NOOP</string>
     <string name="l10n_app_changelog_sync_status_that_stays_visible_fddeede7">El estado de sincronización permanece visible</string>
+    <string name="l10n_app_changelog_a_quieter_sync_status_2143a1db">A quieter sync status</string>
 </resources>

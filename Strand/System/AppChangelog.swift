@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.1.2"
+    static let currentVersion = "12.1.3"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,14 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.1.3",
+            title: "A quieter sync status",
+            date: "December 2026",
+            items: [
+                "**Sync status no longer covers your screen.** The global history-sync indicator is now a compact row that takes up its own space above the current screen. It stays visible during an active transfer and disappears automatically after completion. Pending-history notices also dismiss themselves.",
+            ]
+        ),
         Release(
             version: "12.1.2",
             title: "Sync status that stays visible",

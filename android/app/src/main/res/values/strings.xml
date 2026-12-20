@@ -2891,4 +2891,5 @@
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">Today your way, heart rate any app can read, and Italian</string>
     <string name="l10n_app_changelog_updates_now_come_from_the_independent_95d4e0f8">Updates now come from the independent NOOP release</string>
     <string name="l10n_app_changelog_sync_status_that_stays_visible_fddeede7">Sync status that stays visible</string>
+    <string name="l10n_app_changelog_a_quieter_sync_status_2143a1db">A quieter sync status</string>
 </resources>
