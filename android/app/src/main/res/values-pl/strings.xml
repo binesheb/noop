@@ -2878,5 +2878,5 @@
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">Dziś po swojemu, tętno dostępne dla każdej aplikacji i język włoski</string>
     <string name="l10n_app_changelog_updates_now_come_from_the_independent_95d4e0f8">Aktualizacje pochodzą teraz z niezależnego wydania NOOP</string>
     <string name="l10n_app_changelog_sync_status_that_stays_visible_fddeede7">Status synchronizacji pozostaje widoczny</string>
-    <string name="l10n_app_changelog_a_quieter_sync_status_2143a1db">A quieter sync status</string>
+    <string name="l10n_app_changelog_a_quieter_sync_status_2143a1db">Bardziej dyskretny stan synchronizacji</string>
 </resources>
