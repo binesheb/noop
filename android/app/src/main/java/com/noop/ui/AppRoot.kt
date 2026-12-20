@@ -599,30 +599,21 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 }
             },
         ) { inner ->
-            NavHost(
-                navController = nav,
-                startDestination = Destination.Today.route,
-                // The empty slot reserves nothing, so the bar's height is added here — the one place the
-                // inset used to come from. A scrollable that later wants content to pass UNDER the glass
-                // adds this measured height to its own contentPadding instead; no shared modifier can.
-                // Slot layout: the Scaffold measured the bar into `inner`, so use it as-is.
-                // Overlay layout: the slot reserves nothing, so the bottom comes from the measured bar.
-                modifier = if (!BottomBarStyleStore.overlay) Modifier.padding(inner) else Modifier.padding(
-                    // Take the top and sides from the Scaffold, but REPLACE its bottom rather than adding
-                    // to it. Scaffold's default contentWindowInsets is WindowInsets.systemBars, so
-                    // `inner.bottom` already carries the navigation-bar inset — and the bar's measured
-                    // height carries it too, via its own navigationBarsPadding(). Adding both counted that
-                    // inset twice and left roughly a nav-bar's worth of dead space above the bar, widest
-                    // on 3-button navigation. The bar owns that inset; content just clears the bar.
+            // Keep the sync status in the content flow. The column gives it a compact row,
+            // then the NavHost receives the remaining height; no screen content is drawn underneath it.
+            Column(
+                modifier = Modifier.fillMaxSize().padding(
                     top = inner.calculateTopPadding(),
                     start = inner.calculateStartPadding(LocalLayoutDirection.current),
                     end = inner.calculateEndPadding(LocalLayoutDirection.current),
-                    // Bottom is ZERO on purpose: the screen must reach the bottom edge so its own backdrop
-                    // paints behind the glass. ScreenScaffold clears the bar from the scrolling CONTENT
-                    // instead, using BottomBarStyleStore.barHeight. Insetting here is what made the first
-                    // version of this change invisible — the bar moved, the backdrop did not follow.
-                    bottom = 0.dp,
+                    bottom = if (!BottomBarStyleStore.overlay) inner.calculateBottomPadding() else 0.dp,
                 ),
+            ) {
+                GlobalSyncProgressHost(viewModel = viewModel, modifier = Modifier.fillMaxWidth())
+                NavHost(
+                    navController = nav,
+                    startDestination = Destination.Today.route,
+                    modifier = Modifier.weight(1f),
                 // README motion: top-level destinations crossfade (~240ms) on the calm,
                 // decelerating global easing — nothing slides or bounces between tabs. The
                 // same fade is used for back (pop) so the bar never feels jerky. Drill-ins
@@ -884,6 +875,8 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
             }
         }
 
+            }
+
         // The Updates inbox (opened by the Today header bell). Presented here so it has the nav for
         // deep-links — a row's "trends" key switches the bottom tab, mirroring the iOS NavRouter route.
         if (showUpdatesInbox) {
@@ -966,13 +959,6 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 },
         )
 
-        // App-wide sync status is drawn above every NavHost destination. It is outside
-        // individual screens and does not reserve content space or intercept touches.
-        GlobalSyncProgressHost(
-            viewModel = viewModel,
-            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.statusBars),
-        )
     }
 }
 
@@ -992,7 +978,20 @@ private fun GlobalSyncProgressHost(
         }.distinctUntilChanged()
     }
     val state by syncProgressFlow.collectAsState(initial = GlobalSyncProgressState.Hidden)
-    GlobalSyncProgressIndicator(state = state, modifier = modifier)
+    var displayedState by remember { mutableStateOf(GlobalSyncProgressState.Hidden) }
+    LaunchedEffect(state) {
+        if (state != GlobalSyncProgressState.Hidden) {
+            displayedState = state
+            if (state == GlobalSyncProgressState.Pending) {
+                delay(4_500)
+                if (state == GlobalSyncProgressState.Pending) displayedState = GlobalSyncProgressState.Hidden
+            }
+        } else {
+            delay(1_800)
+            displayedState = GlobalSyncProgressState.Hidden
+        }
+    }
+    GlobalSyncProgressIndicator(state = displayedState, modifier = modifier)
 }
 
 @Composable
@@ -1026,29 +1025,30 @@ private fun GlobalSyncProgressIndicator(
     }
     Surface(
         modifier = modifier,
-        color = Palette.surfaceBase.copy(alpha = 0.97f),
+        color = Palette.surfaceBase,
         tonalElevation = 0.dp,
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
                 .semantics { contentDescription = syncLabel },
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             when (state) {
                 is GlobalSyncProgressState.Syncing -> {
-                    Text(syncLabel, style = NoopType.subhead, color = Palette.textPrimary)
-                    // The strap exposes no reliable total, so this stays indeterminate (never a fake %).
+                    Text(syncLabel, style = NoopType.caption, color = Palette.textPrimary,
+                        maxLines = 1, modifier = Modifier.weight(1f))
+                    // Indeterminate by design: the strap exposes no reliable total record count.
                     LinearProgressIndicator(
-                        modifier = Modifier.fillMaxWidth().height(3.dp),
+                        modifier = Modifier.width(52.dp).height(3.dp),
                         color = Palette.accent,
                         trackColor = Palette.textTertiary.copy(alpha = 0.25f),
                     )
                 }
                 GlobalSyncProgressState.Pending -> {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Text(pendingLabel, style = NoopType.subhead, color = Palette.textPrimary)
-                        Text(incompleteLabel, style = NoopType.subhead, color = Palette.textSecondary)
-                    }
+                    Text(pendingLabel, style = NoopType.caption, color = Palette.textPrimary)
+                    Text(incompleteLabel, style = NoopType.caption, color = Palette.textSecondary,
+                        maxLines = 1)
                 }
                 GlobalSyncProgressState.Hidden -> Unit
             }
