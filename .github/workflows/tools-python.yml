@@ -51,7 +51,12 @@ concurrency:
 
 jobs:
   linux-capture:
+    name: Linux Tools (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12']
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -59,7 +64,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python-version }}
 
       # `discover` rather than a hand-listed set, so a NEW test file is picked up without editing this
       # workflow — the failure mode that leaves a suite unrun is exactly what this job exists to end.

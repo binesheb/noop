@@ -899,10 +899,13 @@ class _NumberExpression:
         if not NUMBER_TOKEN.fullmatch(token):
             raise InvalidOperation
         number = token.replace("_", "")
-        if number.lower().startswith(("0x", "0b", "0o")):
-            # f/F/d/D are hex digits here; radix literals only take the l/L suffix.
-            return Decimal(int(number.rstrip("lL"), 0))
-        return Decimal(number.rstrip("fFdDlL"))
+        try:
+            if number.lower().startswith(("0x", "0b", "0o")):
+                # f/F/d/D are hex digits here; radix literals only take the l/L suffix.
+                return Decimal(int(number.rstrip("lL"), 0))
+            return Decimal(number.rstrip("fFdDlL"))
+        except ValueError as exc:
+            raise InvalidOperation from exc
 
     def _peek(self) -> str | None:
         return self.tokens[self.index] if self.index < len(self.tokens) else None
@@ -979,6 +982,21 @@ def _literal(raw: str) -> tuple[str, str] | None:
     except (InvalidOperation, ZeroDivisionError):
         return None
 
+
+
+def _extractall_data(bundle: tarfile.TarFile, destination: Path) -> None:
+    """Extract a Git archive using Python's safe data filter.
+
+    The filter argument was backported to older Python maintenance releases, so detect the
+    capability rather than comparing sys.version_info. Fail closed on runtimes without it:
+    these archives are external input and must not be extracted without path/link filtering.
+    """
+    if not callable(getattr(tarfile, "data_filter", None)):
+        raise RuntimeError(
+            "Safe archive extraction requires tarfile.data_filter "
+            "(Python 3.11.4+ or a security-backported runtime)"
+        )
+    bundle.extractall(destination, filter="data")
 
 def _parse_constants_content(
     root_string: str, path_string: str, language: str, text: str, masked: str | None = None
@@ -1649,7 +1667,7 @@ def _base_semantic_state(
             # inventory taken from the unresolved spelling then fails relative_to (#2143, macOS).
             base_root = Path(directory).resolve()
             with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as bundle:
-                bundle.extractall(base_root, filter="data")
+                _extractall_data(bundle, base_root)
             inventory = _inventory(base_root)
             expanded = build_twin_map(base_root, inventory)
             semantic_sets = semantic_authority(
@@ -2664,7 +2682,7 @@ def finding_identities_at_git_ref(root: Path, ref: str) -> set[str]:
         base_root = Path(directory).resolve()
         try:
             with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as bundle:
-                bundle.extractall(base_root, filter="data")
+                _extractall_data(bundle, base_root)
         except (tarfile.TarError, TypeError) as exc:
             raise ValueError(f"cannot materialize exact base {ref!r}") from exc
         base_map = build_compact_twin_map(base_root)

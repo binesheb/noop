@@ -8,6 +8,7 @@ import json
 import os
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from decimal import Decimal
@@ -1275,6 +1276,61 @@ fun broken(value: Int) = "broken ${run { Trace.suffix(value) }
         code, output = self.run_cli(twin_map, baseline)
         self.assertEqual(1, code)
         self.assertIn("constant-value-mismatch", output)
+
+
+    def test_malformed_radix_literals_return_none_instead_of_raising(self) -> None:
+        for raw in ("0x_", "0b_", "0o_"):
+            with self.subTest(raw=raw):
+                self.assertIsNone(parity_ledger._literal(raw))
+
+    def test_tar_extraction_uses_data_filter_when_available(self) -> None:
+        class RecordingArchive:
+            def __init__(self) -> None:
+                self.calls = []
+
+            def extractall(self, destination, **kwargs) -> None:
+                self.calls.append((destination, kwargs))
+
+        archive = RecordingArchive()
+        with mock.patch.object(
+            parity_ledger.tarfile, "data_filter", lambda member, path: member, create=True
+        ):
+            parity_ledger._extractall_data(archive, self.root)
+        self.assertEqual([(self.root, {"filter": "data"})], archive.calls)
+
+    def test_tar_extraction_fails_closed_without_data_filter(self) -> None:
+        class RecordingArchive:
+            def __init__(self) -> None:
+                self.called = False
+
+            def extractall(self, destination, **kwargs) -> None:
+                self.called = True
+
+        archive = RecordingArchive()
+        with mock.patch.object(parity_ledger.tarfile, "data_filter", None, create=True):
+            with self.assertRaisesRegex(RuntimeError, "tarfile.data_filter"):
+                parity_ledger._extractall_data(archive, self.root)
+        self.assertFalse(archive.called)
+
+    @unittest.skipUnless(
+        callable(getattr(tarfile, "data_filter", None)),
+        "safe tar extraction filter is unavailable on this Python runtime",
+    )
+    def test_tar_extraction_rejects_parent_traversal(self) -> None:
+        payload = b"must not escape the extraction root"
+        outside = self.root.parent / f"{self.root.name}-escape.txt"
+        buffer = io.BytesIO()
+        with tarfile.open(fileobj=buffer, mode="w") as archive:
+            member = tarfile.TarInfo(f"../{outside.name}")
+            member.size = len(payload)
+            archive.addfile(member, io.BytesIO(payload))
+        buffer.seek(0)
+
+        with tarfile.open(fileobj=buffer, mode="r") as archive:
+            with self.assertRaises(tarfile.TarError):
+                parity_ledger._extractall_data(archive, self.root)
+        self.assertFalse(outside.exists())
+
 
 
 if __name__ == "__main__":

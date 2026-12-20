@@ -351,7 +351,7 @@ def _base_tree(root: Path, base: str):
         target = Path(directory)
         try:
             with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as bundle:
-                bundle.extractall(target, filter="data")
+                parity_ledger._extractall_data(bundle, target)
         except (tarfile.TarError, TypeError) as exc:
             raise RatchetError(f"cannot materialize base {base}: {exc}") from exc
         yield target
