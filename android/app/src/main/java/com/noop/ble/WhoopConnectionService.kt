@@ -28,6 +28,7 @@ import com.noop.analytics.RestScorer
 import com.noop.data.DailyMetric
 import com.noop.location.GpsSession
 import com.noop.location.LocationTracker
+import com.noop.notif.BatteryAlertDevice
 import com.noop.notif.BatteryAlertNotifier
 import com.noop.notif.IllnessAlertNotifier
 import com.noop.ui.LiveConsoleReadout
@@ -397,6 +398,9 @@ class WhoopConnectionService : Service() {
                         this@WhoopConnectionService,
                         currPct = batteryReading.pct,
                         charging = batteryReading.charging,
+                        deviceName = runCatching {
+                            BatteryAlertDevice.name(app.deviceRegistry.all(), batteryReading.deviceId)
+                        }.getOrNull(),
                     )
                     // The critical threshold describes a WHOOP cutoff, not every BLE device's cutoff.
                     if (batteryReading.isWhoop) {
