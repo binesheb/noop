@@ -68,3 +68,12 @@ Implemented directly on `main` (no feature branch created):
 ## Current disposition
 
 **Implemented in fork; verification pending.** Do not mark this item verified or upstream-ready until the CI jobs above pass. If CI fails, fix the failure and rerun before moving to the next item.
+
+
+## CI failure and remediation record
+
+- The first `Swift Packages CI` run on commit [`467ae89`](https://github.com/binesheb/noop/commit/467ae8957c7b7ca52cc8f601cf4eddcf08089f52) failed while compiling `WearableExportImporterTests.swift`. The failure was caused by an editing script replacing every test-file line containing the token `foo`, which unintentionally altered an existing unrelated fixture. This was an implementation-editing error, not evidence of a defect in the importer fallback.
+- Recovery: restored both importer test files from the pre-change main snapshot (`7036c51`), appended the two new regression tests at the class end, corrected the Swift/Kotlin JSON literal syntax, and trimmed trailing whitespace.
+- Recovery commits: [`82f1d7b`](https://github.com/binesheb/noop/commit/82f1d7b2621b151b535b0dc85a7005fd7a39e5d0) and [`d7d2e1d`](https://github.com/binesheb/noop/commit/d7d2e1dc879a12ab9d70fead506da22516e3de7f).
+- Source Hygiene passed on the corrected commit: [run 50633121523](https://github.com/binesheb/noop/actions/runs/50633121523).
+- Corrected verification is running on commit `d7d2e1d`: [Swift Packages CI](https://github.com/binesheb/noop/actions/runs/50633121566), [Android CI](https://github.com/binesheb/noop/actions/runs/50633121546), and [macOS/iOS app build](https://github.com/binesheb/noop/actions/runs/50633121494). Do not mark the PR verified until all relevant runs finish successfully.
