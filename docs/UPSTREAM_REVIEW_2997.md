@@ -52,3 +52,12 @@ Verified our current v12.1.3 release through the GitHub Releases API:
 - [ ] Documentation/source-hygiene CI passes.
 
 **Disposition:** **Next candidate, not yet implemented.** Wait for PR #2992's importer CI to complete before beginning this item.
+
+
+## Official sideloader documentation cross-check (2026-12-20)
+
+The operational guidance in the proposed rewrite was checked against the sideloaders' current documentation:
+
+- **AltStore Classic:** [AltServer requirements](https://faq.altstore.io/altstore-classic/altserver) say AltServer must be running on the same Wi-Fi network or the device connected by USB. AltStore attempts background refresh during the week, but that depends on AltServer being available. [AltStore's My Apps guide](https://faq.altstore.io/altstore-classic/your-altstore) confirms a seven-day expiry and manual refresh is available.
+- **SideStore:** [Prerequisites](https://docs.sidestore.io/docs/installation/prerequisites) say a computer is needed only for initial installation and LocalDevVPN must be connected whenever installing, updating or refreshing. [Install guide](https://docs.sidestore.io/docs/installation/install) describes the My Apps “7 DAYS” counter and manual refresh.
+- Therefore, documentation should not promise that the NOOP source itself updates the installed app or that signing refresh is guaranteed. It should distinguish finding/installing a new NOOP release from refreshing the existing app's provisioning profile.
