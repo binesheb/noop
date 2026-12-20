@@ -473,6 +473,8 @@ An issue is not ready for implementation until its scope and acceptance criteria
 
 ## Manual cross-reference leads (not confirmed links)
 
+Detailed side-by-side triage for the two sync-failure reports is recorded in [UPSTREAM_BUG_TRIAGE_2995_2991.md](UPSTREAM_BUG_TRIAGE_2995_2991.md).
+
 | Issue report | Candidate PR | Why it may overlap | What must be checked before linking or implementing |
 |---|---|---|---|
 | [#2995 — iOS historical offload stalls at `rows=0`](https://github.com/ryanbr/noop/issues/2995) | [#2946 — iOS background CPU kills and scan handoff](https://github.com/ryanbr/noop/pull/2946) | Both involve iOS history-sync reliability. PR #2946 addresses a UI/log parsing CPU hotspot and scan handoff when the app enters background. | #2995 reports a foreground/manual offload timeout, BLE signal degradation and a bundle-ID background-task warning. Establish whether the PR changes the observed path; do not assume it fixes the reported stall. |
