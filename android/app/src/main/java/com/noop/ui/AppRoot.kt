@@ -62,15 +62,25 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,8 +100,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -957,6 +965,94 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                     BottomBarStyleStore.barHeight = with(density) { it.height.toDp() }
                 },
         )
+
+        // App-wide sync status is drawn above every NavHost destination. It is outside
+        // individual screens and does not reserve content space or intercept touches.
+        GlobalSyncProgressHost(
+            viewModel = viewModel,
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.statusBars),
+        )
+    }
+}
+
+@Composable
+private fun GlobalSyncProgressHost(
+    viewModel: AppViewModel,
+    modifier: Modifier = Modifier,
+) {
+    // Observe only sync fields. LiveState also carries high-frequency HR/R-R updates; keeping
+    // this collector inside its own leaf prevents those emissions from recomposing the NavHost.
+    val syncProgressFlow = remember(viewModel) {
+        viewModel.live.map { live ->
+            GlobalSyncProgressState.resolve(
+                live.backfilling, live.syncChunksThisSession,
+                live.pagesBehindAtConnect, live.historyPendingSync,
+            )
+        }.distinctUntilChanged()
+    }
+    val state by syncProgressFlow.collectAsState(initial = GlobalSyncProgressState.Hidden)
+    GlobalSyncProgressIndicator(state = state, modifier = modifier)
+}
+
+@Composable
+private fun GlobalSyncProgressIndicator(
+    state: GlobalSyncProgressState,
+    modifier: Modifier = Modifier,
+) {
+    if (state == GlobalSyncProgressState.Hidden) return
+    val pendingLabel = stringResource(R.string.l10n_today_screen_pending_sync_cbe01f9e)
+    val incompleteLabel = stringResource(R.string.l10n_sleep_screen_may_be_incomplete_7230dc27)
+    val syncLabel = when (state) {
+        is GlobalSyncProgressState.Syncing -> {
+            val chunks = state.chunks
+            val pages = state.pagesBehindAtConnect
+            val chunksText = if (chunks > 0) {
+                pluralStringResource(R.plurals.sync_chip_chunks_count, chunks, chunks)
+            } else null
+            val pagesText = pages?.let {
+                pluralStringResource(R.plurals.sync_chip_pages_behind_count, it, it)
+            }
+            when {
+                chunksText != null && pagesText != null ->
+                    stringResource(R.string.l10n_today_screen_sync_chip_syncing_pages_desc_ad763b39, chunksText, pagesText)
+                chunksText != null ->
+                    stringResource(R.string.l10n_today_screen_sync_chip_syncing_desc_92daf60c, chunksText)
+                else -> stringResource(R.string.fgs_title_syncing)
+            }
+        }
+        GlobalSyncProgressState.Pending -> pendingLabel
+        GlobalSyncProgressState.Hidden -> ""
+    }
+    Surface(
+        modifier = modifier,
+        color = Palette.surfaceBase.copy(alpha = 0.97f),
+        tonalElevation = 0.dp,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
+                .semantics { contentDescription = syncLabel },
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            when (state) {
+                is GlobalSyncProgressState.Syncing -> {
+                    Text(syncLabel, style = NoopType.subhead, color = Palette.textPrimary)
+                    // The strap exposes no reliable total, so this stays indeterminate (never a fake %).
+                    LinearProgressIndicator(
+                        modifier = Modifier.fillMaxWidth().height(3.dp),
+                        color = Palette.accent,
+                        trackColor = Palette.textTertiary.copy(alpha = 0.25f),
+                    )
+                }
+                GlobalSyncProgressState.Pending -> {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text(pendingLabel, style = NoopType.subhead, color = Palette.textPrimary)
+                        Text(incompleteLabel, style = NoopType.subhead, color = Palette.textSecondary)
+                    }
+                }
+                GlobalSyncProgressState.Hidden -> Unit
+            }
+        }
     }
 }
 
