@@ -21,16 +21,16 @@ This repository is an independently maintained distribution of [NOOP](https://gi
 
 ## Release status and policy
 
-The source currently identifies as **12.1.0**. The **12.1.1** independent-update-source patch is prepared in `docs/releases/v12.1.1.md`, but it is not a published release until the release workflow completes and all required assets are present.
+The source and published independent release currently identify as **12.1.1**. Release `v12.1.1` was published on 2026-12-20 after the release workflow completed successfully. The tag resolves to commit `9dc97ae4fe1a389b3e97f2ba1a5c37b8bf31ae8e` and the release contains the Android APK, macOS ZIP and unsigned iOS IPA. The Android, macOS, iOS and AltStore workflow jobs all completed successfully.
 
-Do not announce downloadable binaries until the workflow has completed successfully and the release contains the expected artifacts for each supported platform. A source snapshot or GitHub tag alone is not a tested binary release.
+These are CI-built release artifacts, not yet verified on physical devices. Do not describe installation, runtime behavior, signing, notarization or update discovery as device-verified until the corresponding smoke tests have been completed.
 
 ## Release checklist
 
 1. Confirm `main` is the intended source snapshot and record its commit.
 2. Confirm Android `versionName` and Apple `MARKETING_VERSION` agree.
 3. Prepare `docs/releases/vX.Y.Z.md` with valid YAML front matter and localized in-app title strings.
-4. Run **Actions → Release build (fork)** on `main`, selecting the intended bump. For the prepared 12.1.1 patch, select `patch` and leave the explicit version blank.
+4. Run **Actions → Release build (fork)** on `main`, selecting the intended bump or explicit version.
 5. Confirm the bump job generated the changelog in both platform source files and updated both app version constants.
 6. Verify the Android, macOS, iOS and AltStore jobs. A missing IPA, missing manifest update or failed manifest push is a release failure.
 7. Verify the published release is not a prerelease and contains:
