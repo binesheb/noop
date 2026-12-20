@@ -95,7 +95,7 @@ jobs:
               grep -Fq "const val CURRENT_VERSION = \"$NEW\"" android/app/src/main/java/com/noop/ui/AppChangelog.kt
               grep -Fq "static let currentVersion = \"$NEW\"" Strand/System/AppChangelog.swift
               grep -Fq "version = \"$NEW\"" android/app/src/main/java/com/noop/ui/AppChangelog.kt
-              grep -Fq "version = \"$NEW\"" Strand/System/AppChangelog.swift
+              grep -Fq "version: \"$NEW\"" Strand/System/AppChangelog.swift
             else
               echo "::error::Missing docs/releases/${TAG}.md — refusing to publish without versioned release notes and the in-app changelog."
             exit 1
