@@ -451,7 +451,7 @@ final class WearableExportImporterTests: XCTestCase {
         XCTAssertNil(d?.steps)                                   // 1e19 out of Int range → dropped
         XCTAssertEqual(d?.activeKcal, 500)                       // the valid field still imports
     }
-    
+
     func testDateNamedGarminBlobPassesTheWellnessFileGate() {
         let blob = """
         { "calendarDate": "2026-07-17", "restingHeartRate": 52, "deepSleepSeconds": 5400 }

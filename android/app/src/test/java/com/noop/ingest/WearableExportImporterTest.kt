@@ -580,7 +580,7 @@ class WearableExportImporterTest {
         assertTrue(WearableExportImporter.isWellnessFile("2026_sleepdata.json", bytes("[]")))
         assertTrue(!WearableExportImporter.isWellnessFile("device_settings.json", bytes("{}")))
         assertTrue(!WearableExportImporter.isWellnessFile("readme.txt", bytes("hi")))
-    }    
+    }
     @Test
     fun dateNamedGarminBlobPassesTheWellnessFileGate() {
         val blob = """
