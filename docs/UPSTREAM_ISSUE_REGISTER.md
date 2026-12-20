@@ -475,3 +475,13 @@ An issue is not ready for implementation until its scope and acceptance criteria
 | Date | Action | Result |
 |---|---|---|
 | 2026-12-20 | Initial intake | 447 open issues indexed; detailed triage pending |
+
+
+## Manual cross-reference leads (not confirmed links)
+
+| Issue report | Candidate PR | Why it may overlap | What must be checked before linking or implementing |
+|---|---|---|---|
+| [#2995 — iOS historical offload stalls at `rows=0`](https://github.com/ryanbr/noop/issues/2995) | [#2946 — iOS background CPU kills and scan handoff](https://github.com/ryanbr/noop/pull/2946) | Both involve iOS history-sync reliability. PR #2946 addresses a UI/log parsing CPU hotspot and scan handoff when the app enters background. | #2995 reports a foreground/manual offload timeout, BLE signal degradation and a bundle-ID background-task warning. Establish whether the PR changes the observed path; do not assume it fixes the reported stall. |
+| [#2991 — macOS WHOOP 4.0 live/history sync stalls](https://github.com/ryanbr/noop/issues/2991) | [#2919 — macOS App Nap sync stall](https://github.com/ryanbr/noop/pull/2919) | Both concern macOS sync continuity while a strap is connected. PR #2919 keeps the app from being App-Napped during a link. | #2991 also reports GET_CLOCK correlation failures, pending historical transfer and repeated reconnects. Confirm whether App Nap is involved in the captured sessions and whether the PR's code path covers the failure. |
+
+These are analyst-generated leads based on symptom/platform overlap, **not upstream issue links or proven root causes**. Keep them separate from the explicit-reference matches in the main table until a detailed code/log review confirms the relationship.
