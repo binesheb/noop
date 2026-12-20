@@ -3,7 +3,7 @@
 **Review target:** [ryanbr/noop](https://github.com/ryanbr/noop) (the active parent repository of this fork)  
 **Working fork:** [binesheb/noop](https://github.com/binesheb/noop)  
 **Snapshot date:** 2026-12-20  
-**Scope:** every open pull request returned by the upstream GitHub API at snapshot time. This is an intake register, not an endorsement or a claim that the PRs are safe to merge.
+**Scope:** every open pull request in the active parent repository, plus a separate intake of open PRs in the ancestral origin repository. This is an intake register, not an endorsement or a claim that the PRs are safe to merge.
 
 ## Queue summary
 
@@ -228,3 +228,7 @@ Statuses: **Not reviewed → In review → Ready to implement → Implementing �
 |---|---|---|---|
 | 2026-12-20 | Initial intake | Queried upstream open PR collection, all pages returned by the API | 192 PRs indexed; detailed review pending |
 | 2026-12-20 | #2992 | Reviewed full 4-file diff and PR discussion; confirmed the same filename-only gate exists in our fork; ported content-shape fallback and regression tests to Swift + Kotlin on main. Commits: `a70b4cd`, `467ae89`, `f71f28a`, `39144ad`. | Implemented in fork; CI verification pending; no linked upstream issue identified. |
+
+## Ancestral origin repository
+
+The GitHub fork metadata also identifies [muftiarfan/noop](https://github.com/muftiarfan/noop) as the original non-fork source in the lineage. It currently has 2 open PRs. These are **not** part of the 192-PR active-parent queue above and are separately recorded in [UPSTREAM_ORIGIN_PR_REGISTER.md](UPSTREAM_ORIGIN_PR_REGISTER.md). They are not candidates for automatic porting: both have no PR description and unusually large change sets.
