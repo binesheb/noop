@@ -14,6 +14,18 @@
 name: Release build (fork)
 
 on:
+  # A versioned change pushed to main is a release candidate. The release job uses
+  # bump=none for push events: versions are authored in source, never guessed/bumped
+  # by CI. Existing tags are refreshed with rebuilt assets; missing tags are created.
+  push:
+    branches: [main]
+    paths:
+      - 'android/app/build.gradle.kts'
+      - 'project.yml'
+      - 'docs/releases/**'
+      - 'android/app/src/main/java/com/noop/ui/AppChangelog.kt'
+      - 'Strand/System/AppChangelog.swift'
+      - '.github/workflows/fork-release.yml'
   workflow_dispatch:
     inputs:
       bump:
@@ -54,7 +66,7 @@ jobs:
       - id: b
         env:
           GH_TOKEN: ${{ github.token }}
-          BUMP: ${{ github.event.inputs.bump }}
+          BUMP: ${{ github.event.inputs.bump || 'none' }}
           OVERRIDE: ${{ github.event.inputs.version }}
         run: |
           set -euo pipefail
