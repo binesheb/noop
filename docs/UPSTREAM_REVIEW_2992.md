@@ -60,14 +60,16 @@ Implemented directly on `main` (no feature branch created):
 - [x] Positive regression fixture added for both platforms.
 - [x] Negative fixture added to ensure unrelated JSON remains rejected.
 - [x] Existing filename-hint and CSV filtering behaviour retained by the patch.
-- [ ] Swift `StrandImport` unit tests pass in CI on the final commit.
-- [ ] Android importer unit tests pass in CI on the final commit.
-- [ ] Source hygiene and remaining relevant CI jobs pass on the final commit.
-- [ ] Final diff reviewed for unintended changes.
+- [x] Swift `StrandImport` unit tests pass in CI on the corrected commit; the new regression test is present in the log: [Swift Packages CI run 50633121566](https://github.com/binesheb/noop/actions/runs/50633121566).
+- [x] Android full-debug unit tests pass in CI on the corrected commit: [Android CI run 50633121546](https://github.com/binesheb/noop/actions/runs/50633121546).
+- [x] Source Hygiene and i18n Coverage pass on the corrected commit: [Source Hygiene run 50633121523](https://github.com/binesheb/noop/actions/runs/50633121523), [i18n Coverage run 50633121571](https://github.com/binesheb/noop/actions/runs/50633121571).
+- [x] iOS simulator build passes: [App build run 50633121494](https://github.com/binesheb/noop/actions/runs/50633121494).
+- [x] Final code diff reviewed: exactly four intended importer/source and unit-test files changed from the pre-change snapshot.
+- [ ] macOS app build/test leg completes successfully (still running in the same App build run).
 
 ## Current disposition
 
-**Implemented in fork; verification pending.** Do not mark this item verified or upstream-ready until the CI jobs above pass. If CI fails, fix the failure and rerun before moving to the next item.
+**Importer verification passed on Swift and Android; macOS app integration test remains in progress.** Keep the item in Verification until the macOS leg finishes. If it passes, mark Verified in fork; if it fails, fix and rerun before moving to PR #2997.
 
 
 ## CI failure and remediation record
