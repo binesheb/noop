@@ -848,7 +848,7 @@ object WearableExportImporter {
         return out to truncated
     }
 
-    /** True if the file is a wellness JSON/CSV we care about (filters out a brand's non-wellness bulk). */
+    /** True for wellness JSON/CSV: filename hints first, then the existing JSON-shape probe for date-only exports. */
     @Suppress("UNUSED_PARAMETER") // `data` kept to match the sibling is*File(name, data) probes
     internal fun isWellnessFile(name: String, data: ByteArray): Boolean {
         if (name.endsWith(".csv")) {
