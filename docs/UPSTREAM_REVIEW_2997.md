@@ -61,3 +61,25 @@ The operational guidance in the proposed rewrite was checked against the sideloa
 - **AltStore Classic:** [AltServer requirements](https://faq.altstore.io/altstore-classic/altserver) say AltServer must be running on the same Wi-Fi network or the device connected by USB. AltStore attempts background refresh during the week, but that depends on AltServer being available. [AltStore's My Apps guide](https://faq.altstore.io/altstore-classic/your-altstore) confirms a seven-day expiry and manual refresh is available.
 - **SideStore:** [Prerequisites](https://docs.sidestore.io/docs/installation/prerequisites) say a computer is needed only for initial installation and LocalDevVPN must be connected whenever installing, updating or refreshing. [Install guide](https://docs.sidestore.io/docs/installation/install) describes the My Apps “7 DAYS” counter and manual refresh.
 - Therefore, documentation should not promise that the NOOP source itself updates the installed app or that signing refresh is guaranteed. It should distinguish finding/installing a new NOOP release from refreshing the existing app's provisioning profile.
+
+
+## Implementation in binesheb/noop
+
+Committed directly to `main` in [`7d39099`](https://github.com/binesheb/noop/commit/7d39099d07e6bdec903e81ab0540b11a0bb9d497).
+
+Files changed:
+- `README.md`: removed the “one-tap install + auto-updates” promise; it now says the source lets users browse/find releases and preserves the production-bundle-ID warning.
+- `docs/IOS.md`: corrected the release filename to `NOOP-ios-unsigned-v<version>.ipa`; clarified computer-based first-time setup, personal Apple Account signing and seven-day expiry; distinguished installing a new app release from refreshing the current signing profile; documented AltStore Classic's AltServer reachability and SideStore's LocalDevVPN/Wi-Fi requirements; added the production-bundle-ID/data-sharing warning.
+- Preserved the existing fork source URL and the warning to back up before installing over an official NOOP app.
+
+### Verification
+
+- [x] README iOS release row checked.
+- [x] No stale `NOOP-v<version>-ios.ipa` filename remains in `docs/IOS.md`.
+- [x] No claim that the source automatically installs app updates or guarantees signing renewal remains in `docs/IOS.md`.
+- [x] Fork-specific bundle-ID/data warning preserved.
+- [x] Sideloader operational guidance cross-checked against official docs linked above.
+- [ ] Source Hygiene CI passes on commit `7d39099`.
+- [ ] i18n Coverage CI passes on commit `7d39099`.
+
+**Current disposition:** implemented in fork; documentation CI pending. No upstream PR was opened or merged.
