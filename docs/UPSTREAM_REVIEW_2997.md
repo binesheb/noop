@@ -79,7 +79,7 @@ Files changed:
 - [x] No claim that the source automatically installs app updates or guarantees signing renewal remains in `docs/IOS.md`.
 - [x] Fork-specific bundle-ID/data warning preserved.
 - [x] Sideloader operational guidance cross-checked against official docs linked above.
-- [ ] Source Hygiene CI passes on commit `7d39099`.
-- [ ] i18n Coverage CI passes on commit `7d39099`.
+- [x] Source Hygiene passes on the documentation commit: [run 50634386575](https://github.com/binesheb/noop/actions/runs/50634386575).
+- [x] i18n Coverage passes on the documentation commit: [run 50634386578](https://github.com/binesheb/noop/actions/runs/50634386578).
 
-**Current disposition:** implemented in fork; documentation CI pending. No upstream PR was opened or merged.
+**Current disposition:** **Verified in fork.** README and iOS guide are updated; Source Hygiene and i18n Coverage pass. No upstream PR was opened or merged.
