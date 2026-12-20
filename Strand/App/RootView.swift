@@ -301,8 +301,8 @@ struct RootView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
         }
-        // App-wide history-sync visibility: this shell-level overlay survives every sidebar destination.
-        .overlay(alignment: .top) { GlobalSyncProgressView() }
+        // Reserve a compact in-flow row above the selected detail; it never covers screen content.
+        .safeAreaInset(edge: .top, spacing: 0) { GlobalSyncProgressView() }
         .task {
             await repo.refresh()
             // Backup & Sync: on-launch catch-up. Gated on the auto toggle being ON (default OFF). A
