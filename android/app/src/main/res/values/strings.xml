@@ -1087,6 +1087,7 @@
     <string name="l10n_today_screen_new_here_b81f2e17">New here?</string>
     <string name="l10n_today_screen_now_e3b82040">Now</string>
     <string name="l10n_today_screen_pending_sync_cbe01f9e">Pending sync</string>
+    <string name="global_sync_pending_notice">History updates pending — displayed data may be incomplete</string>
     <string name="l10n_today_screen_strap_history_still_offloading_80140264">strap history still offloading</string>
     <string name="l10n_today_screen_pct_roundtoint_05ba4549">%1$s</string>
     <string name="l10n_today_screen_quick_actions_e47e8042">Quick actions</string>
