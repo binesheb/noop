@@ -2829,5 +2829,5 @@
     <string name="today_customize_live_session_availability">Compare oggi se le sessioni in diretta sono attivate nelle Impostazioni o una sessione è attiva.</string>
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">Oggi a modo tuo, frequenza cardiaca leggibile da ogni app e l\'italiano</string>
     <string name="l10n_app_changelog_updates_now_come_from_the_independent_95d4e0f8">Gli aggiornamenti arrivano ora dalla versione indipendente di NOOP</string>
-    <string name="l10n_app_changelog_sync_status_that_stays_visible_fddeede7">Sync status that stays visible</string>
+    <string name="l10n_app_changelog_sync_status_that_stays_visible_fddeede7">Lo stato di sincronizzazione resta visibile</string>
 </resources>
