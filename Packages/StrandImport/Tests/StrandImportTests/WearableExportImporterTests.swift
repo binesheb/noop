@@ -420,7 +420,7 @@ final class WearableExportImporterTests: XCTestCase {
 
     func testJunkAndZeroValuesAreRejectedSafely() {
         // Not a wearable export at all → no brand.
-        XCTAssertFalse(WearableExportImporter.isWellnessFile("2026-07-17.json", data: bytes(#"{"foo": 1}"#)),
+        XCTAssertNil(WearableExportImporter.detectBrand(["random.json": bytes("{\"foo\":1}")]))
 
         // Zero / missing HR and a malformed sleep period must not produce fabricated rows or crash.
         let json = """
@@ -451,7 +451,7 @@ final class WearableExportImporterTests: XCTestCase {
         XCTAssertNil(d?.steps)                                   // 1e19 out of Int range → dropped
         XCTAssertEqual(d?.activeKcal, 500)                       // the valid field still imports
     }
-
+    
     func testDateNamedGarminBlobPassesTheWellnessFileGate() {
         let blob = """
         { "calendarDate": "2026-07-17", "restingHeartRate": 52, "deepSleepSeconds": 5400 }

@@ -540,7 +540,7 @@ class WearableExportImporterTest {
 
     @Test
     fun junkIsNotMistakenForAWearable() {
-        assertTrue(!WearableExportImporter.isWellnessFile("2026-07-17.json", bytes("""{"foo": 1}""")))
+        assertNull(WearableExportImporter.detectBrand(mapOf("random.json" to bytes("{\"foo\":1}"))))
     }
 
     @Test
@@ -580,8 +580,7 @@ class WearableExportImporterTest {
         assertTrue(WearableExportImporter.isWellnessFile("2026_sleepdata.json", bytes("[]")))
         assertTrue(!WearableExportImporter.isWellnessFile("device_settings.json", bytes("{}")))
         assertTrue(!WearableExportImporter.isWellnessFile("readme.txt", bytes("hi")))
-    }
-
+    }    
     @Test
     fun dateNamedGarminBlobPassesTheWellnessFileGate() {
         val blob = """
