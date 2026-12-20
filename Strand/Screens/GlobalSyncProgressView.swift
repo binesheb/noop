@@ -59,8 +59,11 @@ struct GlobalSyncProgressView: View {
             case .pending:
                 HStack(spacing: 7) {
                     Image(systemName: "clock.arrow.circlepath")
-                    Text("History updates pending — displayed data may be incomplete")
+                    Text("Pending sync")
                         .font(.system(size: 11, weight: .semibold))
+                    Text("May be incomplete")
+                        .font(.system(size: 10))
+                        .foregroundStyle(StrandPalette.textSecondary)
                     Spacer(minLength: 0)
                 }
                 .accessibilityElement(children: .combine)
