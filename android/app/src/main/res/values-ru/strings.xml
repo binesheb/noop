@@ -2756,4 +2756,5 @@
     <string name="today_customize_live_session_availability">Появляется сегодня, если сессии в реальном времени включены в Настройках или сеанс уже активен.</string>
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">«Сегодня» на ваш вкус, пульс для любого приложения и итальянский язык</string>
     <string name="l10n_app_changelog_updates_now_come_from_the_independent_95d4e0f8">Обновления теперь поступают из независимого выпуска NOOP</string>
+    <string name="l10n_app_changelog_sync_status_that_stays_visible_fddeede7">Sync status that stays visible</string>
 </resources>

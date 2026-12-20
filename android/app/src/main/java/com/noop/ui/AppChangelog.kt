@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.1.1"
+    const val CURRENT_VERSION = "12.1.2"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.1.2",
+            title = uiString(R.string.l10n_app_changelog_sync_status_that_stays_visible_fddeede7),
+            date = "December 2026",
+            items = listOf(
+                "**Sync progress is now visible across the app.** A slim status bar stays at the top while strap history is transferring, even when you move between Today, Trends, Sleep and other screens. It shows acknowledged chunks and the backlog sampled when you connected, without inventing a percentage or finish time. If history is still waiting after an active transfer stops, a separate Pending sync notice makes clear that the displayed data may be incomplete.",
+            ),
+        ),
         Release(
             version = "12.1.1",
             title = uiString(R.string.l10n_app_changelog_updates_now_come_from_the_independent_95d4e0f8),

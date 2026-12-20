@@ -2853,4 +2853,5 @@
     <string name="today_customize_live_session_availability">Aparece hoje quando as sessões em direto estão ativadas nas Definições ou existe uma sessão ativa.</string>
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">Hoje à sua maneira, frequência cardíaca para qualquer aplicação e italiano</string>
     <string name="l10n_app_changelog_updates_now_come_from_the_independent_95d4e0f8">As atualizações passam a vir da versão independente do NOOP</string>
+    <string name="l10n_app_changelog_sync_status_that_stays_visible_fddeede7">Sync status that stays visible</string>
 </resources>

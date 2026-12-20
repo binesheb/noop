@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.1.1"
+    static let currentVersion = "12.1.2"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,14 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.1.2",
+            title: "Sync status that stays visible",
+            date: "December 2026",
+            items: [
+                "**Sync progress is now visible across the app.** A slim status bar stays at the top while strap history is transferring, even when you move between Today, Trends, Sleep and other screens. It shows acknowledged chunks and the backlog sampled when you connected, without inventing a percentage or finish time. If history is still waiting after an active transfer stops, a separate Pending sync notice makes clear that the displayed data may be incomplete.",
+            ]
+        ),
         Release(
             version: "12.1.1",
             title: "Updates now come from the independent NOOP release",
