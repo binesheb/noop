@@ -177,3 +177,7 @@ Use NIST SSDF SP 800-218 v1.1 as the SDLC baseline. For web/API components, sele
 - R-005 / R-008: PR-02956 / ISSUE-02955 documentation fix verified; [review](UPSTREAM_REVIEW_2956.md). Physical backup/restore and release-signature testing remain separate gates.
 - Latest published version remains v12.1.3; do not create a binary release for a README-only change. Latest successful Android runtime-source build is [run 50635423763](https://github.com/binesheb/noop/actions/runs/50635423763); debug artifact is not a verified release upgrade.
 - PR-02999 remains in review, PR-02998 on hold, and offload issues #2995/#2991 need hardware/log evidence. New upstream issues and PRs observed since the 2026-12-20 snapshot require intake and review before porting.
+
+### Battery evaluation checkpoint (2026-12-23)
+
+- R-006 / R-008: NOOP-2999-A (Android evaluation gate and WHOOP escalation gating) implemented at `4b2fa06` and verified in Android CI; full debug APK produced and inspected, device testing outstanding. NOOP-2999-B (per-device notification copy and sample attribution) remains OPEN. See [upstream review with evidence](UPSTREAM_REVIEW_2999.md). No claim that upstream PR #2999 was merged.
