@@ -2,7 +2,7 @@
 
 **Upstream PR:** [ryanbr/noop#2994](https://github.com/ryanbr/noop/pull/2994)  
 **Title:** `fix(tools): parity ledger crashes on Python <3.12 + malformed radix literal; de app-name placeholder`  
-**Author:** @coder-kuttappan  
+**Author:** @evoveotech  
 **Classification:** Tooling bug fix + localization correction  
 **Diff:** 3 files, 11 additions, 8 deletions  
 **Related issue:** none identified.  
@@ -62,13 +62,22 @@ The same three unguarded `extractall(..., filter="data")` calls and the uncaught
 
 ## Acceptance criteria
 
-- [ ] Malformed radix literals return `None` without crashing the ledger.
-- [ ] All three archive extraction paths use the shared safe helper.
-- [ ] Python 3.11.4+ and 3.12 retain the `data` filter.
-- [ ] Runtimes without a safe filter fail clearly before extracting.
-- [ ] Parent-traversal archive test is rejected.
-- [ ] Linux Tools Python suite passes on Python 3.11 and 3.12.
-- [ ] Parity governance / ratchet CI passes.
-- [ ] German localization placeholder is corrected and source hygiene passes.
+- [x] Malformed radix literals return `None` without crashing the ledger.
+- [x] All three archive extraction paths use the shared safe helper.
+- [x] Python 3.11.4+ and 3.12 retain the `data` filter.
+- [x] Runtimes without a safe filter fail clearly before extracting.
+- [x] Parent-traversal archive test is rejected.
+- [x] Linux Tools Python suite passes on Python 3.11 and 3.12.
+- [x] Parity governance / ratchet CI passes.
+- [x] German localization placeholder is corrected and source hygiene passes.
 
-**Disposition:** review complete; ready for implementation after PR #2997 is verified. The fork implementation intentionally tightens the upstream proposal to preserve archive-extraction safety.
+**Disposition (2026-12-23): VERIFIED in the fork.** The fork implementation intentionally tightens the upstream proposal to preserve archive-extraction safety.
+
+
+## Verification evidence (2026-12-23)
+
+- Implementation: [`c526e59`](https://github.com/binesheb/noop/commit/c526e5982aa14fb87a8e7ad243c8b864e8f62e73); German localization: [`eff804e`](https://github.com/binesheb/noop/commit/eff804eb727452505a1faba0cb3fca303eec190a).
+- Current source at `66b232a` has the shared capability-gated helper, all three callers, malformed radix normalization, and regression tests in `Tools/tests/test_parity_ledger.py`.
+- [Tools Python CI](https://github.com/binesheb/noop/actions/runs/50635146491): both Python 3.11 and 3.12 jobs passed every test step. [Parity Governance CI](https://github.com/binesheb/noop/actions/runs/50635146537): passed.
+- Localization commit: [Android CI](https://github.com/binesheb/noop/actions/runs/50635423763), [i18n Coverage](https://github.com/binesheb/noop/actions/runs/50635423870), [Source Hygiene](https://github.com/binesheb/noop/actions/runs/50635423800), [Apple build](https://github.com/binesheb/noop/actions/runs/50635423876) all passed.
+- Reviewer: independent repository inspection, 2026-12-23. Residual risk: runtimes without security-backported tar filtering intentionally fail closed; no physical Android device test is claimed.

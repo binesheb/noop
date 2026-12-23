@@ -168,3 +168,12 @@ Define health checks, structured logs, metrics, error/latency or device-health s
 ### Security and release gates
 
 Use NIST SSDF SP 800-218 v1.1 as the SDLC baseline. For web/API components, select and document a proportionate OWASP ASVS 5.0.0 verification level and map applicable versioned requirements; classify weaknesses with CWE and use OWASP Top 10/Cheat Sheets. For other project types, use relevant CIS and platform/vendor hardening guidance. Review least-privilege CI, protected reviews, reproducible builds, unit/integration tests, SAST, SCA, secret scanning, license review, IaC/container scanning where applicable, SBOM, signed/provenanced artifacts where feasible, deployment/rollback and backup-restore evidence for stateful systems. Apply SLSA v1.2 and OpenSSF Scorecard practices proportionately. A checklist is not certification. Status remains NOT ASSESSED until test output, evidence reference, reviewer and date are recorded.
+
+
+## 2026-12-23 maintenance checkpoint
+
+- Canonical upstream intake: [queue snapshot](UPSTREAM-QUEUE-TRACKER-2026-12-20.md); current disposition in [contribution tracker](UPSTREAM_CONTRIBUTION_TRACKER.md). The snapshot is historical, not the current implementation status.
+- R-007: PR-02994 verified (Python 3.11/3.12 matrix, parity governance, safe extraction; [evidence](UPSTREAM_REVIEW_2994.md)). This does not establish complete supply-chain assurance.
+- R-005 / R-008: PR-02956 / ISSUE-02955 documentation fix verified; [review](UPSTREAM_REVIEW_2956.md). Physical backup/restore and release-signature testing remain separate gates.
+- Latest published version remains v12.1.3; do not create a binary release for a README-only change. Latest successful Android runtime-source build is [run 50635423763](https://github.com/binesheb/noop/actions/runs/50635423763); debug artifact is not a verified release upgrade.
+- PR-02999 remains in review, PR-02998 on hold, and offload issues #2995/#2991 need hardware/log evidence. New upstream issues and PRs observed since the 2026-12-20 snapshot require intake and review before porting.
