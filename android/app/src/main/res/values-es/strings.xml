@@ -2863,4 +2863,5 @@
     <string name="l10n_app_changelog_updates_now_come_from_the_independent_95d4e0f8">Las actualizaciones llegan ahora desde la versión independiente de NOOP</string>
     <string name="l10n_app_changelog_sync_status_that_stays_visible_fddeede7">El estado de sincronización permanece visible</string>
     <string name="l10n_app_changelog_a_quieter_sync_status_2143a1db">Un estado de sincronización más discreto</string>
+    <string name="l10n_app_changelog_more_reliable_battery_alerts_and_imports_1a0aa6ef">Alertas de batería e importaciones más fiables</string>
 </resources>

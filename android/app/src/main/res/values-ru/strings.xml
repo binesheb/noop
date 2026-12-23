@@ -2758,4 +2758,5 @@
     <string name="l10n_app_changelog_updates_now_come_from_the_independent_95d4e0f8">Обновления теперь поступают из независимого выпуска NOOP</string>
     <string name="l10n_app_changelog_sync_status_that_stays_visible_fddeede7">Статус синхронизации остаётся видимым</string>
     <string name="l10n_app_changelog_a_quieter_sync_status_2143a1db">Менее заметный статус синхронизации</string>
+    <string name="l10n_app_changelog_more_reliable_battery_alerts_and_imports_1a0aa6ef">Более надёжные оповещения о заряде и импорт</string>
 </resources>

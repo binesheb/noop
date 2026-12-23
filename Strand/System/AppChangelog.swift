@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.1.3"
+    static let currentVersion = "12.1.4"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,16 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.1.4",
+            title: "More reliable battery alerts and imports",
+            date: "December 2026",
+            items: [
+                "**Android battery alerts.** Repeated heart-rate updates no longer trigger unnecessary battery-alert evaluations. WHOOP-specific critical and predicted-runtime warnings are limited to WHOOP selection.",
+                "**Wellness imports.** Date-named JSON wellness exports can reach the content detector on Android and Apple.",
+                "**Safer update guidance.** Back up local data before uninstalling. The iOS sideload guide clarifies signing renewal.",
+            ]
+        ),
         Release(
             version: "12.1.3",
             title: "A quieter sync status",

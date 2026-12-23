@@ -2833,4 +2833,5 @@
     <string name="l10n_app_changelog_updates_now_come_from_the_independent_95d4e0f8">更新现由 NOOP 独立版本提供</string>
     <string name="l10n_app_changelog_sync_status_that_stays_visible_fddeede7">同步状态持续可见</string>
     <string name="l10n_app_changelog_a_quieter_sync_status_2143a1db">更简洁的同步状态</string>
+    <string name="l10n_app_changelog_more_reliable_battery_alerts_and_imports_1a0aa6ef">更可靠的电量提醒和导入</string>
 </resources>

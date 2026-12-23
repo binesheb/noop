@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.1.3"
+    const val CURRENT_VERSION = "12.1.4"
 
     data class Release(
         val version: String,
@@ -37,6 +37,16 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.1.4",
+            title = uiString(R.string.l10n_app_changelog_more_reliable_battery_alerts_and_imports_1a0aa6ef),
+            date = "December 2026",
+            items = listOf(
+                "**Android battery alerts.** Repeated heart-rate updates no longer trigger unnecessary battery-alert evaluations. WHOOP-specific critical and predicted-runtime warnings are limited to WHOOP selection.",
+                "**Wellness imports.** Date-named JSON wellness exports can reach the content detector on Android and Apple.",
+                "**Safer update guidance.** Back up local data before uninstalling. The iOS sideload guide clarifies signing renewal.",
+            ),
+        ),
         Release(
             version = "12.1.3",
             title = uiString(R.string.l10n_app_changelog_a_quieter_sync_status_2143a1db),

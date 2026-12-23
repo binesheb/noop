@@ -122,7 +122,7 @@ jobs:
           # for the AltStore manifest's buildVersion.
           echo "buildVersion=$(grep -m1 'CURRENT_PROJECT_VERSION:' project.yml | sed -E 's/.*\"([0-9]+)\".*/\1/')" >> "$GITHUB_OUTPUT"
 
-          # Immutable, NON-prerelease release at the (possibly bumped) commit so releases/latest returns it.
+          # Stage the release as a draft until every platform asset has been built and checked.
           # Create only if missing (a re-run refreshes assets rather than clobbering the release/notes).
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release $TAG already exists — re-run: platform jobs will refresh its assets."
@@ -174,7 +174,7 @@ jobs:
               printf -- '- **iOS** — `NOOP-ios-unsigned-v%s.ipa` (AltStore / Sideloadly) — carries the **production** bundle id, so it **replaces** an installed official app and uses its data. Not a beside-install.\n' "$NEW"
             } >> "$BODY"
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$(git rev-parse HEAD)" \
-              --title "NOOP ${NEW}" --notes-file "$BODY"
+              --title "NOOP ${NEW}" --notes-file "$BODY" --draft
           fi
 
   android:
@@ -201,6 +201,21 @@ jobs:
       # -PstagingRelease gives it the .staging app id so it installs beside the official app.
       - name: Build staging-release APK
         run: ./gradlew assembleFullRelease -PstagingRelease
+      - name: Verify staging APK signature and identity
+        env:
+          VER: ${{ needs.bump.outputs.ver }}
+        run: |
+          set -euo pipefail
+          APK=$(find app/build/outputs/apk/full/release -maxdepth 1 -name '*.apk' -print -quit)
+          test -n "$APK"
+          SIGNER=$(find "${ANDROID_HOME}/build-tools" -name apksigner -type f | sort -V | tail -1)
+          AAPT=$(find "${ANDROID_HOME}/build-tools" -name aapt -type f | sort -V | tail -1)
+          test -x "$SIGNER" && test -x "$AAPT"
+          "$SIGNER" verify --print-certs "$APK" | tee "$RUNNER_TEMP/apk-signer.txt"
+          grep -Fi 'certificate SHA-256 digest: 4511d9037513f582e52a82ac03d8f928655d29e86a21245dce59a133a2fee3ab' "$RUNNER_TEMP/apk-signer.txt"
+          "$AAPT" dump badging "$APK" > "$RUNNER_TEMP/apk-badging.txt"
+          grep -F "package: name='com.noop.whoop.staging'" "$RUNNER_TEMP/apk-badging.txt"
+          grep -F "versionName='${VER}-staging'" "$RUNNER_TEMP/apk-badging.txt"
       - name: Version the filename + attach
         env:
           GH_TOKEN: ${{ github.token }}
@@ -328,12 +343,36 @@ jobs:
           zip -qr "NOOP-ios-unsigned-v${VER}.ipa" Payload
           gh release upload "${{ needs.bump.outputs.tag }}" "NOOP-ios-unsigned-v${VER}.ipa" --repo "$GITHUB_REPOSITORY" --clobber
 
+  # Only complete, verified platform assets are offered by releases/latest.
+  publish:
+    needs: [bump, android, macos, ios]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Verify all release assets and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.bump.outputs.tag }}
+          VER: ${{ needs.bump.outputs.ver }}
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets,isDraft,isPrerelease > release.json
+          jq -e --arg a "NOOP-android-v${VER}.apk" --arg m "NOOP-macos-v${VER}.zip" --arg i "NOOP-ios-unsigned-v${VER}.ipa" '
+            .isPrerelease == false and
+            ([.assets[] | select(.size > 0) | .name] | sort) == ([$a,$m,$i] | sort)
+          ' release.json
+          if jq -e '.isDraft' release.json >/dev/null; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease | jq -e '.isDraft == false and .isPrerelease == false'
+
   # Prepend this release to the AltStore / SideStore source manifest — the one AltStore reads from
   # raw.githubusercontent.com/<repo>/main/altstore-source.json (docs/IOS.md) — so a sideload user is
   # offered this version automatically. Replaces the manual per-release altstore-source.json PR (#19).
   # Required release gate: a missing manifest, IPA asset or manifest push conflict fails the release.
   altstore:
-    needs: [bump, ios]
+    needs: [bump, publish]
     runs-on: ubuntu-latest
     # Pushes the altstore-source.json update commit directly to main.
     permissions:
