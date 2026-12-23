@@ -2,7 +2,7 @@
 
 **Upstream PR:** [ryanbr/noop#2999](https://github.com/ryanbr/noop/pull/2999)  
 **Title:** `fix(battery): name the active device in battery alerts`  
-**Author:** @coder-kuttappan  
+**Author:** @pipiche38  
 **Classification:** Bug fix  
 **Diff:** 17 files, 408 additions, 19 deletions  
 **Related issue:** none filed, according to the PR.
@@ -25,7 +25,7 @@ The PR also reports an Android defect: `lastBatteryAlertKey` was compared but no
 - Changes are paired across Swift and Kotlin.
 - Tests exercise device-name resolution for WHOOP, Oura, a nicknamed chest strap, unknown ID and empty registry.
 - New localization strings are added for all shipped locales.
-- The PR has no comments, review submissions or inline threads in the inspected API response.
+- At initial review the PR had no comments. On 2026-12-22 the author requested preservation of original commit and licence for ports; see the upstream discussion.
 - The author reports 2,303 macOS tests with one existing `AppLanguageTests` failure, 6,753 Android tests with two existing `RecoveryDriversTest` failures, and an iOS device build passing on a test branch.
 - The author explicitly says a real notification was not tested on a phone.
 
@@ -41,3 +41,11 @@ The PR also reports an Android defect: `lastBatteryAlertKey` was compared but no
 ## Disposition
 
 **In review; not ready to implement yet.** Good cross-platform bug fix candidate, but notification-path tests and device verification should be strengthened before porting. Consider it after PR #2992 and the smaller iOS documentation correction in PR #2997.
+
+
+## 2026-12-23 independent implementation checkpoint
+
+- Original contribution: [pipiche38 / d6923ce](https://github.com/ryanbr/noop/commit/d6923ce0d52807826f248c2cd6119abe128dab20). Source commit is one commit ahead of the common ancestor and the fork is 100 commits ahead on its own history. Do not mark the original commit merged unless its entire change is integrated; preserve author and licence if merging it.
+- **NOOP-2999-A (medium):** redundant Android evaluation is independently reproducible by source inspection: lastBatteryAlertKey is compared but never assigned. Replace with a deterministic gate over selected device ID, percent, charging, and WHOOP classification, with a bounded 60-second refresh and reset on disabled/absent readings. Persisted crossing policy remains untouched. Gate runtime and bedtime evaluation to WHOOP selection and key it by device/reading; reset when disabled or absent. Critical gating follows WHOOP selection. Test unchanged ticks, charging/percent/device transitions, permission retry interval, opt-out/null and clock reset. Status: IMPLEMENTED — CI verification pending. No original PR commit imported; this is a narrower independent fix, with upstream credit.
+- **NOOP-2999-B (medium):** device-name copy and stale-reading attribution remain OPEN. The Android BLE field can retain a previous source's charge; the Oura coordinator separately mirrors its own charge, and external battery callbacks currently lack owner identity. Apple stale lookup is asynchronous. A correct port must prove the reading owner, avoid attributing cached samples to a newly selected device, key persisted latches to the correct device, verify translated notification titles/bodies, and test both platform paths. Do not ship misleading names. Physical non-WHOOP notification validation remains required.
+- Residual risk: basic existing low/full text remains unchanged; existing global persisted latches remain shared. WHOOP classification is a selected-source flag, not a sample-provenance guarantee. New gate tests are pure JVM tests, not notification delivery tests. No upstream mutation.
