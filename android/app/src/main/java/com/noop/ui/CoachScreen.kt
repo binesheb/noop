@@ -562,7 +562,7 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel) {
         }
         Box(
             modifier = Modifier
-                .widthIn(max = if (currentAdaptiveLayout().useRail) 560.dp else 320.dp)
+                .widthIn(max = if (currentAdaptiveLayout().useRail) Metrics.chatBubbleWideMaxWidth else Metrics.chatBubbleMaxWidth)
                 .then(bubbleModifier)
                 .padding(horizontal = 14.dp, vertical = 10.dp)
                 // K8: long-press assistant bubbles to show Copy / Share / Save. User bubbles

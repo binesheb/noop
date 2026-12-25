@@ -23,12 +23,15 @@ internal data class AdaptiveLayout(val useRail: Boolean, val twoPane: Boolean, v
     val railWidth: Dp get() = if (useRail) Metrics.navRailWidth else 0.dp
 }
 
-internal fun adaptiveLayoutFor(widthDp: Int, heightDp: Int): AdaptiveLayout =
-    AdaptiveLayout(
-        useRail = widthDp >= 600,
-        twoPane = widthDp >= 840 && heightDp >= 600,
-        railActions = widthDp >= 600 && heightDp >= 600,
+internal fun adaptiveLayoutFor(widthDp: Int, heightDp: Int): AdaptiveLayout {
+    val useRail = widthDp.dp >= Metrics.railMinWidth
+    val isTall = heightDp.dp >= Metrics.tallMinHeight
+    return AdaptiveLayout(
+        useRail = useRail,
+        twoPane = isTall && widthDp.dp >= Metrics.twoPaneMinWidth,
+        railActions = isTall && useRail,
     )
+}
 
 @Composable
 internal fun currentAdaptiveLayout(): AdaptiveLayout {
@@ -36,12 +39,12 @@ internal fun currentAdaptiveLayout(): AdaptiveLayout {
     return adaptiveLayoutFor(configuration.screenWidthDp, configuration.screenHeightDp)
 }
 
-internal fun centredContentInset(available: Dp, contentMaxWidth: Dp, minimum: Dp = 28.dp): Dp =
+internal fun centredContentInset(available: Dp, contentMaxWidth: Dp, minimum: Dp = Metrics.scaffoldInset): Dp =
     maxOf(minimum, (available - contentMaxWidth) / 2 + minimum)
 
 internal fun leftPaneWidth(available: Dp, gap: Dp, railWidth: Dp): Dp {
     val creaseAligned = (available - railWidth - gap) / 2
-    if (creaseAligned >= 320.dp) return creaseAligned
+    if (creaseAligned >= Metrics.creasePaneMinWidth) return creaseAligned
     return (available - gap) / 2
 }
 
