@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -1000,9 +1001,17 @@ internal fun SideNavigationRail(
     ) {
         Column(
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(Metrics.space18, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.Center,
         ) {
-            BarSlots(current, onTabSelected, Modifier.fillMaxWidth())
+            Column(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(Metrics.cardRadius))
+                    .background(if (Palette.isLight) Palette.surfaceRaised else Color.Transparent)
+                    .padding(vertical = Metrics.space12),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space18),
+            ) {
+                BarSlots(current, onTabSelected, Modifier.fillMaxWidth())
+            }
         }
         actions()
     }
