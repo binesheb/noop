@@ -114,6 +114,10 @@ fun LazyItemScope.SleepReorderableSection(
     onDrop: () -> Unit,
     content: @Composable () -> Unit,
 ) {
+    if (currentAdaptiveLayout().twoPane) {
+        content()
+        return
+    }
     val isDragging = drag.key == itemKey
     val haptics = LocalHapticFeedback.current
     // Drop SETTLE: on release the lifted card is usually mid-air between slots; the residual offset animates

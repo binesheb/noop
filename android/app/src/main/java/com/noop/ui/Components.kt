@@ -16,6 +16,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -1286,6 +1288,7 @@ fun ScreenScaffold(
     // the screen on plain canvas (the "sky doesn't reach the lower cards" report on the vital
     // details). Defaulted, so every existing caller is byte-for-byte untouched.
     fullBleedBackground: Boolean = false,
+    contentMaxWidth: Dp = Metrics.contentMaxWidth,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     // The scrolling content column. Its OUTER modifier differs by path: with no topBackground it is the
@@ -1303,6 +1306,9 @@ fun ScreenScaffold(
         Column(
             modifier = columnModifier
                 .verticalScroll(rememberScrollState())
+                .wrapContentWidth(Alignment.CenterHorizontally)
+                .widthIn(max = contentMaxWidth)
+                .fillMaxWidth()
                 // #1836: the bar's height is added to the CONTENT's bottom padding, not to the screen's
                 // layout. That distinction is the whole overlay: the screen reaches the bottom edge so its
                 // backdrop paints behind and around the glass, while the scrolling content still stops
@@ -1361,7 +1367,7 @@ fun ScreenScaffold(
         val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         Box(modifier = modifier.fillMaxSize().background(Palette.surfaceBase)) {
             Box(
-                modifier = (
+                modifier = Modifier.bleedStart(currentAdaptiveLayout().railWidth).then(
                     if (fullBleedBackground) {
                         // Sky-behind-cards: the backdrop fills the whole viewport (no band offset), so
                         // the transparent content scrolls OVER a full-height sky. Identical to the lazy
@@ -1429,6 +1435,7 @@ fun LazyScreenScaffold(
     // (Today's hold-to-drag section reorder needs layoutInfo + scrollBy). Defaulted, so every existing
     // caller is byte-for-byte untouched.
     listState: LazyListState = rememberLazyListState(),
+    contentMaxWidth: Dp = Metrics.contentMaxWidth,
     content: LazyListScope.() -> Unit,
 ) {
     // The header row: optional leading action, the title/subtitle, optional trailing action. Omitted
@@ -1471,10 +1478,12 @@ fun LazyScreenScaffold(
             Modifier.fillMaxWidth()
         }
     val list: @Composable () -> Unit = {
+        BoxWithConstraints(modifier = listModifier) {
+        val sideInset = centredContentInset(maxWidth, contentMaxWidth)
         LazyColumn(
-            modifier = listModifier,
+            modifier = Modifier.fillMaxWidth(),
             state = listState,
-            contentPadding = PaddingValues(start = 28.dp, top = topPadding, end = 28.dp, bottom = 28.dp),
+            contentPadding = PaddingValues(start = sideInset, top = topPadding, end = sideInset, bottom = 28.dp),
             // #765: the shared inter-card spacing token by default (Today/Explore + the eager screens share
             // one uniform card rhythm); a caller may pass a tighter [rowSpacing] (the liquid Today does, for
             // the iOS-compact section rhythm).
@@ -1484,6 +1493,7 @@ fun LazyScreenScaffold(
                 item { header() }
             }
             content()
+        }
         }
     }
 
@@ -1498,7 +1508,7 @@ fun LazyScreenScaffold(
         val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         Box(modifier = modifier.fillMaxSize().background(Palette.surfaceBase)) {
             Box(
-                modifier = (
+                modifier = Modifier.bleedStart(currentAdaptiveLayout().railWidth).then(
                     if (fullBleedBackground) {
                         // Sky-behind-cards: the backdrop fills the whole viewport (covers under the status
                         // bar already), so the transparent rows scroll OVER a full-height sky.

@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.IosShare
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -120,12 +121,12 @@ fun TrendsScreen(vm: AppViewModel) {
     // cards reveal it the whole way down, exactly like Today and the metric-detail screens.
     val skyBehindCards = remember { NoopPrefs.skyBehindCards(trendsCtx) }
 
-    var range by remember { mutableStateOf(TrendsRange.Quarter) }
+    var range by rememberSaveable { mutableStateOf(TrendsRange.Quarter) }
 
     // #710 , browse previous weeks in the Week-in-review digest. 0 = the week containing today; each step
     // back is one Mon–Sun week earlier, clamped so it never runs past the earliest day we hold. The Trends
     // RANGE control above scopes the long charts; this only moves the weekly digest at the top.
-    var weekOffset by remember { mutableStateOf(0) }
+    var weekOffset by rememberSaveable { mutableStateOf(0) }
     // Re-clamp the offset whenever the loaded history changes (e.g. an import lands more weeks), so a
     // stored offset can never point past the new earliest week. Mirrors the iOS minWeekOffset clamp.
     val minWeekOffset = remember(days) { minWeekOffset(days) }
@@ -162,7 +163,9 @@ fun TrendsScreen(vm: AppViewModel) {
         stringResource(R.string.trends_trailing_days, dayCount)
     } ?: stringResource(R.string.trends_all_history)
 
+    val adaptive = currentAdaptiveLayout()
     LazyScreenScaffold(
+        contentMaxWidth = adaptive.contentMaxWidth,
         title = stringResource(R.string.nav_trends),
         subtitle = stringResource(R.string.trends_subtitle),
         // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the time-of-day liquid sky settles
@@ -182,9 +185,10 @@ fun TrendsScreen(vm: AppViewModel) {
         // The main card list ripples in once on appear (Reduce-Motion safe), mirroring the iOS
         // staggeredAppear sequence , each top-level section is one staggered child.
 
+        val panes = PaneListScope(this, adaptive.twoPane)
         // --- Week-in-review digest (#208) with prev/next week browsing (#710). Past weeks render in the
         // same format; the chevrons stay visible on an empty PAST week so the user can step on. ---
-        item {
+        panes.item(Pane.LEFT) {
             Column(modifier = Modifier.staggeredAppear(index = 0)) {
                 WeeklyDigestNav(
                     days = days,
@@ -198,7 +202,7 @@ fun TrendsScreen(vm: AppViewModel) {
         // --- Week in review , the Charge / Effort / Rest trio in NOOP's pip language (PipBar +
         // CountUpText), mirroring the iOS TrendsView.weekInReview card. White count-up numbers over
         // segmented count-up bars; self-hides when none of the three carry a window mean. ---
-        item {
+        panes.item(Pane.LEFT) {
             WeekInReviewCard(
                 charge = recovery,
                 effort = strain,
@@ -209,7 +213,7 @@ fun TrendsScreen(vm: AppViewModel) {
         }
 
         // --- Range control ---
-        item {
+        panes.item(Pane.RIGHT) {
             Column(
                 modifier = Modifier.staggeredAppear(index = 2),
                 verticalArrangement = Arrangement.spacedBy(Metrics.space8),
@@ -237,7 +241,7 @@ fun TrendsScreen(vm: AppViewModel) {
 
         // --- Hero , charge over time. Charge (green) world: domain card wash, a crisp flat line with a
         // bright "now" end-cap, and a TrendChip for the window's move. ---
-        item {
+        panes.item(Pane.RIGHT) {
             ChartCard(
                 modifier = Modifier.staggeredAppear(index = 3),
                 title = stringResource(R.string.trends_charge),
@@ -274,7 +278,7 @@ fun TrendsScreen(vm: AppViewModel) {
         // surface is neutral (EXP-004) and each line keeps its metric hue; Effort is the WHOOP blue
         // strain world. ---
         // No trailing window label , the range bar's overline already states it.
-        item {
+        panes.item(Pane.RIGHT) {
             Column(
                 modifier = Modifier.staggeredAppear(index = 4),
                 verticalArrangement = Arrangement.spacedBy(Metrics.gap),
@@ -312,12 +316,12 @@ fun TrendsScreen(vm: AppViewModel) {
         // --- Long-horizon training load (CTL/ATL/TSB). Full history, not the range window — chronic
         // load is inherently a 42-day horizon. Shows an honest "needs N more days" state until enough
         // contiguous Effort history exists. Twin of the Apple TrainingLoadCard. ---
-        item {
+        panes.item(Pane.LEFT) {
             TrainingLoadCard(days = days, modifier = Modifier.staggeredAppear(index = 5))
         }
 
         // --- Recovery history strip (stands in for the macOS YearHeatStrip) ---
-        item {
+        panes.item(Pane.RIGHT) {
             Column(modifier = Modifier.staggeredAppear(index = 6)) {
                 RecoveryHistoryCard(days = days, range = range)
             }
@@ -326,11 +330,12 @@ fun TrendsScreen(vm: AppViewModel) {
         // --- Export trends report (#436) , the shareable offline PDF exporter. Mirrors the iOS
         // TrendsView.exportReportRow footer; the same composable Settings hosts, so both surfaces
         // offer it. Routed through NoopButton like every other CTA (no gold). ---
-        item {
+        panes.item(Pane.LEFT) {
             Column(modifier = Modifier.staggeredAppear(index = 7)) {
                 TrendsReportExportSection(vm)
             }
         }
+        panes.flush()
     }
 }
 

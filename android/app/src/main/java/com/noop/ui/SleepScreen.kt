@@ -42,6 +42,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -247,7 +248,7 @@ fun SleepScreen(
     // reload (new sync / re-import via `days` changing). The optimistic bed/wake edit rewrites
     // `sleeps` in place WITHOUT touching `days`, so it must not reset the browse — keeping the
     // user on the night they just edited. (#160)
-    var nightOffset by remember { mutableIntStateOf(0) }
+    var nightOffset by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(days, vm.activeStrapId) {
         loadedSleepDays = null
         val strap = vm.activeStrapId
@@ -373,6 +374,7 @@ fun SleepScreen(
     // the edge auto-scroll velocity SleepReorderableSection's onDrag computed. Persistence is on drop
     // (onDrop below), not here — this only updates the in-memory order live.
     val sleepListState = rememberLazyListState()
+    val adaptive = currentAdaptiveLayout()
     val sleepSectionDrag = remember { SleepSectionDragState() }
     val sleepDragActive = sleepSectionDrag.key != null
     LaunchedEffect(sleepDragActive) {
@@ -605,6 +607,7 @@ fun SleepScreen(
     LazyScreenScaffold(
         title = uiString(R.string.l10n_sleep_screen_sleep_3cac34e6),
         subtitle = "Last night, read in two seconds.",
+        contentMaxWidth = adaptive.contentMaxWidth,
         listState = sleepListState,   // #sleep-layout: the hold-to-drag frame loop drives this list state
         // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the static time-of-day liquid sky
         // settles into the theme canvas behind the header + hero, bled full-width up behind the status bar
@@ -710,7 +713,8 @@ fun SleepScreen(
             // macOS SleepView.restHero. Presentation-only — reads the existing model figures. (Bevel)
             // The score is a full-history latest (series.last), so it reads from `tilesModel` when
             // the selected day's model failed to build (#940): real data over a zeroed gauge.
-            item {
+            val panes = PaneListScope(this, adaptive.twoPane)
+            panes.item(Pane.LEFT) {
                 RestHero(
                     // The DISPLAYED night's score (keyed by its wake-day), so the hero tracks the
                     // ◀/▶-navigated night instead of freezing on the full-history latest. When no night
@@ -723,10 +727,10 @@ fun SleepScreen(
                     overline = nightLabel,
                 )
             }
-            item { SleepAlarmsEntry(onOpenAlarms) }
+            panes.item(Pane.LEFT) { SleepAlarmsEntry(onOpenAlarms) }
             // #sleep-layout: a compact "Arrange" affordance (the same Tune entry Today uses) opens the
             // reorder / show-hide sheet. Pinned just above the arrangeable cards.
-            item {
+            panes.item(Pane.LEFT) {
                 Row(Modifier.fillMaxWidth().padding(top = Metrics.selectorTopUp)) {
                     Spacer(Modifier.weight(1f))
                     TextButton(
@@ -751,7 +755,7 @@ fun SleepScreen(
             sleepSectionOrder.filterNot { it in hiddenSections }.forEach { section ->
               val k = SLEEP_SECTION_KEY_PREFIX + section.raw
               when (section) {
-                SleepSection.SLEEP_MARKS -> item(key = k) {
+                SleepSection.SLEEP_MARKS -> panes.item(section.pane, key = k) {
                     // SLEEP MARKS — tap to log "going to sleep" / "I'm awake" (#461, Phase 1). LOGGING ONLY:
                     // a mark is persisted to the `sleep_mark` series + the shareable strap log; it never
                     // changes the detected sleep. Mirrors macOS SleepView.sleepMarkCard.
@@ -774,7 +778,7 @@ fun SleepScreen(
                     }
                     }
                 }
-                SleepSection.STAGES -> item(key = k) {
+                SleepSection.STAGES -> panes.item(section.pane, key = k) {
                     SleepReorderableSection(k, sleepListState, sleepSectionDrag, persistSleepOrder) {
                     Column {
                     Spacer(Modifier.height(Metrics.selectorTopUp))
@@ -919,7 +923,7 @@ fun SleepScreen(
                         phase.confidence != CircadianEngine.PhaseConfidence.UNREADABLE &&
                         session != null
                     ) {
-                        item(key = k) {
+                        panes.item(section.pane, key = k) {
                             SleepReorderableSection(k, sleepListState, sleepSectionDrag, persistSleepOrder) {
                                 Column {
                                     Spacer(Modifier.height(Metrics.selectorTopUp))
@@ -934,7 +938,7 @@ fun SleepScreen(
                     }
                 }
                 SleepSection.NIGHT_DETAIL -> tilesModel?.let { m ->
-                    item(key = k) {
+                    panes.item(section.pane, key = k) {
                         SleepReorderableSection(k, sleepListState, sleepSectionDrag, persistSleepOrder) {
                             Column {
                                 Spacer(Modifier.height(Metrics.selectorTopUp))
@@ -944,7 +948,7 @@ fun SleepScreen(
                     }
                 }
                 SleepSection.SLEEP_DEBT -> tilesModel?.let { m ->
-                    item(key = k) {
+                    panes.item(section.pane, key = k) {
                         SleepReorderableSection(k, sleepListState, sleepSectionDrag, persistSleepOrder) {
                             Column {
                                 Spacer(Modifier.height(Metrics.selectorTopUp))
@@ -958,7 +962,7 @@ fun SleepScreen(
                 // this one (#940). Guarded on BOTH tilesModel and model, exactly as the pre-refactor
                 // nesting was (it lived inside the `if (tilesModel != null)` block).
                 SleepSection.STAGES_VS_TYPICAL -> if (tilesModel != null) model?.let { selectedModel ->
-                    item(key = k) {
+                    panes.item(section.pane, key = k) {
                         SleepReorderableSection(k, sleepListState, sleepSectionDrag, persistSleepOrder) {
                             Column {
                                 Spacer(Modifier.height(Metrics.selectorTopUp))
@@ -968,7 +972,7 @@ fun SleepScreen(
                     }
                 }
                 SleepSection.ASLEEP_DURATION -> tilesModel?.let { m ->
-                    item(key = k) {
+                    panes.item(section.pane, key = k) {
                         SleepReorderableSection(k, sleepListState, sleepSectionDrag, persistSleepOrder) {
                             Column {
                                 Spacer(Modifier.height(Metrics.selectorTopUp))
@@ -979,7 +983,7 @@ fun SleepScreen(
                 }
                 // #sleep-layout: the two former pinned detail cards are now arrangeable sections.
                 SleepSection.HOURS_VS_NEEDED -> tilesModel?.let { m ->
-                    item(key = k) {
+                    panes.item(section.pane, key = k) {
                         SleepReorderableSection(k, sleepListState, sleepSectionDrag, persistSleepOrder) {
                             Column {
                                 Spacer(Modifier.height(Metrics.selectorTopUp))
@@ -991,7 +995,7 @@ fun SleepScreen(
                 // Gated on tilesModel to preserve the pre-refactor visibility (both cards shared one
                 // `tilesModel?.let` wrapper) — the card reads `sleeps`, not the model, but must not appear
                 // in the #940 phantom-edit state (night != null, tilesModel == null) where it didn't before.
-                SleepSection.CONSISTENCY -> if (tilesModel != null) item(key = k) {
+                SleepSection.CONSISTENCY -> if (tilesModel != null) panes.item(section.pane, key = k) {
                     SleepReorderableSection(k, sleepListState, sleepSectionDrag, persistSleepOrder) {
                         Column {
                             Spacer(Modifier.height(Metrics.selectorTopUp))
@@ -1001,6 +1005,7 @@ fun SleepScreen(
                 }
               }
             }
+            panes.flush()
         }
     }
 }
