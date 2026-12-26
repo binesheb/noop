@@ -2863,4 +2863,6 @@
     <string name="l10n_app_changelog_sync_status_that_stays_visible_fddeede7">L’état de synchronisation reste visible</string>
     <string name="l10n_app_changelog_a_quieter_sync_status_2143a1db">Un état de synchronisation plus discret</string>
     <string name="l10n_app_changelog_more_reliable_battery_alerts_and_imports_1a0aa6ef">Alertes de batterie et imports plus fiables</string>
+    <string name="settings_oura_met_calories_title">Calories actives à partir du flux MET de la bague</string>
+    <string name="settings_oura_met_calories_caption">Utilise la méthode documentée par Oura : l\'intensité de chaque minute au-dessus de 1,5 MET, au taux MET standard pour votre poids, en plus de l\'énergie de repos des minutes rapportées par la bague. Une estimation, pas une mesure : un jour sans entraînement enregistré, elle correspond au chiffre de l\'app Oura elle-même (Oura recalcule les minutes d\'un entraînement enregistré selon le type d\'activité, ce que NOOP ne fait pas), et un jour couvert à moins de la moitié par la bague n\'affiche aucun chiffre plutôt qu\'une supposition. L\'activer démarre aussi l\'enregistrement des échantillons MET de la bague sur cet appareil ; cela n\'alimente jamais le score de récupération ni de maladie. Désactivé par défaut.</string>
 </resources>
