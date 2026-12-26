@@ -185,3 +185,10 @@ Use NIST SSDF SP 800-218 v1.1 as the SDLC baseline. For web/API components, sele
 ## NOOP-UPD-001 — Android in-app update delivery (approved 2026-12-23)
 
 Status: PLANNED; owner unassigned. Inspect and extend the existing updater rather than duplicate it. Use binesheb/noop public release metadata; select the newest compatible stable Android APK even when Apple assets are absent. Provide Settings manual check, automatic check preference, version and release notes, in-app download progress/cancel/retry, and Android package installer confirmation. Validate HTTPS download, expected package identity, newer version code, installed signing certificate compatibility and published checksum where available; fail closed on mismatches. Use scoped storage/FileProvider or PackageInstaller, handle unknown-source permission explicitly, preserve app data, and never expose signing secrets. Tests: version ordering, absent APK, draft/prerelease exclusion, interrupted download, wrong package/signature/checksum, permission denial and upgrade from prior signed release. Release gate: passing Android CI, signed APK, physical-device upgrade and update discovery evidence. No implementation or verification claimed yet.
+
+
+### Lifecycle script review — 2026-12-25
+
+NOOP-UPD-002 (high, BLOCKED for legacy local publish helpers): Tools/release.sh defaults to upstream ryanbr/noop; Tools/update-altstore-source.sh and Tools/update-homebrew-cask.sh default to NoopApp and the local Strand checkout, and the latter pushes external taps. These inherited scripts are not the independent fork's supported updater/release entry point. Do not run them for binesheb/noop; follow docs/INDEPENDENT_MAINTENANCE.md and fork-release.yml. Acceptance: explicit fork-only destination verification, valid matching version/assets, no upstream writes, dry-run inert fixture, actual owner-authorized release and per-platform upgrade/rollback smoke. No upstream code or publishing action taken; NOOP-UPD-001 remains separate.
+
+Reviewer: ChatGPT, 2026-12-25.
