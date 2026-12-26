@@ -192,3 +192,7 @@ Status: PLANNED; owner unassigned. Inspect and extend the existing updater rathe
 NOOP-UPD-002 (high, BLOCKED for legacy local publish helpers): Tools/release.sh defaults to upstream ryanbr/noop; Tools/update-altstore-source.sh and Tools/update-homebrew-cask.sh default to NoopApp and the local Strand checkout, and the latter pushes external taps. These inherited scripts are not the independent fork's supported updater/release entry point. Do not run them for binesheb/noop; follow docs/INDEPENDENT_MAINTENANCE.md and fork-release.yml. Acceptance: explicit fork-only destination verification, valid matching version/assets, no upstream writes, dry-run inert fixture, actual owner-authorized release and per-platform upgrade/rollback smoke. No upstream code or publishing action taken; NOOP-UPD-001 remains separate.
 
 Reviewer: ChatGPT, 2026-12-25.
+
+## NOOP-APP-001 — Approval overlay feasibility
+
+PLANNED: Prototype a default-off, read-only approval-count overlay with synthetic local data, showing one pending decision at a time. Follow Apple HIG and native platform conventions; hide sensitive details when locked. No network, GitHub credentials, health-data access or approval submission. Preserve NOOP's offline wearable scope and noncommercial license; if business approval coordination is required, design a separate independently licensed application. Review scope, license, privacy and platform feasibility before implementation.
