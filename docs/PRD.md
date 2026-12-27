@@ -20,3 +20,14 @@ This document records fork-specific product requirements; it supplements the REA
 2. Overlay permission denied, revoked, screen locked and notification denied each leave a usable queue.
 3. Approve, edited approve, reject and Later behave as above; repeated or racing actions do not create duplicate workouts.
 4. Source and repository tests cover queue policy and transactional overlap prevention; Android debug build and unit tests pass; a physical phone verifies overlay, notification and background timing.
+
+## NOOP-UPD-001 — Startup update notification (approved; implementation pending)
+
+- Check official fork release metadata on eligible app startup, respecting automatic-update preference and onboarding/terms gates. Network failure must not block startup.
+- Show installed and latest compatible stable versions, release notes, Download update and Remind me later. Never offer an incompatible platform asset or force installation.
+- Persist reminder dismissal until the next local calendar day across restarts; separate reminder state from network throttling and inbox deduplication.
+- Preserve existing user data and package identity. No new telemetry or health-data upload. Maintain Android, iOS and macOS parity where platform installation rules permit.
+
+### Acceptance and traceability
+
+Follow [issue #54](https://github.com/binesheb/noop/issues/54) for implementation and test gates; see [independent maintenance](INDEPENDENT_MAINTENANCE.md), [privacy](PRIVACY_SECURITY.md) and [implementation roadmap](IMPLEMENTATION-ROADMAP.md). Do not claim delivery until implementation, platform builds and release evidence are verified.
