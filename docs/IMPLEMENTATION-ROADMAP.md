@@ -255,3 +255,11 @@ This is the actionable breakdown of R-001–R-009 and NOOP-UPD-001. Items are pe
 ### AUD-001 evidence — 2026-12-27
 
 GitHub latest release v12.1.5 contains only `NOOP-android-v12.1.5.apk`; release notes disclose staging signing and pending physical/Apple verification. Android build.gradle.kts and project.yml both declare 12.1.5. Maintenance documentation correction committed at `c06f690b265807ea3ef7802d3e48d96e7567f03d`. Remaining: verify tag SHA, manifest and changelog alignment, artifact integrity and signing independently. Keep AUD-001 open. Repository files and linked exact-SHA evidence are the source of truth; chat summaries are not authoritative.
+
+### AUD-001 follow-up evidence — 2026-12-27
+
+- Tag `v12.1.5` resolves directly to `26fce2213046ebd13e1c8703605a61c5c4ada1b7`.
+- GitHub reports APK size 22,573,774 bytes and digest `sha256:5e3012c74ba0f36756f5364eddd463d4dbe4f84cde1f9d211e2cdf7565243b36`. This is published metadata, not an independently computed binary hash or signing certificate check.
+- `altstore-source.json` latest entry 12.1.3 links to the published fork IPA, size 21,959,155 bytes, matching GitHub release metadata. Keep unchanged until a newer IPA is published.
+- `docs/releases/v12.1.5.md` exists; root CHANGELOG.md lacks headings for 12.1.3–12.1.5. Reconcile under AUD-011 using versioned notes and actual releases, without rewriting upstream history.
+- Previous roadmap commit `426496353262bfc96cc706561582875770798340` read back successfully. AUD-001 remains open for independent APK hash/signing and changelog reconciliation. No new release or manifest modification.
