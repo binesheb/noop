@@ -223,7 +223,7 @@ This is the actionable breakdown of R-001–R-009 and NOOP-UPD-001. Items are pe
 
 - [ ] AUD-009 — Inventory all tracked files by subsystem and record reviewed SHA, status and evidence; initial tree contains 3,426 entries including directories.
 - [ ] AUD-010 — Reconcile PRD, README, scope, features, architecture, privacy, roadmap and platform docs against actual code; link requirements to tests.
-- [ ] AUD-011 — Reconcile root changelog, versioned release notes, in-app localized changelog and manifest; preserve historical upstream credits.
+- [ ] AUD-011 (IN PROGRESS) — Reconcile root changelog, versioned release notes, in-app localized changelog and manifest; preserve historical upstream credits.
 - [ ] AUD-012 — Audit internal Markdown links, paths, commands, external fork/upstream references and obsolete instructions; distinguish intentional upstream links.
 - [ ] AUD-013 — Reconcile all merged PRs, original authors, issues and testing credits with CONTRIBUTORS.md; add release acknowledgements; investigate native sidebar with GitHub Support without rewriting history.
 
@@ -263,3 +263,7 @@ GitHub latest release v12.1.5 contains only `NOOP-android-v12.1.5.apk`; release 
 - `altstore-source.json` latest entry 12.1.3 links to the published fork IPA, size 21,959,155 bytes, matching GitHub release metadata. Keep unchanged until a newer IPA is published.
 - `docs/releases/v12.1.5.md` exists; root CHANGELOG.md lacks headings for 12.1.3–12.1.5. Reconcile under AUD-011 using versioned notes and actual releases, without rewriting upstream history.
 - Previous roadmap commit `426496353262bfc96cc706561582875770798340` read back successfully. AUD-001 remains open for independent APK hash/signing and changelog reconciliation. No new release or manifest modification.
+
+### AUD-011 evidence — 2026-12-27
+
+Root CHANGELOG.md now records published fork v12.1.1–v12.1.5, actual platform asset scope and original release acknowledgements, preserving upstream history (commit `4fc1f3ab0983a74cbac36c5544d42fe72aeb3204`). Remaining: verify generated localized in-app changelogs and release generator compatibility; do not mark complete until tested. AUD-001 still requires independent binary hash/signature and physical install evidence.
