@@ -2769,5 +2769,5 @@
     <string name="settings_oura_met_calories_title">Активные калории из потока MET кольца</string>
     <string name="settings_oura_met_calories_caption">Использует задокументированный метод Oura: интенсивность каждой минуты выше 1,5 MET по стандартной ставке MET для вашего веса, в дополнение к энергии покоя за минуты, о которых сообщило кольцо. Это оценка, а не измерение — в день без записанной тренировки она совпадает с показателем самого приложения Oura (Oura пересчитывает минуты записанной тренировки по типу активности, чего NOOP не делает), а день, который кольцо покрыло меньше чем наполовину, не показывает число вместо догадки. Включение также запускает сохранение образцов MET кольца на этом устройстве; они никогда не влияют на оценку восстановления или болезни. По умолчанию выключено.</string>
     <string name="l10n_app_changelog_wearable_refinements_and_adaptive_android_layouts_a1735692">Улучшения носимых устройств и адаптивный интерфейс Android</string>
-    <string name="l10n_app_changelog_today_card_ordering_d3d56e69">Today card ordering</string>
+    <string name="l10n_app_changelog_today_card_ordering_d3d56e69">Порядок карточек «Сегодня»</string>
 </resources>
