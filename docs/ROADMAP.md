@@ -101,5 +101,5 @@ This roadmap distinguishes implemented source changes from work that still requi
 - [x] Optional Android overlay and private notification fallback; existing detector remains unchanged.
 - [x] Android CI debug build and unit tests passed on implementation commit `1418cf4` ([run 87](https://github.com/binesheb/noop/actions/runs/52091217806)); APK artifact uploaded.
 - [x] Parity Governance CI passed after exact authority refresh ([run 43](https://github.com/binesheb/noop/actions/runs/52091795576)).
-- [ ] Verify the subsequent focus-locale resource update in CI.
+- [x] Subsequent focus-locale update verified: Android build, JVM test task and APK artifact ([run 88](https://github.com/binesheb/noop/actions/runs/52092205569)); both Tools Python jobs including Home localization ([run 127](https://github.com/binesheb/noop/actions/runs/52092205652)).
 - [ ] Physical Android device: grant/revoke overlay and notification permissions, background/offload alert, restart queue, duplicate actions and confirmed workout list. See [PRD.md](PRD.md).
