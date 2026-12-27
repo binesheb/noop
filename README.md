@@ -634,6 +634,17 @@ That's it — copy away.
 
 ---
 
+## Contributors
+
+NOOP benefits from the time, expertise and generosity of its contributors. Thank you to the original upstream community and everyone improving this independent fork.
+
+- [@pipiche38](https://github.com/pipiche38) — battery alerts and Oura synchronization and scheduling fixes ([#47](https://github.com/binesheb/noop/pull/47), [#49](https://github.com/binesheb/noop/pull/49), [#50](https://github.com/binesheb/noop/pull/50)).
+- [@utkarshmalik211](https://github.com/utkarshmalik211) — Android foldable and wide-window layouts ([#53](https://github.com/binesheb/noop/pull/53)).
+
+Code, testing, bug reports, translations, documentation and research are all valued. See the [contributor register](CONTRIBUTORS.md), [fork commit contributors](https://github.com/binesheb/noop/graphs/contributors) and [upstream contributors](https://github.com/ryanbr/noop/graphs/contributors) for further credits.
+
+---
+
 ## Activity
 
 A live snapshot of the last 30 days — issues, pull requests, pushes, and the people moving NOOP

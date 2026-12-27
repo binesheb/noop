@@ -276,6 +276,11 @@ public final class OuraLiveSource: NSObject, ObservableObject {
     /// cold start (the screen rule then applies as before). Supplied by the app layer from the same sleep
     /// learner the battery night-guard reads.
     private let nightBand: () -> NightStandDown.Band?
+    /// Item 27: true until the app has finished its first read of the inputs `nightBand` derives from since
+    /// launch. The Oura restore reconnect lands about a second after launch, before that async read, so
+    /// without this a nil band at launch reads as a cold start it is not (09-28 log: every launch's first
+    /// auth said "no learned sleep schedule yet" on a phone that stood down all night on its learned band).
+    private let nightBandPending: () -> Bool
     private let log: (String) -> Void
     private let onBattery: (Int) -> Void
     /// Fired with the ring's TRUE model label ("Oura Ring 3/4/5") once the GetProductInfo hardware id resolves
@@ -763,7 +768,45 @@ public final class OuraLiveSource: NSObject, ObservableObject {
         pendingContinuation = false
         stopBatchQuietTimer()
         log("Oura: fetching history from cursor \(historyCursor) (\(describeCursor(historyCursor))) [cursor-fix]")
+        enterBackfilling()
         advance(.startHistoryFetch(cursor: historyCursor))
+    }
+
+    /// True while THIS source holds `LiveState.backfilling` up. `LiveState` is one object every source
+    /// writes into, so the ring only ever clears a flag it raised itself: a `false` written on a ring
+    /// disconnect must not cancel a strap offload that some other source is publishing.
+    private var publishedBackfilling = false
+
+    /// Publish the drain to `LiveState.backfilling`, the ONE flag every sync indicator reads — the Today
+    /// header capsule/light, the sync chip, the Live and Health "Syncing…" states, the menu-bar row and
+    /// the #1164 "Pending sync" caption on today's Rest. Only `BLEManager` ever raised it, so under a ring
+    /// all of them stayed at rest through every drain: a wearer whose ring was handing over a night saw
+    /// the same header as one whose ring was idle. Mirrors `BLEManager.startBackfilling`, chunk tally
+    /// reset included; the chunk here is one `0x11` batch summary (up to 255 events), counted in
+    /// `handleHistorySummary`. Gated on `feedsLive` like every other `LiveState` write in this type.
+    private func enterBackfilling() {
+        guard feedsLive else { return }
+        publishedBackfilling = true
+        live.backfilling = true
+        live.syncChunksThisSession = 0
+    }
+
+    /// The counterpart, on EVERY path a drain can end by: `finishDrain` (complete, stalled, deadline, or
+    /// no cursor progress) and any link loss while `.fetchingHistory` (`markLinkDown`). A flag left up
+    /// after the link dropped would hold the header in "Syncing" until the next drain cleared it.
+    private func exitBackfilling() {
+        guard publishedBackfilling else { return }
+        publishedBackfilling = false
+        live.backfilling = false
+    }
+
+    /// The link is no longer live: clear the flags a live link publishes. One helper so a drain in flight
+    /// at the moment of loss is closed out on every path, not only the ones someone remembered.
+    private func markLinkDown() {
+        guard feedsLive else { return }
+        exitBackfilling()
+        live.connected = false
+        live.streamingLiveHR = false
     }
 
     private func startHistoryFetchTimer() {
@@ -794,6 +837,8 @@ public final class OuraLiveSource: NSObject, ObservableObject {
         let elapsed = drainStartedAt.map { Date().timeIntervalSince($0) } ?? 0
         let continueDrain = drain.onSummary(bytesLeft: summary.bytesLeft, moreData: summary.moreData,
                                             elapsedSeconds: elapsed)
+        // One GetEvents batch answered = one chunk, the unit the header capsule and VoiceOver count.
+        if publishedBackfilling { live.syncChunksThisSession += 1 }
         if summary.moreData, !continueDrain {
             let reason = elapsed > OuraHistoryDrain.maxDrainSeconds
                 ? "exceeded \(Int(OuraHistoryDrain.maxDrainSeconds))s deadline"
@@ -854,6 +899,10 @@ public final class OuraLiveSource: NSObject, ObservableObject {
         let rebootFullPullPending = commitResumeCursor(drainCompleted: completed)
         logActivityEstimateSummary()
         advance(.historyCursorAdvanced(cursor: historyCursor, moreData: false))
+        // Down BEFORE `noteCompletedOffload` stamps `lastSyncedAt`: the re-score that stamp triggers reads
+        // the flag to decide whether to defer Today's history-wide reads (#755), and must see it at rest.
+        // A chained pass (below) raises it again 5 s later; the indicator handles a restart mid wind-down.
+        exitBackfilling()
         if rebootFullPullPending || resumeBacklog {
             guard chainedDrainPasses < Self.maxChainedDrainPasses else {
                 log("Oura: drain pass cap (\(Self.maxChainedDrainPasses)) reached with work remaining - next periodic fetch / reconnect continues from the banked cursor")
@@ -1328,6 +1377,7 @@ public final class OuraLiveSource: NSObject, ObservableObject {
     /// Item 27: what the all-day toggle contributes to the stand-down decision, sampled now.
     private func allDayPolicyNow(_ now: Date = Date()) -> AllDayLiveHR {
         guard allDayLiveHR() else { return .off }
+        if nightBandPending() { return .loading }
         return .on(band: nightBand(), nowSecOfDay: Self.localSecOfDay(now))
     }
 
@@ -1355,6 +1405,10 @@ public final class OuraLiveSource: NSObject, ObservableObject {
         /// Toggle on. `band` nil = no learned sleep schedule yet (cold start): the screen rule applies
         /// rather than a made-up clock, and the suspend line says so.
         case on(band: NightStandDown.Band?, nowSecOfDay: Int)
+        /// Toggle on, but the learned schedule has not been read yet since launch. Decides exactly like cold
+        /// start (the screen rule) and is only ever momentary, but it is NOT a cold start, so every line
+        /// that names the policy says "not loaded yet" instead.
+        case loading
     }
 
     /// Pure policy so it is testable without a `CBCentralManager` (this class owns one and cannot be built
@@ -1373,6 +1427,7 @@ public final class OuraLiveSource: NSObject, ObservableObject {
         case .on(let band, let secOfDay):
             guard let band else { return true }   // cold start: no learned night, keep the screen rule
             return NightStandDown.contains(band, secOfDay: secOfDay)
+        case .loading: return true               // schedule not read yet: the same screen rule
         }
     }
 
@@ -1405,6 +1460,12 @@ public final class OuraLiveSource: NSObject, ObservableObject {
     /// The strap log is generation-clipped (a 14 h night once clipped to 21 min), so an all-night periodic
     /// line would evict the very evidence this change exists to capture.
     private var loggedLiveHRSuspend = false
+    /// Set with `loggedLiveHRSuspend` when the suspend was decided WITHOUT a band (all-day HR on, but cold
+    /// start or schedule still loading), so the band-release resume that follows says the schedule became
+    /// available rather than that a night ended. Otherwise a screen-off relaunch in the morning would print
+    /// "night stand-down … ended at 08:25", the exact line the band-end check is scored on, for a release
+    /// caused by nothing but the launch read completing.
+    private var liveHRSuspendedWithoutBand = false
 
     /// Logged-once latch (per suspend episode) for a live-HR push arriving AFTER we believe the ring is
     /// suspended — the direct falsification signal for `disableLiveHR`. 08-17/18 found the
@@ -1444,6 +1505,7 @@ public final class OuraLiveSource: NSObject, ObservableObject {
                 metCalories: @escaping () -> Bool = { false },
                 allDayLiveHR: @escaping () -> Bool = { false },
                 nightBand: @escaping () -> NightStandDown.Band? = { nil },
+                nightBandPending: @escaping () -> Bool = { false },
                 log: @escaping (String) -> Void = { _ in },
                 onBattery: @escaping (Int) -> Void = { _ in },
                 onModel: @escaping (String) -> Void = { _ in },
@@ -1462,6 +1524,7 @@ public final class OuraLiveSource: NSObject, ObservableObject {
         self.metCalories = metCalories
         self.allDayLiveHR = allDayLiveHR
         self.nightBand = nightBand
+        self.nightBandPending = nightBandPending
         self.log = log
         self.onBattery = onBattery
         self.onModel = onModel
@@ -1591,6 +1654,7 @@ public final class OuraLiveSource: NSObject, ObservableObject {
         let wasSuspended = loggedLiveHRSuspend
         screenOffAt = nil
         loggedLiveHRSuspend = false
+        liveHRSuspendedWithoutBand = false
         loggedUnexpectedLiveHRWhileSuspended = false
         guard wasSuspended else { return }
         log("Oura: live-HR re-engage RESUMED - screen on")
@@ -1781,7 +1845,7 @@ public final class OuraLiveSource: NSObject, ObservableObject {
         batteryPct = nil
         needsPairing = nil
         flush()                       // persist anything still buffered
-        if feedsLive { live.connected = false; live.streamingLiveHR = false }
+        markLinkDown()
     }
 
     // MARK: - Driver wiring
@@ -2698,8 +2762,12 @@ public final class OuraLiveSource: NSObject, ObservableObject {
         switch allDayPolicyNow() {
         case .off: why = ""
         case .on(let band, _):
+            liveHRSuspendedWithoutBand = band == nil
             why = band.map { " inside the night stand-down \(NightStandDown.describe($0)) (all-day HR on)" }
                 ?? " (all-day HR on, but no learned sleep schedule yet - screen rule applies)"
+        case .loading:
+            liveHRSuspendedWithoutBand = true
+            why = " (all-day HR on, but the sleep schedule is not loaded yet - screen rule applies)"
         }
         log("Oura: live-HR re-engage SUSPENDED - screen off \(Int(liveHRSuspendDelay / 60)) min\(why), leaving the "
             + "ring free to run its own night suite (history fetch continues every \(Int(historyFetchInterval))s)")
@@ -2717,18 +2785,20 @@ public final class OuraLiveSource: NSObject, ObservableObject {
     /// defect, readable without Test Centre), and says whether it re-armed the hold now or left it to the
     /// next `.streaming` — it does not claim a re-arm it did not make.
     private func resumeAfterStandDownIfReleased() {
+        // A suspend decided without a band that a band now covers is band-held from here on: when it
+        // releases, a night HAS ended (a night-time relaunch suspends while loading, then loads inside
+        // the band, and its 08:1x release is the band-end resume proper).
+        if liveHRSuspendedWithoutBand, liveHRSuspended, case .on(_?, _) = allDayPolicyNow() {
+            liveHRSuspendedWithoutBand = false
+        }
         guard loggedLiveHRSuspend, reengageTimer == nil, !liveHRSuspended else { return }
+        let suspendedWithoutBand = liveHRSuspendedWithoutBand
         loggedLiveHRSuspend = false
+        liveHRSuspendedWithoutBand = false
         loggedUnexpectedLiveHRWhileSuspended = false
         let now = Date()
-        let at = NightStandDown.describeSecOfDay(Self.localSecOfDay(now))
-        let why: String
-        switch allDayPolicyNow(now) {
-        case .off: why = "all-day HR turned off"
-        case .on(let band, _):
-            why = band.map { "night stand-down \(NightStandDown.describe($0)) ended at \(at) (all-day HR on)" }
-                ?? "no learned sleep schedule at \(at) (all-day HR on)"
-        }
+        let why = Self.standDownResumeReason(allDayPolicyNow(now), suspendedWithoutBand: suspendedWithoutBand,
+                                             at: NightStandDown.describeSecOfDay(Self.localSecOfDay(now)))
         guard reachedStreaming, driver != nil else {
             log("Oura: live-HR re-engage RESUMED - \(why), screen still off; no live link, the next "
                 + "connect arms it")
@@ -2738,6 +2808,27 @@ public final class OuraLiveSource: NSObject, ObservableObject {
         lastLivePulseAt = now   // same watchdog re-stamp as the screen-on resume
         startReengageTimer()
         reengageLiveHR()
+    }
+
+    /// Why a screen-dark stand-down released, as the RESUMED line states it. Pure, so the one attribution
+    /// the band-end check is scored on ("night stand-down … ended at …") is pinned by a test: it is only
+    /// claimed for a suspend a band actually held. A suspend decided without a band (cold start, or the
+    /// schedule still loading at launch) that a band now excludes was released by the schedule arriving.
+    nonisolated static func standDownResumeReason(_ policy: AllDayLiveHR, suspendedWithoutBand: Bool,
+                                                  at: String) -> String {
+        switch policy {
+        case .off: return "all-day HR turned off"
+        case .on(let band?, _) where suspendedWithoutBand:
+            return "sleep schedule available at \(at), outside the night stand-down "
+                + "\(NightStandDown.describe(band)) (all-day HR on)"
+        case .on(let band?, _):
+            return "night stand-down \(NightStandDown.describe(band)) ended at \(at) (all-day HR on)"
+        case .on(nil, _):
+            return "no learned sleep schedule at \(at) (all-day HR on)"
+        case .loading:
+            // Unreachable while `.loading` keeps the screen rule, but named honestly should that change.
+            return "sleep schedule not loaded yet at \(at) (all-day HR on)"
+        }
     }
 
     /// Actively turn daytime-HR mode off rather than merely declining to re-arm it. `reengageLiveHR`'s own
@@ -2861,7 +2952,7 @@ public final class OuraLiveSource: NSObject, ObservableObject {
         log("Oura: \(msg)")
         stopReengageTimer()
         stopHistoryFetchTimer()
-        if feedsLive { live.connected = false; live.streamingLiveHR = false }
+        markLinkDown()
     }
 
     // CB delegate callbacks live in the @preconcurrency extensions below. The queue-less central delivers
@@ -2944,7 +3035,7 @@ extension OuraLiveSource: @preconcurrency CBCentralManagerDelegate {
             }
         default:
             // Radio off / unauthorized / resetting -> the link is not live.
-            if feedsLive { live.connected = false; live.streamingLiveHR = false }
+            markLinkDown()
         }
     }
 
@@ -3067,7 +3158,7 @@ extension OuraLiveSource: @preconcurrency CBCentralManagerDelegate {
                                didFailToConnect peripheral: CBPeripheral, error: Error?) {
         log("Oura: WARNING failed to connect - \(error?.localizedDescription ?? "unknown error")")
         linkPhase = .disconnected
-        if feedsLive { live.connected = false; live.streamingLiveHR = false }
+        markLinkDown()
         // The ring wiped its bond (re-paired in the Oura app, or a firmware reset). CoreBluetooth surfaces
         // this as a stable CBError, and re-issuing connect just loops the same stale-pairing failure and
         // drains the ring, so DON'T auto-reconnect: route to the honest needs-pairing path instead, exactly
@@ -3141,7 +3232,7 @@ extension OuraLiveSource: @preconcurrency CBCentralManagerDelegate {
         if adoptPhase == .installingKey { adoptPhase = .failed }
         batteryPct = nil
         flush()
-        if feedsLive { live.connected = false; live.streamingLiveHR = false }
+        markLinkDown()
         if self.peripheral?.identifier == peripheral.identifier { self.peripheral = nil }
         linkPhase = .disconnected
         // A user reconnect (#2305) cancelled this link on purpose: connect again now, not on the backoff.
@@ -3454,6 +3545,8 @@ extension OuraLiveSource: @preconcurrency CBPeripheralDelegate {
                     policy = " (all-day HR on, \(side) night stand-down \(span))"
                 case .on(nil, _):
                     policy = " (all-day HR on, no learned sleep schedule yet - screen rule applies)"
+                case .loading:
+                    policy = " (all-day HR on, sleep schedule not loaded yet - screen rule applies)"
                 }
                 log(wanted ? "Oura: auth OK - enabling live HR\(policy)"
                            : "Oura: auth OK - live HR suspended (screen off\(inBand)), daytime HR left untouched")

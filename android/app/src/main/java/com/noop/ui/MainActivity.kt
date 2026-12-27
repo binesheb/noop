@@ -1217,9 +1217,8 @@ object NoopPrefs {
     }
 
     /** "Auto-detect workouts" (MVP, opt-in, on-device, NON-DESTRUCTIVE). When ON, NOOP scans the last
-     *  day or two of strap HR for a sustained-elevated bout and surfaces ONE dismissible Today card
-     *  suggesting you save it, it NEVER creates a workout on its own (the user taps Save). Default OFF;
-     *  when off no detection runs and no card shows, while existing workout history is retained. Mirrors
+     *  day or two of strap HR for sustained-elevated bouts and queues approval cards.
+     *  Nothing is saved without explicit approval. Default OFF; disabling stops new alerts and scans. Mirrors
      *  macOS/iOS @AppStorage("autoDetectWorkouts"). */
     const val KEY_AUTO_DETECT_WORKOUTS = "noop.autoDetectWorkouts"
 
@@ -1228,6 +1227,8 @@ object NoopPrefs {
 
     fun setAutoDetectWorkouts(context: Context, enabled: Boolean) {
         of(context).edit().putBoolean(KEY_AUTO_DETECT_WORKOUTS, enabled).apply()
+        runCatching { WorkoutApprovalWorker.reschedule(context.applicationContext) }
+        if (!enabled) (context.applicationContext as? NoopApplication)?.workoutApprovals?.stopAlerts()
     }
 
     fun journalReminderEnabled(context: Context): Boolean =
@@ -1605,6 +1606,7 @@ fun NoopRoot() {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 appViewModel.ble.onForeground()
+                appViewModel.loadWorkouts()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

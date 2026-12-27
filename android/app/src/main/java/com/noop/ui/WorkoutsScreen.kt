@@ -2,6 +2,7 @@ package com.noop.ui
 
 import com.noop.R
 import com.noop.data.HrBucket
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -166,7 +167,7 @@ fun WorkoutsScreen(vm: AppViewModel) {
     val lastHistorySyncAt by vm.lastHistorySyncAt.collectAsStateWithLifecycle()
     // Cached daily metrics — the Charge side of the post-log activity-cost note (#439).
     val recentDays by vm.recentDays.collectAsStateWithLifecycle()
-    var range by remember { mutableStateOf(WorkoutRange.All) }
+    var range by rememberSaveable { mutableStateOf(WorkoutRange.All) }
     // Pick the default range ONCE on first non-empty load; later mutations must not fight a range the
     // user chose. Mirrors macOS, which sets the default only in `.task` / first onAppear.
     var didPickDefaultRange by remember { mutableStateOf(false) }
@@ -176,9 +177,9 @@ fun WorkoutsScreen(vm: AppViewModel) {
 
     // #64: filters beyond the time range — sport (null = all), source class (null = all), free-text
     // search over the displayed sport. The pure WorkoutFilter applies them AFTER the window cut.
-    var sportFilter by remember { mutableStateOf<String?>(null) }
-    var sourceFilter by remember { mutableStateOf<WorkoutSource?>(null) }
-    var searchText by remember { mutableStateOf("") }
+    var sportFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    var sourceFilter by rememberSaveable { mutableStateOf<WorkoutSource?>(null) }
+    var searchText by rememberSaveable { mutableStateOf("") }
     val filter = WorkoutFilter(sportFilter, sourceFilter, searchText)
 
     // #64: multi-select + merge. `selectionMode` toggles the leading checkmarks + the toolbar strip;
@@ -261,7 +262,9 @@ fun WorkoutsScreen(vm: AppViewModel) {
     val skyCtx = androidx.compose.ui.platform.LocalContext.current
     val showDayCycleBackground = remember { NoopPrefs.showDayCycleBackground(skyCtx) }
     val skyBehindCards = remember { NoopPrefs.skyBehindCards(skyCtx) }
+    val adaptive = currentAdaptiveLayout()
     LazyScreenScaffold(
+        contentMaxWidth = adaptive.contentMaxWidth,
         title = uiString(R.string.l10n_workouts_screen_workouts_ccb58b22),
         subtitle = "Every session, threaded together.",
         // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the time-of-day liquid sky settles
@@ -312,15 +315,16 @@ fun WorkoutsScreen(vm: AppViewModel) {
             )
             }
             postLogNote?.let { item { PostLogNoteBanner(it) } }
-            item { EffortHero(rows = windowRows, effectiveRange = resolved, groups = groups) }
-            item { SummarySection(rows = windowRows, effectiveRange = resolved, groups = groups) }
-            item { CalorieHeatmapSection(recentDays) }
-            item { BreakdownSection(groups = groups, rows = windowRows) }
-            item { ZonesSection(windowRows) }
+            val panes = PaneListScope(this, adaptive.twoPane)
+            panes.item(Pane.LEFT) { EffortHero(rows = windowRows, effectiveRange = resolved, groups = groups) }
+            panes.item(Pane.LEFT) { SummarySection(rows = windowRows, effectiveRange = resolved, groups = groups) }
+            panes.item(Pane.RIGHT) { CalorieHeatmapSection(recentDays) }
+            panes.item(Pane.RIGHT) { BreakdownSection(groups = groups, rows = windowRows) }
+            panes.item(Pane.LEFT) { ZonesSection(windowRows) }
             if (recoveryTrend.isNotEmpty()) {
-                item { RecoveryTrendSection(recoveryTrend, recoveryRange.localizedCaption()) }
+                panes.item(Pane.LEFT) { RecoveryTrendSection(recoveryTrend, recoveryRange.localizedCaption()) }
             }
-            item {
+            panes.item(Pane.RIGHT) {
             SessionsSection(
                 vm = vm,
                 rows = windowRows,
@@ -356,6 +360,7 @@ fun WorkoutsScreen(vm: AppViewModel) {
                 onDelete = { vm.deleteWorkout(it) },
             )
             }
+            panes.flush()
         }
     }
 

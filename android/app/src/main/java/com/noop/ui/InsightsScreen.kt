@@ -321,7 +321,9 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
     val skyCtx = androidx.compose.ui.platform.LocalContext.current
     val showDayCycleBackground = remember { NoopPrefs.showDayCycleBackground(skyCtx) }
     val skyBehindCards = remember { NoopPrefs.skyBehindCards(skyCtx) }
+    val adaptive = currentAdaptiveLayout()
     LazyScreenScaffold(
+        contentMaxWidth = adaptive.contentMaxWidth,
         title = uiString(R.string.l10n_insights_screen_insights_b4510362),
         subtitle = "Interrogate what affects what.",
         topBackground = screenBackdropSlot(showDayCycleBackground, skyBehindCards),
@@ -330,16 +332,17 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
         fullBleedBackground = screenBackdropFullBleed(showDayCycleBackground, skyBehindCards),
     ) {
 
+        val panes = PaneListScope(this, adaptive.twoPane)
         // --- "What moves you" deep-link into the v5 Insights Hub (ranked, lag-aware ranked-effect feed +
         //     personal alcohol/caffeine dose-response). The honest in-Insights entry point; the hub is its
         //     own destination too. Mirrors the Swift InsightsView.whatMovesYouLink. ---
-        item { WhatMovesYouLink(onOpen = onOpenInsightsHub) }
+        panes.item(Pane.RIGHT) { WhatMovesYouLink(onOpen = onOpenInsightsHub) }
 
-        item { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
+        panes.item(Pane.RIGHT) { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
 
         // --- Native journal logging (always reachable, the account-free way in) ---
         if (preFilledFromYesterday) {
-            item {
+            panes.item(Pane.LEFT) {
             Text(
                 uiString(R.string.l10n_insights_screen_pre_filled_from_last_night_tap_ce81097c),
                 style = NoopType.footnote,
@@ -348,7 +351,7 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
             )
             }
         }
-        item {
+        panes.item(Pane.LEFT) {
         // Persist a mutated catalog list and refresh state (the pure edit helpers never touch the
         // canonical key, so a rename/regroup/convert keeps history joined; #322).
         fun applyCatalog(next: List<JournalCatalogItem>) {
@@ -395,23 +398,23 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
         )
         }
 
-        item { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
+        panes.item(Pane.LEFT) { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
 
         // --- Mind: daily mood check-in + mood ↔ body correlations (Swift Mind-lane
         //     mirror; storage contract + footnote shared verbatim across platforms) ---
-        item { MindSection(vm) }
+        panes.item(Pane.LEFT) { MindSection(vm) }
 
-        item { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
+        panes.item(Pane.LEFT) { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
 
         // --- Caffeine window (#526), log an intake + a rough on-device "still active"
         //     hint. Self-contained (owns its own SharedPreferences state). Opt-in: shows
         //     nothing until the user logs one. Twin of macOS CaffeineLogCard. ---
-        item { CaffeineLogCard() }
+        panes.item(Pane.LEFT) { CaffeineLogCard() }
 
-        item { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
+        panes.item(Pane.LEFT) { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
 
         // --- Personal experiment (LOCAL ONLY n-of-1 protocol) ------------------
-        item {
+        panes.item(Pane.RIGHT) {
         run {
             // Candidates are gated to behaviours the user actually has data for, 
             // logged journal questions ∪ imported wording, minus hidden, NOT the
@@ -483,11 +486,11 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
         }
         }
 
-        item { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
+        panes.item(Pane.RIGHT) { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
 
         // --- Behaviour effects -------------------------------------------------
         // (Always emits one of three branches → one unconditional item, never empty.)
-        item {
+        panes.item(Pane.RIGHT) {
         if (!journalLoaded) {
             NoopCard {
                 Text(
@@ -513,15 +516,16 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
         }
         }
 
-        item { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
+        panes.item(Pane.RIGHT) { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
 
         // --- Activity Cost (what each activity costs your recovery) ------------
-        item { ActivityCostSection(activityCosts) }
+        panes.item(Pane.RIGHT) { ActivityCostSection(activityCosts) }
 
-        item { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
+        panes.item(Pane.RIGHT) { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
 
         // --- Metric relationships ---------------------------------------------
-        item { RelationshipsSection(relationships) }
+        panes.item(Pane.RIGHT) { RelationshipsSection(relationships) }
+        panes.flush()
     }
 }
 

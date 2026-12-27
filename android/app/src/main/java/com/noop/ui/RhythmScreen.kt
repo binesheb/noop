@@ -1,6 +1,8 @@
 package com.noop.ui
 
 import com.noop.R
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.res.stringResource
 import android.content.Context
 import androidx.compose.foundation.Canvas
@@ -141,7 +143,13 @@ fun RhythmConsentGate(
 ) {
     var checked by remember { mutableStateOf(false) }
     Surface(modifier = Modifier.fillMaxSize(), color = Palette.surfaceBase) {
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .wrapContentWidth()
+                .widthIn(max = Metrics.contentMaxWidth)
+                .padding(horizontal = 24.dp),
+        ) {
             Spacer(Modifier.height(40.dp))
             Text(uiString(R.string.l10n_rhythm_screen_before_you_turn_on_rhythm_e85a832c), style = NoopType.title1, color = Palette.textPrimary)
             Spacer(Modifier.height(4.dp))

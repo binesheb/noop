@@ -1724,6 +1724,26 @@ class WhoopRepository(
         dao.upsertWorkouts(listOf(row))
     }
 
+    // The approval UI and a concurrent importer share this Room transaction. An existing overlap
+    // never gets overwritten by approval, including when the user edited the original span.
+    suspend fun saveApprovedWorkoutIfNew(row: WorkoutRow, originalStart: Long, originalEnd: Long): Boolean =
+        transactor.run {
+            val from = minOf(row.startTs, originalStart)
+            val to = maxOf(row.endTs, originalEnd)
+            val ids = rawWhoopSourceIds(row.deviceId)
+            val saved = dao.overlappingApprovalWorkouts(
+                (ids + ids.map { "$it-noop" } + listOf("apple-health", "health-connect",
+                    com.noop.ingest.LiftingImporter.SOURCE_ID, ACTIVITY_FILE_SOURCE)).distinct(),
+                from, to,
+            )
+            if (saved.any {
+                    (it.startTs <= row.endTs && row.startTs <= it.endTs) ||
+                        (it.startTs <= originalEnd && originalStart <= it.endTs)
+                }) return@run false
+            saveManualWorkout(row)
+            true
+        }
+
     /**
      * Re-label a grandfathered detected bout: write a manual strap row with the chosen [sport], then retain
      * the legacy dismissal marker and delete the detected original. Writing first preserves history on a

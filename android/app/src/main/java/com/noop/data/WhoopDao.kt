@@ -1275,6 +1275,10 @@ interface WhoopDao : DeviceRegistryDao {
     )
     suspend fun workouts(deviceId: String, from: Long, to: Long, limit: Int): List<WorkoutRow>
 
+    // Approval duplicate prevention must find sessions starting BEFORE the proposed window too.
+    @Query("SELECT * FROM workout WHERE deviceId IN (:deviceIds) AND startTs <= :to AND endTs >= :from")
+    suspend fun overlappingApprovalWorkouts(deviceIds: List<String>, from: Long, to: Long): List<WorkoutRow>
+
     /** Scalar COUNT twin of [workouts] (no row limit — a count badge wants the exact total), for
      *  badges that were materializing the row list for `.size`. */
     @Query("SELECT COUNT(*) FROM workout WHERE deviceId = :deviceId AND startTs >= :from AND startTs <= :to")

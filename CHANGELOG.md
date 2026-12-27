@@ -17,6 +17,36 @@ approximate; downloads are on the [Releases](https://github.com/NoopApp/noop/rel
 
 ---
 
+## Independent fork release history
+
+The following entries describe actual publications at [binesheb/noop Releases](https://github.com/binesheb/noop/releases). Historical upstream entries below remain intact. Source changes after a release tag are not part of that release.
+
+### 12.1.5 — 2026-12-27
+
+[Release](https://github.com/binesheb/noop/releases/tag/v12.1.5) · [Versioned notes](docs/releases/v12.1.5.md). Android workout approval overlay, durable review queue and optional permission/notification fallback. Android staging APK only; production signing, Apple builds and physical update testing remain pending.
+
+### 12.1.4 — 2026-12-23
+
+[Release](https://github.com/binesheb/noop/releases/tag/v12.1.4). Android battery evaluation optimization (thanks @pipiche38), wellness JSON import (thanks @coder-kuttappan), Python extraction/parser hardening and localization (thanks @evoveotech), installation documentation (thanks @eabdenna and @yemcharlapavankalyan). Android staging APK only; source-level Apple changes do not imply published Apple binaries.
+
+### 12.1.3 — 2026-12-20
+
+[Release](https://github.com/binesheb/noop/releases/tag/v12.1.3). Compact, auto-hiding history-sync status on Android, iOS and macOS. All three platform artifacts published; iOS IPA unsigned.
+
+### 12.1.2 — 2026-12-20
+
+[Release](https://github.com/binesheb/noop/releases/tag/v12.1.2). Global sync progress and pending-history status without invented percentages; @binesheb ([PR #46](https://github.com/binesheb/noop/pull/46)). All three platform artifacts published; iOS IPA unsigned.
+
+### 12.1.1 — 2026-12-20
+
+[Release](https://github.com/binesheb/noop/releases/tag/v12.1.1). Independent public update feed and one-time What's New entry. All three platform artifacts published; iOS IPA unsigned.
+
+See [release governance](docs/INDEPENDENT_MAINTENANCE.md), [pending tasks](docs/IMPLEMENTATION-ROADMAP.md) and [contributors](CONTRIBUTORS.md) for current verification and attribution.
+
+---
+
+## Inherited upstream release history
+
 ## 12.0.0: Today your way, heart rate any app can read, and Italian (all platforms)
 
 A major release about choice and about honesty. Today can be drawn two different ways, a WHOOP 4.0 can

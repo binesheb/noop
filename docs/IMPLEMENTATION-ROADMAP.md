@@ -12,7 +12,7 @@ Lifecycle: requirements and protocol research → design/ADR → implementation 
 
 ## 2. Requirements and traceability
 
-The README is the current product overview and feature inventory; `docs/SCOPE.md`, `docs/PRIVACY_SECURITY.md`, `docs/PROTOCOL.md`, platform build guides, and release notes are supporting normative sources where applicable. There is no separately verified PRD in the material inspected for this update.
+The README is the current product overview and feature inventory; `docs/SCOPE.md`, `docs/PRIVACY_SECURITY.md`, `docs/PROTOCOL.md`, platform build guides, and release notes are supporting normative sources where applicable. Fork-specific requirements are recorded in [PRD.md](PRD.md), including NOOP-WA-001.
 
 | Requirement area | Source of truth | Implementation / verification trace |
 |---|---|---|
@@ -50,6 +50,7 @@ Owners are **UNASSIGNED** unless explicitly recorded in repository governance. D
 | R-006 | P1 Platform parity | Track macOS, iOS, Android capability and limitation matrix | Unassigned | NOT ASSESSED | Every advertised feature has platform-specific tests or an explicit limitation |
 | R-007 | P1 Build and supply chain | Harden CI, dependency review, SBOM, provenance and artifact integrity | Unassigned | NOT ASSESSED | Least-privilege workflows; scans and SBOM attached to release; provenance/signing documented |
 | R-008 | P2 Release assurance | Reproducible release process, checksums, install/upgrade/rollback and hardware smoke tests | Unassigned | NOT ASSESSED | Release checklist evidence for each platform; failed/partial workflow cannot be announced |
+| NOOP-WA-001 | P1 Android workflow | Workout approval overlay, pending queue, decision history, permission and notification fallback | Unassigned | IMPLEMENTED — ANDROID CI PASSED; DEVICE VALIDATION PENDING | PRD.md acceptance; WorkoutApprovalPolicyTest, WorkoutApprovalRepositoryTest, Android CI and physical phone smoke test |
 | R-009 | P2 Operations and support | Incident, vulnerability intake, support, deprecation and recovery runbooks | Unassigned | NOT ASSESSED | Named response path, supported-version policy, restore/rollback procedure and user notice |
 
 ## 5. Security and privacy governance
@@ -192,3 +193,77 @@ Status: PLANNED; owner unassigned. Inspect and extend the existing updater rathe
 NOOP-UPD-002 (high, BLOCKED for legacy local publish helpers): Tools/release.sh defaults to upstream ryanbr/noop; Tools/update-altstore-source.sh and Tools/update-homebrew-cask.sh default to NoopApp and the local Strand checkout, and the latter pushes external taps. These inherited scripts are not the independent fork's supported updater/release entry point. Do not run them for binesheb/noop; follow docs/INDEPENDENT_MAINTENANCE.md and fork-release.yml. Acceptance: explicit fork-only destination verification, valid matching version/assets, no upstream writes, dry-run inert fixture, actual owner-authorized release and per-platform upgrade/rollback smoke. No upstream code or publishing action taken; NOOP-UPD-001 remains separate.
 
 Reviewer: ChatGPT, 2026-12-25.
+
+## NOOP-APP-001 — Approval overlay feasibility
+
+PLANNED: Prototype a default-off, read-only approval-count overlay with synthetic local data, showing one pending decision at a time. Follow Apple HIG and native platform conventions; hide sensitive details when locked. No network, GitHub credentials, health-data access or approval submission. Preserve NOOP's offline wearable scope and noncommercial license; if business approval coordination is required, design a separate independently licensed application. Review scope, license, privacy and platform feasibility before implementation.
+
+
+NOOP-WA-001 supersedes this feasibility-only proposal for **workout** approval on Android. It does not authorize business workflow, GitHub, or career approval integrations. Apple retains its existing suggestion card; no cross-platform analytics or database schema change is introduced.
+
+
+NOOP-WA-001 verification: Android CI [run 87](https://github.com/binesheb/noop/actions/runs/52091217806) passed debug APK build, JVM tests and artifact upload for implementation commit `1418cf4`. Parity Governance [run 43](https://github.com/binesheb/noop/actions/runs/52091795576) passed after exact source-inventory refresh. Focus-locale resources were added after the Home localization acceptance check reported missing strings; the resulting localized build and JVM test task passed in [Android CI run 88](https://github.com/binesheb/noop/actions/runs/52092205569), and both Tools Python jobs passed in [run 127](https://github.com/binesheb/noop/actions/runs/52092205652) for commit `88659de`. The APK artifact is available from run 88. CodeQL was queued at the time of review. Physical-device acceptance remains open.
+
+## 2026-12-27 — Repository-wide pending execution checklist
+
+This is the actionable breakdown of R-001–R-009 and NOOP-UPD-001. Items are pending unless evidence is recorded; inventory is not source review. Execute in priority order, one scoped change at a time, on main unless authorized otherwise. For each item record affected paths, commit SHA, verification commands/results, remaining limitations and status. Do not close a task merely because documentation exists.
+
+### P0 — Release blockers
+
+- [ ] AUD-001 (IN PROGRESS) — Confirm latest release assets, tag SHA, source version and signing; reconcile maintenance policy with v12.1.5 and explicit Android-only exception.
+- [ ] AUD-002 — Resolve PR #48 conflicts; investigate CodeQL Java/Kotlin failure; verify sleep fallback on hardware.
+- [ ] AUD-003 — Recheck PR #51 mergeability; resolve conflicts if present; verify packed notification parsing and Android hardware.
+- [ ] AUD-004 — Integrate PR #52 after #48; verify migration, deduplication, default-off toggle and calorie oracle.
+- [ ] AUD-005 — Implement NOOP-UPD-001 / issue #54 in Kotlin and Swift; test startup, midnight suppression, opt-out, offline, compatible download and data preservation.
+- [ ] AUD-006 — Rerun cancelled CI jobs and investigate failed security checks on exact candidate SHA; document root cause and disposition.
+- [ ] AUD-007 — Verify Android workout overlay on physical phone; test permissions, process death and duplicate prevention.
+- [ ] AUD-008 — Build intended Android/iOS/macOS artifacts; verify signing, checksums, install/upgrade, manifest and release links. No publication until gates pass or explicit scoped exception.
+
+### P0 — Documentation and governance
+
+- [ ] AUD-009 — Inventory all tracked files by subsystem and record reviewed SHA, status and evidence; initial tree contains 3,426 entries including directories.
+- [ ] AUD-010 — Reconcile PRD, README, scope, features, architecture, privacy, roadmap and platform docs against actual code; link requirements to tests.
+- [ ] AUD-011 (IN PROGRESS) — Reconcile root changelog, versioned release notes, in-app localized changelog and manifest; preserve historical upstream credits.
+- [ ] AUD-012 — Audit internal Markdown links, paths, commands, external fork/upstream references and obsolete instructions; distinguish intentional upstream links.
+- [ ] AUD-013 — Reconcile all merged PRs, original authors, issues and testing credits with CONTRIBUTORS.md; add release acknowledgements; investigate native sidebar with GitHub Support without rewriting history.
+
+### P1 — Source, security and privacy
+
+- [ ] AUD-014 — Map Swift packages, Apple app targets, Kotlin modules, scripts and generated files to architecture; inspect each tracked source file in batches.
+- [ ] AUD-015 — Review BLE pairing, session lifecycle, frame bounds, malformed inputs, reconnect/backfill and device firmware compatibility; add regression fixtures.
+- [ ] AUD-016 — Review analytics units, thresholds, missing data, timezone/DST, device attribution and cross-platform oracle coverage.
+- [ ] AUD-017 — Review database migrations, transactions, deduplication, backup/export/import, restore and downgrade; test existing user data preservation.
+- [ ] AUD-018 — Inventory every network endpoint, payload, consent/default, retention and credential; verify local-first claims and log redaction.
+- [ ] AUD-019 — Review permissions, secure storage, file handling, deep links, optional integrations and update asset trust; record findings with severity and evidence.
+- [ ] AUD-020 — Audit dependency locks, licenses, vulnerabilities, secrets, workflow permissions and action pins; generate SBOM and provenance where feasible.
+
+### P1 — Quality and platform parity
+
+- [ ] AUD-021 — Map each advertised feature to Android/iOS/macOS implementation, tests and explicit limitations.
+- [ ] AUD-022 — Run Swift package suites, Android JVM/instrumentation tests, Apple app builds/tests, parity governance, localization and documentation lint.
+- [ ] AUD-023 — Validate foldable layout, accessibility, screen sizes, translations, background behavior and device-specific settings.
+- [ ] AUD-024 — Run physical device matrix for supported wearables and OS versions; document untested combinations and known gaps.
+- [ ] AUD-025 — Review install/build scripts, clean build, release automation, rollback and artifact verification on supported platforms.
+
+### P2 — Maintenance and support
+
+- [ ] AUD-026 — Reconcile upstream issue and PR trackers; record merged, pending, rejected and superseded work with evidence.
+- [ ] AUD-027 — Identify dead code, duplicate docs and stale generated outputs; remove only after reference and regression checks.
+- [ ] AUD-028 — Document vulnerability intake, supported versions, recovery guidance and incident response; validate links.
+- [ ] AUD-029 — Record audit coverage and unresolved risks before each release; update roadmap and contributor credits; retain evidence at exact SHA.
+
+### AUD-001 evidence — 2026-12-27
+
+GitHub latest release v12.1.5 contains only `NOOP-android-v12.1.5.apk`; release notes disclose staging signing and pending physical/Apple verification. Android build.gradle.kts and project.yml both declare 12.1.5. Maintenance documentation correction committed at `c06f690b265807ea3ef7802d3e48d96e7567f03d`. Remaining: verify tag SHA, manifest and changelog alignment, artifact integrity and signing independently. Keep AUD-001 open. Repository files and linked exact-SHA evidence are the source of truth; chat summaries are not authoritative.
+
+### AUD-001 follow-up evidence — 2026-12-27
+
+- Tag `v12.1.5` resolves directly to `26fce2213046ebd13e1c8703605a61c5c4ada1b7`.
+- GitHub reports APK size 22,573,774 bytes and digest `sha256:5e3012c74ba0f36756f5364eddd463d4dbe4f84cde1f9d211e2cdf7565243b36`. This is published metadata, not an independently computed binary hash or signing certificate check.
+- `altstore-source.json` latest entry 12.1.3 links to the published fork IPA, size 21,959,155 bytes, matching GitHub release metadata. Keep unchanged until a newer IPA is published.
+- `docs/releases/v12.1.5.md` exists; root CHANGELOG.md lacks headings for 12.1.3–12.1.5. Reconcile under AUD-011 using versioned notes and actual releases, without rewriting upstream history.
+- Previous roadmap commit `426496353262bfc96cc706561582875770798340` read back successfully. AUD-001 remains open for independent APK hash/signing and changelog reconciliation. No new release or manifest modification.
+
+### AUD-011 evidence — 2026-12-27
+
+Root CHANGELOG.md now records published fork v12.1.1–v12.1.5, actual platform asset scope and original release acknowledgements, preserving upstream history (commit `4fc1f3ab0983a74cbac36c5544d42fe72aeb3204`). Remaining: verify generated localized in-app changelogs and release generator compatibility; do not mark complete until tested. AUD-001 still requires independent binary hash/signature and physical install evidence.
