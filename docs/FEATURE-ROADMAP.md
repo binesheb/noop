@@ -122,3 +122,162 @@ Cross-cutting acceptance for every change; standalone full-app audit is a separa
 ## 9. Checkpoint log
 
 2026-12-28: baseline v12.1.8 owner-confirmed; 03/04 approved; 05 reported; 06/07 requested. Main inspected at SHA above. Open PRs #63 (Oura), #60 (diagnostic), #57 (historical notes) observed; not merged or included by this roadmap. No feature code or release changed by this checkpoint.
+
+## 10. Comparative GitHub research — 2026-12-28
+
+Evidence register: [FEATURE-RESEARCH.md](FEATURE-RESEARCH.md). Review of representative direct and adjacent open projects, including upstream, 35 individual PRs (16 merged, 14 open, 5 closed unmerged), and selective per-file patches. Source comparison pinned to `eafe0621a588754f11f9bf8f38115400b0707150`. No external code copied or executed. These proposed tasks do not change the approved 03/04 sequence or authorize implementation. FR-005 remains reported P0; FR-008 is a recommended P0 data-integrity triage, not a proven user-facing production incident. A pending audit is not proof a feature is missing.
+
+| ID | Candidate | Priority | Authorization | Evidence state | Dependencies / existing audit |
+|---|---|---|---|---|---|
+| FR-008 | Imported sleep efficiency unit integrity | P0 | Proposed — approval pending | Source-confirmed contract mismatch; runtime impact unmeasured | AUD-016/017; FR-006 |
+| FR-009 | Localized Apple Health archive recognition | P1 | Proposed — approval pending | Source-confirmed filename restriction; not reproduced on a translated device | AUD-017; FR-005 |
+| FR-010 | Health Connect historical coverage and permission clarity | P1 | Proposed — approval pending | Missing manifest declaration at reviewed SHA; existing category and paging support | AUD-019/021 |
+| FR-011 | Reliable history-sync progress and lifecycle | P1 | Proposed — approval pending | Existing sync state; measured completion/frontier and lifecycle robustness require verification | AUD-015/023/024; FR-004/007 |
+| FR-012 | Calendar-day correctness and historical backfill | P1 | Proposed — approval pending | Existing DST diagnostics and membership tests; fixed-window scoring policy explicitly unresolved | AUD-016; FR-006 |
+| FR-013 | Metric data provenance and quality detail | P1 | Proposed — approval pending | Existing source badges, provenance storage, calibration and source arbitration; completeness unverified | AUD-016/018; FR-006/007 |
+| FR-014 | Workout interchange and route roundtrip | P2 | Proposed — approval pending | Activity import, route export and Health Connect route handling already exist; embedded Apple ZIP routes/policy require targeted review | AUD-017/021; FR-005 |
+| FR-015 | Workout session and history integrity | P1 | Proposed — approval pending | Existing active workout store, approval journal and tests; full lifecycle audit needed | AUD-007/017; FR-004 |
+| FR-016 | Local training-log depth and planning | P2 | Proposed — approval pending | Existing lifting import, workout catalog and manual editing; planned functionality parity not established | AUD-021; FR-004/007 |
+| FR-017 | Device capability and battery-pack transparency | P1 | Proposed — approval pending | BatteryPackInfo protocol and tests already exist; visibility/device-specific support audit | AUD-015/021/024 |
+| FR-018 | Large-history UI performance and accessibility | P1 | Proposed — approval pending | Existing usability backlog; performance budgets and long-history test gaps require characterization | AUD-022/023; FR-005/007 |
+| FR-019 | Portable local exports and user-selected data ranges | P2 | Proposed — approval pending | Existing WHOOP CSV, backup and default-off self-hosted push; export granularity and coverage need inventory | AUD-017/018/019; FR-005 |
+| FR-020 | Background resource and privacy regression suite | P1 | Proposed — approval pending | Existing AUD-015/018/019/020/024; targeted peer failure modes not verified | AUD-015/018/019/020/024; FR-003/004/011 |
+
+### FR-008 — Imported sleep efficiency unit integrity (P0)
+
+**Status:** PROPOSED (not approved). **Evidence/disposition:** Source-confirmed contract mismatch; runtime impact unmeasured. **Dependencies:** AUD-016/017; FR-006. **Peer evidence:** [upstream #2941](https://github.com/ryanbr/noop/pull/2941).
+
+- [ ] Trace all persisted daily/session efficiency values and display consumers across Android and Swift; reproduce with synthetic Oura/Fitbit/Garmin/Mi Band exports.
+- [ ] Normalize explicitly declared input units at ingestion to the established fraction contract; reject invalid/ambiguous values; do not infer blindly from magnitude or rescale existing valid rows.
+- [ ] Design a provenance-aware migration/repair only if affected stored rows can be identified safely; document how re-import behaves and protect unrelated data.
+- [ ] Test explicit 0%, 85%, 100%, missing, invalid and fallback-derived values; verify both storage and UI, cross-platform oracle and existing database/backup roundtrip.
+- [ ] Record exact source/test evidence, approval, applicable platform validation and unresolved limitations before implementation/closure.
+
+### FR-009 — Localized Apple Health archive recognition (P1)
+
+**Status:** PROPOSED (not approved). **Evidence/disposition:** Source-confirmed filename restriction; not reproduced on a translated device. **Dependencies:** AUD-017; FR-005. **Peer evidence:** [upstream #2914](https://github.com/ryanbr/noop/pull/2914), [OpenTracks #1868](https://github.com/OpenTracksApp/OpenTracks/pull/1868).
+
+- [ ] Safely recognize the main HealthData XML from localized archives on Kotlin and Swift, prioritizing an unambiguous valid document and excluding unrelated XML/CDA.
+- [ ] Use bounded streaming; preserve archive safety, path validation, parser limits, schema validation and existing English/raw XML support.
+- [ ] Test English, Chinese, Russian, nested, mixed-case, ambiguous/malformed and missing main documents; fail with explanation and no partial destructive import.
+- [ ] Record exact source/test evidence, approval, applicable platform validation and unresolved limitations before implementation/closure.
+
+### FR-010 — Health Connect historical coverage and permission clarity (P1)
+
+**Status:** PROPOSED (not approved). **Evidence/disposition:** Missing manifest declaration at reviewed SHA; existing category and paging support. **Dependencies:** AUD-019/021. **Peer evidence:** [HealthConnect Export #95](https://github.com/kas-cor/healthconnect-export/pull/95), [#109](https://github.com/kas-cor/healthconnect-export/pull/109).
+
+- [ ] Audit available platform feature and history permission support against official Android documentation before coding; request explicit opt-in only when necessary.
+- [ ] Show available date coverage by selected source/metric, limits, missing consent and permission-denied help; no claim that all historical data is obtainable.
+- [ ] Retain existing least-privilege categories, paging, origin attribution and dedup; support old OS/provider fallback and permission revocation.
+- [ ] Test recent and historical records with granted/denied/revoked permission, unsupported provider, unknown stage enum, partial grants and repeated imports.
+- [ ] Record exact source/test evidence, approval, applicable platform validation and unresolved limitations before implementation/closure.
+
+### FR-011 — Reliable history-sync progress and lifecycle (P1)
+
+**Status:** PROPOSED (not approved). **Evidence/disposition:** Existing sync state; measured completion/frontier and lifecycle robustness require verification. **Dependencies:** AUD-015/023/024; FR-004/007. **Peer evidence:** [upstream #2751](https://github.com/ryanbr/noop/pull/2751), [#2756](https://github.com/ryanbr/noop/pull/2756), [#2946](https://github.com/ryanbr/noop/pull/2946), [WearSync #6](https://github.com/malik3d/Wearsync/pull/6).
+
+- [ ] Inventory foreground/background sync state, timestamps, known backlog/chunks, connection status and previous successful sync; preserve existing completion gates.
+- [ ] Show a consistent stage and last successful timestamp; estimate completion/ETA only with defensible denominator and uncertainty; otherwise indeterminate. Keep dashboard card positions stable.
+- [ ] Trace cancellation/resume, disconnected/stalled link, process death and locks; use bounded retry/backoff and ensure no duplicate write or sync loss; do not change BLE protocol without hardware evidence.
+- [ ] Test interruption, zero/unknown backlog, offline, rotation/fold, background OS limits and real strap history; collect CPU/battery, duration and no false-complete evidence.
+- [ ] Record exact source/test evidence, approval, applicable platform validation and unresolved limitations before implementation/closure.
+
+### FR-012 — Calendar-day correctness and historical backfill (P1)
+
+**Status:** PROPOSED (not approved). **Evidence/disposition:** Existing DST diagnostics and membership tests; fixed-window scoring policy explicitly unresolved. **Dependencies:** AUD-016; FR-006. **Peer evidence:** [upstream #2856](https://github.com/ryanbr/noop/pull/2856), [wger #2591](https://github.com/wger-project/wger/pull/2591), [#2628](https://github.com/wger-project/wger/pull/2628).
+
+- [ ] Review production day ownership and persisted offsets across sources; characterize adjacent-day membership and recomputation with existing diagnostics, not just totals.
+- [ ] Propose explicit local-day/travel/DST semantics and migration strategy separately; no silent score change, timezone rewrite or universal 24 h assumption.
+- [ ] Test 23/25-hour days, half-hour DST, IST, travel, midnight crossing, late import and backdated edits; check samples are not double-counted or dropped under approved policy.
+- [ ] Require preregistered analytics validation, Swift/Kotlin oracle vectors and user-visible historical impact before any change.
+- [ ] Record exact source/test evidence, approval, applicable platform validation and unresolved limitations before implementation/closure.
+
+### FR-013 — Metric data provenance and quality detail (P1)
+
+**Status:** PROPOSED (not approved). **Evidence/disposition:** Existing source badges, provenance storage, calibration and source arbitration; completeness unverified. **Dependencies:** AUD-016/018; FR-006/007. **Peer evidence:** [HealthConnect Export #85](https://github.com/kas-cor/healthconnect-export/pull/85), [#109](https://github.com/kas-cor/healthconnect-export/pull/109), [upstream #2583](https://github.com/ryanbr/noop/pull/2583).
+
+- [ ] Map each displayed metric to device/origin, measured vs imported vs estimated, sample count/coverage, last observation, unit and calibration status.
+- [ ] Expose provenance/why selected and conflicting/stale source information locally without exposing raw private data by default; do not mix incompatible HRV families or choose sources silently.
+- [ ] Keep missing unknown values distinct from zero; audit source transitions and confidence language, preserve non-diagnostic scope.
+- [ ] Test two conflicting sources, source removed, sparse/invalid sample, sensor/firmware transition, timezone and backup/restore parity.
+- [ ] Record exact source/test evidence, approval, applicable platform validation and unresolved limitations before implementation/closure.
+
+### FR-014 — Workout interchange and route roundtrip (P2)
+
+**Status:** PROPOSED (not approved). **Evidence/disposition:** Activity import, route export and Health Connect route handling already exist; embedded Apple ZIP routes/policy require targeted review. **Dependencies:** AUD-017/021; FR-005. **Peer evidence:** [upstream #2984](https://github.com/ryanbr/noop/pull/2984), [OpenTracks #2106](https://github.com/OpenTracksApp/OpenTracks/pull/2106), [#1980](https://github.com/OpenTracksApp/OpenTracks/pull/1980).
+
+- [ ] Inventory supported GPX/TCX/FIT/KML/CSV formats per platform; don't promise unsupported formats. Verify explicit Apple Health export route references and safe match to workout.
+- [ ] Define stable ID and timezone/units rules, preserve route association and precision; optional map/route export only on user action and no network dependency.
+- [ ] Test roundtrips for supported formats, duplicate/mismatched routes, malformed coordinates, elevation, HR units and missing fields. No synthetic GPS if absent.
+- [ ] Show route/location sensitivity before sharing and redact by default from diagnostics. Consider additional formats only after owner approval and license review.
+- [ ] Record exact source/test evidence, approval, applicable platform validation and unresolved limitations before implementation/closure.
+
+### FR-015 — Workout session and history integrity (P1)
+
+**Status:** PROPOSED (not approved). **Evidence/disposition:** Existing active workout store, approval journal and tests; full lifecycle audit needed. **Dependencies:** AUD-007/017; FR-004. **Peer evidence:** [Goose #58](https://github.com/b-nnett/goose/pull/58), [wger #2512](https://github.com/wger-project/wger/pull/2512), [#2614](https://github.com/wger-project/wger/pull/2614).
+
+- [ ] Test finish/dismiss/start again, stop/cancel/resume, process death and rotation; no stale summary or duplicate active workout.
+- [ ] Ensure changing/deleting routine metadata does not erase completed records unless user explicitly confirms intended deletion; audit all relationships and recovery.
+- [ ] Ensure deterministic list ordering and stable ID tie-breakers; transactional overlap/dedup, late imports and approval decisions remain intact.
+- [ ] Add app-level regressions for parallel actions, long histories, same timestamp, rejected/deferred candidates and old database migration.
+- [ ] Record exact source/test evidence, approval, applicable platform validation and unresolved limitations before implementation/closure.
+
+### FR-016 — Local training-log depth and planning (P2)
+
+**Status:** PROPOSED (not approved). **Evidence/disposition:** Existing lifting import, workout catalog and manual editing; planned functionality parity not established. **Dependencies:** AUD-021; FR-004/007. **Peer evidence:** [wger README](https://github.com/wger-project/wger), [#2462](https://github.com/wger-project/wger/pull/2462), [#2591](https://github.com/wger-project/wger/pull/2591), [GoldenCheetah #5013](https://github.com/GoldenCheetah/GoldenCheetah/pull/5013).
+
+- [ ] Inventory existing sets/reps/weights, notes, templates, progression, planned-vs-completed and personal record views; avoid duplicate feature implementation.
+- [ ] Propose only missing offline pieces (e.g. user-authored session/sets notes, routine templates, planned vs completed history); defer nutrition database, gym accounts and cloud services.
+- [ ] Keep edit history safe; dated zone/profile ranges may be absent and must never crash or silently provide false metrics.
+- [ ] Test optional notes/empty fields, units, backdated records, routine changes, stable history and accessibility; no automated risky training prescriptions.
+- [ ] Record exact source/test evidence, approval, applicable platform validation and unresolved limitations before implementation/closure.
+
+### FR-017 — Device capability and battery-pack transparency (P1)
+
+**Status:** PROPOSED (not approved). **Evidence/disposition:** BatteryPackInfo protocol and tests already exist; visibility/device-specific support audit. **Dependencies:** AUD-015/021/024. **Peer evidence:** [Goose #49](https://github.com/b-nnett/goose/pull/49), [#50](https://github.com/b-nnett/goose/pull/50), [Gadgetbridge](https://github.com/Freeyourgadget/Gadgetbridge).
+
+- [ ] Maintain verified model/firmware/OS feature capability matrix; distinguish supported, experimental, unavailable and not-tested, including current last-seen state.
+- [ ] Trace existing charge pack/strap battery distinction and freshness/presence; expose only measured information, prevent stale or wrong-device values.
+- [ ] Test absent pack, connect/disconnect, low battery, model change, unsupported command, invalid frame and battery stale state on real hardware when available.
+- [ ] Keep new device onboarding and firmware changes separate; no vendor firmware, bypass or undocumented feature claim.
+- [ ] Record exact source/test evidence, approval, applicable platform validation and unresolved limitations before implementation/closure.
+
+### FR-018 — Large-history UI performance and accessibility (P1)
+
+**Status:** PROPOSED (not approved). **Evidence/disposition:** Existing usability backlog; performance budgets and long-history test gaps require characterization. **Dependencies:** AUD-022/023; FR-005/007. **Peer evidence:** [HealthConnect Export #110](https://github.com/kas-cor/healthconnect-export/pull/110), [GoldenCheetah #4995](https://github.com/GoldenCheetah/GoldenCheetah/pull/4995), [upstream #2762](https://github.com/ryanbr/noop/pull/2762).
+
+- [ ] Profile cold start, scrolling, metric plots, workout lists and import/restore progress at synthetic 1 day, 1 year and multi-year/400 MB workloads; record device/OS.
+- [ ] Propose measured budgets and lazy/paged UI, bounded background work or render decimation where warranted; never decimate stored raw data or computed metrics.
+- [ ] Keep UI responsive and progress cancellable; avoid retaining entire export text or all history in memory; compare repeated runs for memory growth.
+- [ ] Test accessibility, large text, foldables, no network and slow storage; record baseline/post-change timing/heap/dropped frames and regressions.
+- [ ] Record exact source/test evidence, approval, applicable platform validation and unresolved limitations before implementation/closure.
+
+### FR-019 — Portable local exports and user-selected data ranges (P2)
+
+**Status:** PROPOSED (not approved). **Evidence/disposition:** Existing WHOOP CSV, backup and default-off self-hosted push; export granularity and coverage need inventory. **Dependencies:** AUD-017/018/019; FR-005. **Peer evidence:** [HealthConnect Export README](https://github.com/kas-cor/healthconnect-export), [#85](https://github.com/kas-cor/healthconnect-export/pull/85), [GoldenCheetah #4976](https://github.com/GoldenCheetah/GoldenCheetah/pull/4976).
+
+- [ ] Inventory existing export formats, categories, date filters, raw samples/aggregates, units/offset/provenance, settings and schema version; do not create parallel backup format.
+- [ ] Propose missing user-controlled local file exports (date range and selected categories); default to local/manual, optional scheduled local export only after approval.
+- [ ] Use streaming, bounded files and clear counts, progress, cancellation and partial-export errors; preserve existing schema/version compatibility.
+- [ ] Verify repeated export, actual file readability, date range and sample/source fidelity; no vendor cloud, mandatory account, telemetry or new external endpoint.
+- [ ] Record exact source/test evidence, approval, applicable platform validation and unresolved limitations before implementation/closure.
+
+### FR-020 — Background resource and privacy regression suite (P1)
+
+**Status:** PROPOSED (not approved). **Evidence/disposition:** Existing AUD-015/018/019/020/024; targeted peer failure modes not verified. **Dependencies:** AUD-015/018/019/020/024; FR-003/004/011. **Peer evidence:** [InfiniTime #2522](https://github.com/InfiniTimeOrg/InfiniTime/pull/2522), [WearSync #7](https://github.com/malik3d/Wearsync/pull/7), [upstream #2946](https://github.com/ryanbr/noop/pull/2946).
+
+- [ ] Audit wake locks, foreground services, BLE callbacks, retries and coroutine cancellation on every terminal path; profile idle, syncing, alarm and workout sessions.
+- [ ] Check debug/export redaction, secrets ignore/scan coverage, log retention, optional integration permissions and no health data sent by updater.
+- [ ] Test deny/revoke permission, timeout, screen off, app restart, process death and constrained background execution; track battery, CPU and outbound network evidence.
+- [ ] Retain security checks, existing default-off gates and release safeguards; document platform-specific limitations and unsupported device tests.
+- [ ] Record exact source/test evidence, approval, applicable platform validation and unresolved limitations before implementation/closure.
+
+### Research refinements to existing tasks (no new change approval)
+
+- [ ] FR-005: reproduce the reported 400 MB backup with synthetic format/size/heap/disk cases; compare compressed/uncompressed bytes and current 2 GiB decompressed SQLite guard versus wearable importer's 256 MiB per-entry/1 GiB aggregate ceilings. Explicitly test oversize/partial-result and rollback safety; guards remain intact. Peer: [GoldenCheetah #4995](https://github.com/GoldenCheetah/GoldenCheetah/pull/4995), [OpenTracks #2125](https://github.com/OpenTracksApp/OpenTracks/pull/2125) (closed unmerged), [WearSync #6](https://github.com/malik3d/Wearsync/pull/6).
+- [ ] FR-006/AUD-016: retain existing paired Banister coefficients and DST characterizations; audit citation-to-method and source/epoch calibration claims; no generic countdown copied from a peer. Peer: [upstream #2858](https://github.com/ryanbr/noop/pull/2858), [#2859](https://github.com/ryanbr/noop/pull/2859), [#2583](https://github.com/ryanbr/noop/pull/2583).
+- [ ] FR-007: include long-history responsiveness and stable dashboard status placement, localized plural/status behavior, visible permission recovery and stable scroll position; no hiding/enabling/reordering existing cards without separate authorization. Peer: [upstream #2756](https://github.com/ryanbr/noop/pull/2756), [HealthConnect Export #110](https://github.com/kas-cor/healthconnect-export/pull/110).
+- [ ] AUD-017: date-only wellness JSON fallback already present in Android; verify cross-platform behavior and regression coverage, do not reimplement blindly. Peer: [upstream #2992](https://github.com/ryanbr/noop/pull/2992).
+- [ ] AUD-026: reconcile incoming upstream PRs by exact code comparison and status; recheck open research PRs before proposing implementation and retain disposition/evidence for rejected/superseded items.
+
+**Research maintenance:** Before adding future candidate, search direct upstream and comparable projects, read individual PR (status/body/relevant patch), compare exact current source/test/docs, classify confirmed defect / partial / existing / unassessed / out of scope, then assign auditable acceptance tasks and owner decision. Research only; no feature source, PRD scope, tests, version, release or previous asset changes.
