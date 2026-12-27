@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workout_approval_title">Entraînement détecté</string>
+    <string name="workout_approval_review">Examiner les entraînements à valider</string>
+    <string name="workout_approval_pending_count">Entraînements en attente : %1$d</string>
+    <string name="workout_approval_summary">%1$s – %2$s · %3$d min · moyenne détectée %4$d bpm</string>
+    <string name="workout_approval_approve">Valider</string>
+    <string name="workout_approval_edit">Modifier</string>
+    <string name="workout_approval_reject">Refuser</string>
+    <string name="workout_approval_later">Plus tard</string>
+    <string name="workout_approval_history">Historique des validations</string>
+    <string name="workout_approval_no_history">Aucune décision pour le moment.</string>
+    <string name="workout_approval_approved">Validé</string>
+    <string name="workout_approval_rejected">Refusé</string>
+    <string name="workout_approval_duplicate">Déjà enregistré</string>
+    <string name="workout_approval_overlay_granted">La superposition est autorisée. Vous pouvez retirer cette autorisation dans les paramètres Android.</string>
+    <string name="workout_approval_overlay_explain">Autorisez la superposition pour afficher une carte flottante sur les autres applications. Sans autorisation, utilisez la notification ou cette liste.</string>
+    <string name="workout_approval_overlay_settings">Gérer la superposition</string>
+    <string name="workout_approval_error">Action impossible. Vérifiez les informations et réessayez.</string>
+    <string name="workout_approval_sport">Type de séance</string>
+    <string name="workout_approval_start">Début (AAAA-MM-JJ HH:MM)</string>
+    <string name="workout_approval_end">Fin (AAAA-MM-JJ HH:MM)</string>
+    <string name="workout_approval_setting_detail">Détecte une fréquence cardiaque élevée après la synchronisation et demande une validation. Rien ne sera enregistré sans validation. La désactivation arrête les nouvelles suggestions et alertes ; les validations et décisions existantes restent sur ce téléphone.</string>
+</resources>

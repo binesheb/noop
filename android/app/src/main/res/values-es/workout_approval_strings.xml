@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workout_approval_title">Entrenamiento detectado</string>
+    <string name="workout_approval_review">Revisar entrenamientos pendientes</string>
+    <string name="workout_approval_pending_count">Entrenamientos pendientes: %1$d</string>
+    <string name="workout_approval_summary">%1$s – %2$s · %3$d min · media detectada %4$d lpm</string>
+    <string name="workout_approval_approve">Aprobar</string>
+    <string name="workout_approval_edit">Editar</string>
+    <string name="workout_approval_reject">Rechazar</string>
+    <string name="workout_approval_later">Más tarde</string>
+    <string name="workout_approval_history">Historial de aprobaciones</string>
+    <string name="workout_approval_no_history">Aún no hay decisiones.</string>
+    <string name="workout_approval_approved">Aprobado</string>
+    <string name="workout_approval_rejected">Rechazado</string>
+    <string name="workout_approval_duplicate">Ya registrado</string>
+    <string name="workout_approval_overlay_granted">El permiso de superposición está concedido. Puedes revocarlo en los ajustes de Android.</string>
+    <string name="workout_approval_overlay_explain">Permite mostrar una tarjeta flotante de entrenamiento sobre otras aplicaciones. Sin permiso, revisa la notificación o esta lista.</string>
+    <string name="workout_approval_overlay_settings">Gestionar permiso de superposición</string>
+    <string name="workout_approval_error">No se pudo completar la acción. Revisa los datos e inténtalo de nuevo.</string>
+    <string name="workout_approval_sport">Tipo de entrenamiento</string>
+    <string name="workout_approval_start">Inicio (AAAA-MM-DD HH:MM)</string>
+    <string name="workout_approval_end">Fin (AAAA-MM-DD HH:MM)</string>
+    <string name="workout_approval_setting_detail">Detecta frecuencia cardíaca elevada tras sincronizar y solicita aprobación. No se registra nada sin aprobarlo. Al desactivar esta opción se detienen las sugerencias y alertas nuevas; las aprobaciones y decisiones existentes permanecen en este teléfono.</string>
+</resources>

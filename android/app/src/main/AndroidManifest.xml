@@ -56,6 +56,8 @@
     <!-- Android 13+ (API 33+): the ongoing "strap connected" notification is user-dismissable and
          must be granted at runtime. Requested in MainActivity alongside the BLE permissions. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Optional, user-granted workout approval cards over other apps. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!-- Optional call alerts. Requested only when the user enables "Phone calls"; NOOP does not
          request READ_CALL_LOG and never reads incoming numbers, contacts, or call history. -->
@@ -176,6 +178,7 @@
           lets the user swap the machined-titanium and blued-titanium icons without a reinstall. The
           activity stays exported so the enabled alias can target it. (#v3-titanium-gold)
         -->
+        <activity android:name="com.noop.ui.WorkoutApprovalActivity" android:exported="false" />
         <activity
             android:name="com.noop.ui.MainActivity"
             android:exported="true"

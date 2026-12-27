@@ -59,7 +59,10 @@ class NoopApplication : Application() {
         // case it exists for is a strap that stopped talking. Scheduled here rather than beside a widget
         // so it does not inherit that widget's lifecycle. KEEP, so this is a no-op once scheduled.
         com.noop.notif.StaleBatteryWorker.ensureScheduled(this)
+        runCatching { com.noop.ui.WorkoutApprovalWorker.reschedule(this) }
     }
+
+    internal val workoutApprovals by lazy { com.noop.ui.WorkoutApprovals(this) }
 
     /** Process-wide Room-backed store. One instance shared by the UI and the background service. */
     val repository: WhoopRepository by lazy {
@@ -133,6 +136,7 @@ class NoopApplication : Application() {
             deviceId = startupId,
             successfulOffloadSink = {
                 SelfHostedPushScheduler.enqueueAfterSuccessfulOffload(applicationContext)
+                runCatching { com.noop.ui.WorkoutApprovalWorker.enqueueAfterSync(applicationContext) }
             },
         ).apply {
             // #1881: the same fact seeds the connect gate, closing the launch race where the radio can
