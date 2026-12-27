@@ -32,6 +32,8 @@ def select_version(current, mode, override, published, notes):
         raise ValueError("Release version cannot move backwards")
     if target in published:
         raise ValueError(f"v{target} is already published; never rebuild or replace its APK")
+    if any(parts(target) < parts(v) for v in published if VERSION.fullmatch(v)):
+        raise ValueError("Release version cannot precede a published version")
     if target not in notes:
         if mode == "auto" and not override:
             return ""
