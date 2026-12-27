@@ -99,5 +99,7 @@ This roadmap distinguishes implemented source changes from work that still requi
 
 - [x] Local pending queue, approve/edit/reject/later, decision history and transactional overlap checks implemented.
 - [x] Optional Android overlay and private notification fallback; existing detector remains unchanged.
-- [ ] Confirm Android CI debug build and unit tests on the implementation commit.
+- [x] Android CI debug build and unit tests passed on implementation commit `1418cf4` ([run 87](https://github.com/binesheb/noop/actions/runs/52091217806)); APK artifact uploaded.
+- [x] Parity Governance CI passed after exact authority refresh ([run 43](https://github.com/binesheb/noop/actions/runs/52091795576)).
+- [ ] Verify the subsequent focus-locale resource update in CI.
 - [ ] Physical Android device: grant/revoke overlay and notification permissions, background/offload alert, restart queue, duplicate actions and confirmed workout list. See [PRD.md](PRD.md).

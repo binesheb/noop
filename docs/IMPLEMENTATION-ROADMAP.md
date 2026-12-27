@@ -50,7 +50,7 @@ Owners are **UNASSIGNED** unless explicitly recorded in repository governance. D
 | R-006 | P1 Platform parity | Track macOS, iOS, Android capability and limitation matrix | Unassigned | NOT ASSESSED | Every advertised feature has platform-specific tests or an explicit limitation |
 | R-007 | P1 Build and supply chain | Harden CI, dependency review, SBOM, provenance and artifact integrity | Unassigned | NOT ASSESSED | Least-privilege workflows; scans and SBOM attached to release; provenance/signing documented |
 | R-008 | P2 Release assurance | Reproducible release process, checksums, install/upgrade/rollback and hardware smoke tests | Unassigned | NOT ASSESSED | Release checklist evidence for each platform; failed/partial workflow cannot be announced |
-| NOOP-WA-001 | P1 Android workflow | Workout approval overlay, pending queue, decision history, permission and notification fallback | Unassigned | IMPLEMENTED — VERIFICATION PENDING | PRD.md acceptance; WorkoutApprovalPolicyTest, WorkoutApprovalRepositoryTest, Android CI and physical phone smoke test |
+| NOOP-WA-001 | P1 Android workflow | Workout approval overlay, pending queue, decision history, permission and notification fallback | Unassigned | IMPLEMENTED — ANDROID CI PASSED; DEVICE VALIDATION PENDING | PRD.md acceptance; WorkoutApprovalPolicyTest, WorkoutApprovalRepositoryTest, Android CI and physical phone smoke test |
 | R-009 | P2 Operations and support | Incident, vulnerability intake, support, deprecation and recovery runbooks | Unassigned | NOT ASSESSED | Named response path, supported-version policy, restore/rollback procedure and user notice |
 
 ## 5. Security and privacy governance
@@ -200,3 +200,6 @@ PLANNED: Prototype a default-off, read-only approval-count overlay with syntheti
 
 
 NOOP-WA-001 supersedes this feasibility-only proposal for **workout** approval on Android. It does not authorize business workflow, GitHub, or career approval integrations. Apple retains its existing suggestion card; no cross-platform analytics or database schema change is introduced.
+
+
+NOOP-WA-001 verification: Android CI [run 87](https://github.com/binesheb/noop/actions/runs/52091217806) passed debug APK build, JVM tests and artifact upload for implementation commit `1418cf4`. Parity Governance [run 43](https://github.com/binesheb/noop/actions/runs/52091795576) passed after exact source-inventory refresh. Focus-locale resources were added after the Home localization acceptance check reported missing strings; verification of the resulting localized build remains pending. Physical-device acceptance remains open.
