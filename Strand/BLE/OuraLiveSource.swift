@@ -503,6 +503,8 @@ public final class OuraLiveSource: NSObject, ObservableObject {
     private var writeCharacteristic: CBCharacteristic?
     /// The notify characteristic, kept so the auth watchdog can toggle its subscription (#2304).
     private var notifyCharacteristic: CBCharacteristic?
+    /// One bring-up and one auth handshake per ring link, however often CoreBluetooth reports it.
+    private var linkSession = OuraLinkSession()
     /// A peripheral asked to connect before `centralManagerDidUpdateState` reported `.poweredOn`.
     private var pendingConnectID: UUID?
     /// Peripherals retained by identifier so a chosen one survives until connection (exact
@@ -1786,6 +1788,7 @@ public final class OuraLiveSource: NSObject, ObservableObject {
         clearAuthWatchdog()
         if let p = peripheral { central.cancelPeripheralConnection(p) }
         peripheral = nil
+        linkSession.end()
         writeCharacteristic = nil
         notifyCharacteristic = nil
         // Drain BEFORE driver.stop() clears its anchor, so a pending event still gets a real anchored
@@ -3059,7 +3062,9 @@ extension OuraLiveSource: @preconcurrency CBCentralManagerDelegate {
                 break
             }
         default:
-            // Radio off / unauthorized / resetting -> the link is not live.
+            // Radio off / unauthorized / resetting -> the link is not live. CoreBluetooth does not promise
+            // a didDisconnect here, so end the session too or the next link would look like a repeat.
+            linkSession.end()
             markLinkDown()
         }
     }
@@ -3099,6 +3104,11 @@ extension OuraLiveSource: @preconcurrency CBCentralManagerDelegate {
     }
 
     public func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+        // After a state restoration the same link is reported by the restore AND by the replayed connect.
+        guard linkSession.begin(peripheral.identifier) else {
+            log("Oura: connected again on a link already being set up - keeping the current session")
+            return
+        }
         log("Oura: connected - discovering services")
         linkPhase = .authenticating   // link up; discovery + the nonce handshake follow
         failedReconnectAttempts = 0   // a real connection clears the reconnect backoff (#912)
@@ -3175,6 +3185,7 @@ extension OuraLiveSource: @preconcurrency CBCentralManagerDelegate {
     public func centralManager(_ central: CBCentralManager,
                                didFailToConnect peripheral: CBPeripheral, error: Error?) {
         log("Oura: WARNING failed to connect - \(error?.localizedDescription ?? "unknown error")")
+        linkSession.end()
         linkPhase = .disconnected
         markLinkDown()
         // The ring wiped its bond (re-paired in the Oura app, or a firmware reset). CoreBluetooth surfaces
@@ -3197,6 +3208,7 @@ extension OuraLiveSource: @preconcurrency CBCentralManagerDelegate {
         } else {
             log("Oura: disconnected (clean)")
         }
+        linkSession.end()
         stopReengageTimer()
         stopHistoryFetchTimer()
         stopBatchQuietTimer()
@@ -3334,6 +3346,11 @@ extension OuraLiveSource: @preconcurrency CBPeripheralDelegate {
             authToggleInFlight = false
             log("Oura: notifications re-enabled (isNotifying=true) after the auth toggle - re-sending get_nonce")
             resendAuthNonce()
+            return
+        }
+        // A second handshake on the same link makes the ring reject both, so start it once only.
+        guard linkSession.claimHandshake() else {
+            log("Oura: notifications reported enabled again - auth already started, not restarting it")
             return
         }
         log("Oura: notifications enabled (isNotifying=\(characteristic.isNotifying)) - beginning auth")
