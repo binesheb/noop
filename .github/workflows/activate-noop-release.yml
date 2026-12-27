@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 350
     env:
       GH_TOKEN: ${{ github.token }}
-      HEAD_SHA: 1c978acec0e391d7e6e7cb357f261e58a6f2c33f
+      HEAD_SHA: 001ead4628bb3f9ad5591cb3584139e404eb6957
       BASE_SHA: e01f7049af078e967bab015c143814bb6c1b95d2
     steps:
       - name: Wait for exact PR head and every relevant Linux check
@@ -45,14 +45,14 @@ jobs:
           for attempt in $(seq 1 300); do
             check_head
             READY=1
-            check_job 52154542262 "build-and-test"
-            check_job 52154542274 "Linux Tools (Python 3.11)"
-            check_job 52154542274 "Linux Tools (Python 3.12)"
-            check_job 52154542222 "check"
-            check_job 52154542359 "doc-comments"
-            check_job 52154542239 "Analyze (actions)"
-            check_job 52154542239 "Analyze (python)"
-            check_job 52154542239 "Analyze (java-kotlin)"
+            check_job 52164086426 "build-and-test"
+            check_job 52164086454 "Linux Tools (Python 3.11)"
+            check_job 52164086454 "Linux Tools (Python 3.12)"
+            check_job 52164086670 "check"
+            check_job 52164086400 "doc-comments"
+            check_job 52164086421 "Analyze (actions)"
+            check_job 52164086421 "Analyze (python)"
+            check_job 52164086421 "Analyze (java-kotlin)"
             # Swift CodeQL is the macOS leg. The user explicitly permits Android
             # release independent of the unavailable Apple runners.
             if [[ "$READY" == 1 ]]; then
