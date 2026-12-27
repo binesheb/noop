@@ -94,3 +94,12 @@ This roadmap distinguishes implemented source changes from work that still requi
 3. The iOS IPA uses the production bundle identifier and can replace an existing official NOOP installation. Back up data before installing it.
 4. macOS notarization and production signing are not claimed. Follow the repository's installation instructions and inspect artifacts before use.
 5. The current successful CI evidence covers Source Hygiene, i18n Coverage and Tools Python CI for the recorded commit; it does not prove platform builds or physical-device behavior.
+
+## Android workout approvals (NOOP-WA-001)
+
+- [x] Local pending queue, approve/edit/reject/later, decision history and transactional overlap checks implemented.
+- [x] Optional Android overlay and private notification fallback; existing detector remains unchanged.
+- [x] Android CI debug build and unit tests passed on implementation commit `1418cf4` ([run 87](https://github.com/binesheb/noop/actions/runs/52091217806)); APK artifact uploaded.
+- [x] Parity Governance CI passed after exact authority refresh ([run 43](https://github.com/binesheb/noop/actions/runs/52091795576)).
+- [x] Subsequent focus-locale update verified: Android build, JVM test task and APK artifact ([run 88](https://github.com/binesheb/noop/actions/runs/52092205569)); both Tools Python jobs including Home localization ([run 127](https://github.com/binesheb/noop/actions/runs/52092205652)).
+- [ ] Physical Android device: grant/revoke overlay and notification permissions, background/offload alert, restart queue, duplicate actions and confirmed workout list. See [PRD.md](PRD.md).

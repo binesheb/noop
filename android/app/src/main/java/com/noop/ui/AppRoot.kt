@@ -8,9 +8,19 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -576,6 +586,18 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
             }
         }
     }
+    val adaptive = currentAdaptiveLayout()
+    val useRail = adaptive.useRail
+    val selectTab: (Destination) -> Unit = select@{ dest ->
+        if (dest == Destination.More && currentRoute != dest.route && isUnderMore(current)) {
+            nav.returnToMoreList()
+            return@select
+        }
+        if (dest.route != currentRoute) nav.navigateTopLevel(dest.route)
+    }
+    LaunchedEffect(useRail) { if (useRail) BottomBarStyleStore.barHeight = 0.dp }
+    val layoutDirection = LocalLayoutDirection.current
+    val railStart = WindowInsets.safeDrawing.asPaddingValues().calculateStartPadding(layoutDirection)
     Box(Modifier.fillMaxSize().nestedScroll(autoHideScroll)) {
         Scaffold(
             containerColor = Palette.surfaceBase,
@@ -587,12 +609,10 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 // destination is lost without the drawer.
                 // DEFAULT path: the shipped reserved slot, unchanged. Empty only when the overlay is
                 // on, where the bar is drawn below as a sibling and the slot must reserve nothing.
-                if (!BottomBarStyleStore.overlay) {
+                if (!BottomBarStyleStore.overlay && !useRail) {
                     GlassBottomBar(
                         current = current,
-                        onTabSelected = { dest ->
-                            if (dest.route != currentRoute) nav.navigateTopLevel(dest.route)
-                        },
+                        onTabSelected = selectTab,
                     )
                 }
             },
@@ -602,9 +622,9 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(
                     top = inner.calculateTopPadding(),
-                    start = inner.calculateStartPadding(LocalLayoutDirection.current),
+                    start = if (useRail) railStart + Metrics.navRailWidth else inner.calculateStartPadding(layoutDirection),
                     end = inner.calculateEndPadding(LocalLayoutDirection.current),
-                    bottom = if (!BottomBarStyleStore.overlay) inner.calculateBottomPadding() else 0.dp,
+                    bottom = if (!BottomBarStyleStore.overlay || useRail) inner.calculateBottomPadding() else 0.dp,
                 ),
             ) {
                 GlobalSyncProgressHost(viewModel = viewModel, modifier = Modifier.fillMaxWidth())
@@ -937,11 +957,9 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
         // TalkBack could focus a bar nobody can see and a tap could land on a control that is not there.
         // Dropping it at the end of the animation removes both. Safe precisely because it is an overlay —
         // it reserves no space, so composing or not composing it never reflows content.
-        if (BottomBarStyleStore.overlay && barPresent) GlassBottomBar(
+        if (BottomBarStyleStore.overlay && barPresent && !useRail) GlassBottomBar(
             current = current,
-            onTabSelected = { dest ->
-                if (dest.route != currentRoute) nav.navigateTopLevel(dest.route)
-            },
+            onTabSelected = selectTab,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .graphicsLayer {
@@ -956,7 +974,46 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                     BottomBarStyleStore.barHeight = with(density) { it.height.toDp() }
                 },
         )
+        if (useRail) SideNavigationRail(current = current, onTabSelected = selectTab) {
+            if (adaptive.railActions) RailActions(
+                viewModel = viewModel,
+                onQuickActions = { showQuickActions = true },
+                onOpenSettings = { nav.navigateTopLevel(Destination.Settings.route) },
+                onOpenDevices = { nav.navigateTopLevel(Destination.Devices.route) },
+            )
+        }
+    }
+}
 
+@Composable
+internal fun SideNavigationRail(
+    current: Destination,
+    onTabSelected: (Destination) -> Unit,
+    actions: @Composable () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxHeight()
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start))
+            .width(Metrics.navRailWidth)
+            .padding(horizontal = Metrics.space4, vertical = Metrics.space12),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Column(
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Column(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(Metrics.cardRadius))
+                    .background(if (Palette.isLight) Palette.surfaceRaised else Color.Transparent)
+                    .padding(vertical = Metrics.space12),
+                verticalArrangement = Arrangement.spacedBy(Metrics.space18),
+            ) {
+                BarSlots(current, onTabSelected, Modifier.fillMaxWidth())
+            }
+        }
+        actions()
     }
 }
 
@@ -1086,7 +1143,9 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
     // it visibly "lost" the theme. SharedPreferences isn't reactive; read once like the other tabs.
     val showDayCycleBackground = remember { NoopPrefs.showDayCycleBackground(context) }
     val skyBehindCards = remember { NoopPrefs.skyBehindCards(context) }
+    val adaptive = currentAdaptiveLayout()
     ScreenScaffold(
+        contentMaxWidth = adaptive.contentMaxWidth,
         title = uiString(R.string.l10n_app_root_more_4bab2d8f),
         subtitle = "Everything else, one tap away",
         topBackground = screenBackdropSlot(showDayCycleBackground, skyBehindCards),
@@ -1096,7 +1155,7 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
         // Mirror the iOS More page: each group is a tappable UPPERCASE overline header (with a disclosure
         // chevron) over a single grouped white NoopCard whose rows are tight (accent icon + title +
         // chevron) and separated by inset hairlines (NOT loose NavigationDrawerItems on the bare surface).
-        drawerGroups.forEach { group ->
+        val group: @Composable (DrawerGroup) -> Unit = { group ->
             val isOpen = expanded[group.header] ?: group.defaultExpanded
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 MoreGroupHeader(
@@ -1127,6 +1186,15 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
                 }
             }
         }
+        if (!adaptive.twoPane) {
+            drawerGroups.forEach { group(it) }
+            return@ScreenScaffold
+        }
+        val (left, right) = drawerGroups.withIndex().partition { it.index % 2 == 0 }
+        TwoPane(
+            left = { left.forEach { group(it.value) } },
+            right = { right.forEach { group(it.value) } },
+        )
     }
 }
 
@@ -1229,16 +1297,59 @@ internal val barTrailingTabs = listOf(
 internal fun barTrailingTabsFor(coachEnabled: Boolean): List<BarTab> =
     if (coachEnabled) barTrailingTabs else barTrailingTabs.filterNot { it.dest == Destination.Coach }
 
+private fun isUnderMore(current: Destination): Boolean =
+    (barLeadingTabs + barTrailingTabsFor(BottomBarStyleStore.coachEnabled)).none { it.dest == current }
+
+@Composable
+private fun BarSlots(
+    current: Destination,
+    onTabSelected: (Destination) -> Unit,
+    slotModifier: Modifier,
+) {
+    // One binding, used by BOTH the slots and the More-lit predicate below. #2218's note applies here
+    // twice over: a second copy of "which tabs exist" is what let Coach light two slots at once, and a
+    // conditional tab makes that failure available again to anyone who filters in one place only.
+    val visibleTrailing = barTrailingTabsFor(BottomBarStyleStore.coachEnabled)
+    barLeadingTabs.forEach { tab ->
+        BarSlot(
+            icon = tab.icon,
+            label = stringResource(tab.labelRes),
+            active = current == tab.dest,
+            modifier = slotModifier,
+            onClick = { onTabSelected(tab.dest) },
+        )
+    }
+    visibleTrailing.forEach { tab ->
+        BarSlot(
+            icon = tab.icon,
+            label = stringResource(tab.labelRes),
+            active = current == tab.dest,
+            modifier = slotModifier,
+            onClick = { onTabSelected(tab.dest) },
+        )
+    }
+    BarSlot(
+        icon = Icons.Filled.MoreHoriz,
+        label = stringResource(R.string.nav_more),
+        // Selected on the More page itself, and also kept lit whenever the current screen is
+        // one reached THROUGH More (i.e. not one of the bar's own tabs) — so drilling into
+        // any grouped destination still reads as "you're in More", never "nowhere".
+        //
+        // Derived from the bar's own lists rather than restated. Spelling the tabs out here
+        // is what made adding Coach a two-part change: the slot alone would have lit Coach
+        // AND More together, because this predicate had never heard of it. (#2218)
+        active = isUnderMore(current),
+        modifier = slotModifier,
+        onClick = { onTabSelected(Destination.More) },
+    )
+}
+
 @Composable
 private fun GlassBottomBar(
     current: Destination,
     onTabSelected: (Destination) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // One binding, used by BOTH the slots and the More-lit predicate below. #2218's note applies here
-    // twice over: a second copy of "which tabs exist" is what let Coach light two slots at once, and a
-    // conditional tab makes that failure available again to anyone who filters in one place only.
-    val visibleTrailing = barTrailingTabsFor(BottomBarStyleStore.coachEnabled)
     val barShape = RoundedCornerShape(50)
     Box(
         modifier = modifier
@@ -1278,39 +1389,7 @@ private fun GlassBottomBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                barLeadingTabs.forEach { tab ->
-                    BarSlot(
-                        icon = tab.icon,
-                        label = stringResource(tab.labelRes),
-                        active = current == tab.dest,
-                        modifier = Modifier.weight(1f),
-                        onClick = { onTabSelected(tab.dest) },
-                    )
-                }
-                visibleTrailing.forEach { tab ->
-                    BarSlot(
-                        icon = tab.icon,
-                        label = stringResource(tab.labelRes),
-                        active = current == tab.dest,
-                        modifier = Modifier.weight(1f),
-                        onClick = { onTabSelected(tab.dest) },
-                    )
-                }
-                BarSlot(
-                    icon = Icons.Filled.MoreHoriz,
-                    label = stringResource(R.string.nav_more),
-                    // Selected on the More page itself, and also kept lit whenever the current screen is
-                    // one reached THROUGH More (i.e. not one of the bar's own tabs) — so drilling into
-                    // any grouped destination still reads as "you're in More", never "nowhere".
-                    //
-                    // Derived from the bar's own lists rather than restated. Spelling the tabs out here
-                    // is what made adding Coach a two-part change: the slot alone would have lit Coach
-                    // AND More together, because this predicate had never heard of it. (#2218)
-                    active = barLeadingTabs.none { it.dest == current } &&
-                        visibleTrailing.none { it.dest == current },
-                    modifier = Modifier.weight(1f),
-                    onClick = { onTabSelected(Destination.More) },
-                )
+                BarSlots(current, onTabSelected, Modifier.weight(1f))
             }
         }
     }
@@ -1422,6 +1501,14 @@ internal fun BrandMark(size: Dp = 22.dp) {
         )
         // Solid WHITE "on-device core" dot at the centre (green ring + white core — iOS parity, no gold).
         drawCircle(color = Color.White, radius = stroke * 0.62f, center = center)
+    }
+}
+
+private fun NavHostController.returnToMoreList() {
+    if (popBackStack(Destination.More.route, inclusive = false)) return
+    navigate(Destination.More.route) {
+        popUpTo(graph.findStartDestination().id)
+        launchSingleTop = true
     }
 }
 

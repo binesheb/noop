@@ -164,7 +164,9 @@ fun HealthScreen(
     val showDayCycleBackground = remember { NoopPrefs.showDayCycleBackground(context) }
     val skyBehindCards = remember { NoopPrefs.skyBehindCards(context) }
 
+    val adaptive = currentAdaptiveLayout()
     LazyScreenScaffold(
+        contentMaxWidth = adaptive.contentMaxWidth,
         title = uiString(R.string.l10n_health_screen_health_monitor_c4abc3fc),
         subtitle = "Live vitals, streamed from the strap.",
         topBackground = screenBackdropSlot(showDayCycleBackground, skyBehindCards),
@@ -179,15 +181,16 @@ fun HealthScreen(
             item { Spacer(Modifier.height(Metrics.selectorTopUp)) }
             item { HealthEmptyState() }
         } else {
+            val panes = PaneListScope(this, adaptive.twoPane)
             // Manual "Sync now" + honest sync status (#364) — the first section so the strap-history
             // control is reachable above the live hero. Mirrors HealthView.swift's top Sync section.
-            item { SyncStatusSection(vm = vm, onSyncNow = { vm.syncNow() }) }
-            item { Spacer(Modifier.height(Metrics.selectorTopUp)) }
+            panes.item(Pane.LEFT) { SyncStatusSection(vm = vm, onSyncNow = { vm.syncNow() }) }
+            panes.item(Pane.LEFT) { Spacer(Modifier.height(Metrics.selectorTopUp)) }
             // ScreenScaffold applies a 20dp arrangement gap between its direct children;
             // a small top-up reaches the section gap (28dp) used between macOS sections.
-            item { HeartRateSection(vm = vm, hrMax = hrMax) }
-            item { Spacer(Modifier.height(Metrics.selectorTopUp)) }
-            item {
+            panes.item(Pane.LEFT) { HeartRateSection(vm = vm, hrMax = hrMax) }
+            panes.item(Pane.LEFT) { Spacer(Modifier.height(Metrics.selectorTopUp)) }
+            panes.item(Pane.RIGHT) {
                 VitalsSection(
                     title = uiString(R.string.l10n_health_screen_vital_signs_e7d9e1b1),
                     overline = "Latest readings",
@@ -206,14 +209,14 @@ fun HealthScreen(
             // FITNESS AGE — the weekly Saturday number from the engine (resting HR + activity vs your
             // age), with an honest readiness checklist behind a tap. Authoritative value comes from the
             // metricSeries the IntelligenceEngine writes; readiness is derived from what this screen sees.
-            item { Spacer(Modifier.height(Metrics.selectorTopUp)) }
-            item { FitnessAgeSection(vm = vm, days = days, profile = profile, onOpenSettings = onOpenSettings) }
-            item { VitalitySection(vm = vm, days = days, profile = profile) }
+            panes.item(Pane.LEFT) { Spacer(Modifier.height(Metrics.selectorTopUp)) }
+            panes.item(Pane.LEFT) { FitnessAgeSection(vm = vm, days = days, profile = profile, onOpenSettings = onOpenSettings) }
+            panes.item(Pane.LEFT) { VitalitySection(vm = vm, days = days, profile = profile) }
             // SKIN TEMPERATURE (v5 pillar) — Cycle awareness (opt-in), Body clock + an illness heads-up,
             // each from a pure engine RESULT the ViewModel publishes. A section of Health, never its own
             // destination (umbrella §2.4). Non-clinical observations about your own numbers.
-            item { Spacer(Modifier.height(Metrics.selectorTopUp)) }
-            item {
+            panes.item(Pane.RIGHT) { Spacer(Modifier.height(Metrics.selectorTopUp)) }
+            panes.item(Pane.RIGHT) {
                 SkinTempSuiteSection(
                     signals = v5Signals,
                     cycleEnabled = cycleEnabled,
@@ -231,17 +234,18 @@ fun HealthScreen(
             }
             // CONTRIBUTORS (README screen #5, recovery detail) — the signals behind recovery as
             // labelled progress bars in the shared stage/zone bar style, mirroring Today's section.
-            item { Spacer(Modifier.height(Metrics.selectorTopUp)) }
-            item { HealthContributorsSection(today) }
+            panes.item(Pane.RIGHT) { Spacer(Modifier.height(Metrics.selectorTopUp)) }
+            panes.item(Pane.RIGHT) { HealthContributorsSection(today) }
             // RECORDS & SOURCES (Swift parity) — deep-link rows into the local Lab Book and the
             // "Your Data, Fused" record, so both are discoverable from Health, not just the drawer.
-            item { Spacer(Modifier.height(Metrics.selectorTopUp)) }
-            item {
+            panes.item(Pane.RIGHT) { Spacer(Modifier.height(Metrics.selectorTopUp)) }
+            panes.item(Pane.RIGHT) {
                 RecordsAndSourcesSection(
                     onOpenLabBook = onOpenLabBook,
                     onOpenFusedRecord = onOpenFusedRecord,
                 )
             }
+            panes.flush()
         }
     }
 

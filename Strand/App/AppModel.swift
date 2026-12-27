@@ -323,7 +323,11 @@ final class AppModel: ObservableObject {
             guard let self else { return }
             BatteryNotifier.onBatteryUpdate(pct: Int(pct.rounded()),
                                             charging: self.live.charging,
-                                            enabled: self.behavior.batteryAlerts)
+                                            enabled: self.behavior.batteryAlerts,
+                                            deviceName: self.batteryAlertDeviceName)
+            // The alerts below rest on WHOOP figures: its rated battery life and its ~10% cutoff. Neither
+            // holds for a ring or a chest strap, so those keep the 15% and 100% alerts above only.
+            guard self.live.activeIsWhoop else { return }
             // Predictive runtime alert: the same reading just banked into the SoC buffer, so
             // batteryEstimate is fresh here. Nil estimate (no readings yet) is a no-op — the 15%
             // alert above remains the safety net.
@@ -647,7 +651,8 @@ final class AppModel: ObservableObject {
             straplog: { [weak self] line in
                 self?.live.append(log: "[\(AppModel.logTimeFormatter.string(from: Date()))] \(line)")
             },
-            ouraNightBand: { [weak self] in self?.ouraNightBand() })   // item 27
+            ouraNightBand: { [weak self] in self?.ouraNightBand() },   // item 27
+            ouraNightBandPending: { [weak self] in self?.ouraNightBandPending ?? false })
         coordinator.start()
         self.deviceRegistry = registry
         // #1303: adoption re-points the strap onto its stable `whoop-<serial>` id inside BLEManager (which
@@ -1690,7 +1695,14 @@ final class AppModel: ObservableObject {
             lastCharging: last.charging,
             nowSec: Int(Date().timeIntervalSince1970),
             connected: false,
-            enabled: behavior.batteryAlerts)
+            enabled: behavior.batteryAlerts,
+            deviceName: batteryAlertDeviceName)
+    }
+
+    /// Whose charge a battery alert is about. See `BatteryNotifier.deviceName(devices:activeId:)`.
+    private var batteryAlertDeviceName: String? {
+        BatteryNotifier.deviceName(devices: deviceRegistry?.devices ?? [],
+                                   activeId: deviceRegistry?.activeDeviceId)
     }
 
     func applySmartAlarm() {
@@ -1919,6 +1931,9 @@ final class AppModel: ObservableObject {
     /// (< `SleepStageTotals.habitualMinDays` nights) → `BatteryEstimator.bedtimeAlert` stays silent.
     private var habitualMidsleepCache: Int? = nil
     private var habitualMidsleepCachedAt: Date? = nil
+    /// Set once the FIRST midsleep read since launch has completed, whatever it returned. Until then a nil
+    /// cache means "not read yet", not "cold start".
+    private var habitualMidsleepReadOnce = false
 
     /// Refresh the cached habitual midsleep, at most hourly. The learner reads the full sleep history
     /// and the value moves on a timescale of WEEKS, so recomputing it on every `repo.$days` republish
@@ -1929,6 +1944,7 @@ final class AppModel: ObservableObject {
         Task { [weak self] in
             guard let self else { return }
             self.habitualMidsleepCache = await self.repo.habitualMidsleepSec()
+            self.habitualMidsleepReadOnce = true
         }
     }
 
@@ -2181,6 +2197,12 @@ final class AppModel: ObservableObject {
             typicalSleepHours: BatteryEstimator.typicalSleepHours(
                 nightlyHours: repo.days.compactMap { $0.totalSleepMin.map { $0 / 60.0 } }))
     }
+
+    /// Item 27: true until BOTH of `ouraNightBand`'s inputs have been read once since launch — `repo.days`
+    /// (`repo.loaded`) and the first async midsleep read (`refreshHabitualMidsleep`). The ring's restore
+    /// reconnect lands about a second after launch, ahead of both, and a nil band then is "not loaded yet",
+    /// not a cold start.
+    var ouraNightBandPending: Bool { !(repo.loaded && habitualMidsleepReadOnce) }
 
     /// Recompute the v5 skin-temp suite snapshots (cycle phase + body clock) from the current history.
     /// Called from the analytics pass and when the cycle opt-in flips. Honest-nil throughout: cycle is

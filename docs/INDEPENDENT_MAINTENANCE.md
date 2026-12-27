@@ -21,11 +21,15 @@ This repository is an independently maintained distribution of [NOOP](https://gi
 
 ## Release status and policy
 
-The source and published independent release currently identify as **12.1.1**. Release `v12.1.1` was published on 2026-12-20 after the release workflow completed successfully. The tag resolves to commit `9dc97ae4fe1a389b3e97f2ba1a5c37b8bf31ae8e` and the release contains the Android APK, macOS ZIP and unsigned iOS IPA. The Android, macOS, iOS and AltStore workflow jobs all completed successfully.
+As verified on 2026-12-27, the latest [published fork release is v12.1.5](https://github.com/binesheb/noop/releases/tag/v12.1.5). Android `versionName` and Apple `MARKETING_VERSION` both identify as 12.1.5. Publication is Android-only under the one-time authorization recorded in commit `bd465b05fb8ad2d1aea1ef3c99d2d13152770977`: the sole asset is `NOOP-android-v12.1.5.apk`, a fork test-signed staging package (`com.noop.whoop.staging`), not a production-signed APK. Apple builds and physical-device validation remain pending; the AltStore source was unchanged. This exception does not waive future release gates.
+
+Historical release v12.1.1 (2026-12-20, commit `9dc97ae4fe1a389b3e97f2ba1a5c37b8bf31ae8e`) included Android, macOS and unsigned iOS artifacts after successful workflow jobs.
 
 These are CI-built release artifacts, not yet verified on physical devices. Do not describe installation, runtime behavior, signing, notarization or update discovery as device-verified until the corresponding smoke tests have been completed.
 
 ## Release checklist
+
+The repository is the authoritative record: [PRD](PRD.md), [implementation roadmap and pending checklist](IMPLEMENTATION-ROADMAP.md), [contributor register](../CONTRIBUTORS.md), versioned release notes and actual published artifacts must agree. Record exact release SHA, evidence and explicit exceptions; acknowledge verified contributors before publication. Source version alone does not prove binary availability.
 
 1. Confirm `main` is the intended source snapshot and record its commit.
 2. Confirm Android `versionName` and Apple `MARKETING_VERSION` agree.

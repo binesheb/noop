@@ -1,5 +1,9 @@
 package com.noop.ui
 
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.key
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -400,22 +404,7 @@ fun TodayScreen(
     }
     val liveSnap by remember {
         derivedStateOf {
-            val s = live
-            TodayLiveSnapshot(
-                connected = s.connected,
-                bonded = s.bonded,
-                hrStreaming = s.heartRate != null,
-                lastSyncAt = s.lastSyncAt,
-                backfilling = s.backfilling,
-                syncChunksThisSession = s.syncChunksThisSession,
-                historyReady = s.historyReady,
-                historySyncExperimental = s.historySyncExperimental,
-                scanning = s.scanning,
-                pagesBehindAtConnect = s.pagesBehindAtConnect,
-                batteryPct = s.batteryPct,
-                whoop5 = s.whoop5Detected,
-                charging = s.charging,
-            )
+            live.todaySnapshot()
         }
     }
     // #849: seed from the ViewModel cache so a re-mount (tab-return / post-import) restores the last footer
@@ -517,7 +506,7 @@ fun TodayScreen(
     var keyMetricsWindowDays by remember { mutableStateOf(KeyMetricPrefs.detailWindowDays(context)) }
     // #today-layout: the user-ordered below-hero section list + its editor dialog flag. Read once (prefs
     // aren't reactive) and re-read on the editor's save, exactly like enabledKeyMetrics above.
-    var showLayoutEditor by remember { mutableStateOf(false) }
+    var showLayoutEditor by rememberSaveable { mutableStateOf(false) }
     var sectionOrder by remember { mutableStateOf(TodayLayoutPrefs.order(context)) }
     var hiddenSections by remember { mutableStateOf(TodayLayoutPrefs.hidden(context)) }
     // #today-layout (hold-to-drag): the hoisted list state (the drag math needs layoutInfo + scrollBy) and
@@ -526,6 +515,7 @@ fun TodayScreen(
     // onDrag alone only fires while the finger moves) and applies the edge auto-scroll velocity that
     // TodayReorderableSection's onDrag computed.
     val todayListState = rememberLazyListState()
+    val adaptive = currentAdaptiveLayout()
     val sectionDrag = remember { TodaySectionDragState() }
     val sectionDragActive = sectionDrag.key != null
     LaunchedEffect(sectionDragActive) {
@@ -749,8 +739,8 @@ fun TodayScreen(
     // first-run card. `guideSection` carries which score to deep-link to (null = open at the top);
     // `showGuide` gates the presenting Dialog. The first-run card's seen-state lives in
     // ScoringGuidePrefs and is read once (SharedPreferences isn't reactive), then driven locally.
-    var showGuide by remember { mutableStateOf(false) }
-    var guideSection by remember { mutableStateOf<ScoreSection?>(null) }
+    var showGuide by rememberSaveable { mutableStateOf(false) }
+    var guideSection by rememberSaveable { mutableStateOf<ScoreSection?>(null) }
     val openGuide: (ScoreSection?) -> Unit = { section ->
         guideSection = section
         showGuide = true
@@ -758,7 +748,7 @@ fun TodayScreen(
     // A1 (#514/#706): the Charge breakdown sheet, opened by tapping the hero Charge ring. Hosts the
     // existing RecoveryDriversSection (gated to the calibration countdown when the night can't score) plus
     // the folded Readiness card (S4). Not persisted, so it reopens closed. Mirrors iOS showChargeBreakdown.
-    var showChargeBreakdown by remember { mutableStateOf(false) }
+    var showChargeBreakdown by rememberSaveable { mutableStateOf(false) }
     // #1694: the Latest-Workouts tile that was tapped. Held HERE, not inside the section: the Today
     // sections are LazyColumn items, and a disposed item would take an open sheet down with it.
     var selectedWorkoutRow by remember { mutableStateOf<WorkoutRow?>(null) }
@@ -777,12 +767,12 @@ fun TodayScreen(
     // remember-once idiom the card uses; a resume/recompose re-reads it. (#656)
     val journalReminderOn = remember { NoopPrefs.journalReminderEnabled(context) }
     // S4: the Synthesis card collapses to a one-liner that expands on tap (default collapsed). Mirrors iOS.
-    var synthesisExpanded by remember { mutableStateOf(false) }
+    var synthesisExpanded by rememberSaveable { mutableStateOf(false) }
     // S5: the Key Metrics grid caps at the first METRICS_COLLAPSED_CAP tiles behind a "Show all metrics"
     // expander, and the Data Sources footer collapses to a single "Synced from: ..." line. Both default
     // collapsed and are NOT persisted, so the home screen reopens compact. Mirrors iOS.
-    var metricsExpanded by remember { mutableStateOf(false) }
-    var sourcesExpanded by remember { mutableStateOf(false) }
+    var metricsExpanded by rememberSaveable { mutableStateOf(false) }
+    var sourcesExpanded by rememberSaveable { mutableStateOf(false) }
 
     // Per-card "dismissed into the inbox" flags for the two Today info-cards. A small × on each card
     // sets these (and posts a `.dismissedCard` update); "Restore to Today" in the inbox flips them back
@@ -1364,6 +1354,7 @@ fun TodayScreen(
         rowSpacing = 12.dp,
         // #today-layout (hold-to-drag): the hoisted list state the section drag reads (layoutInfo/scrollBy).
         listState = todayListState,
+        contentMaxWidth = adaptive.contentMaxWidth,
         // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the time-of-day liquid sky sits
         // behind the WHOLE top region, the liquid header + wordmark AND the hero rings, full-bleed (full-width, up
         // behind the status bar via the scaffold's topBackground plumbing), top-aligned, settling into the
@@ -1413,7 +1404,8 @@ fun TodayScreen(
             modifier = Modifier.fillMaxWidth().staggeredAppear(0),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            LiquidTodayHeader(
+            val titleBlock: @Composable () -> Unit = { LiquidTodayHeader(
+                showActions = !adaptive.railActions,
                 dayTitle = dayTitle,
                 humanDate = humanDate,
                 selectedDay = selectedDay,
@@ -1435,7 +1427,9 @@ fun TodayScreen(
                 onQuickActions = onQuickActions,
                 onOpenSettings = onOpenSettings,
                 onOpenDevices = onOpenDevices,
-            )
+            ) }
+            if (!adaptive.railActions) titleBlock()
+            Box(contentAlignment = Alignment.CenterStart) {
             // WORDMARK (iOS LiquidWordmark parity): a subtle centred "N O O P" @ ~50% opacity, with a
             // tap easter egg. Still shares its row with the customization control, as #486 intended,
             // but in a slot of its own rather than underneath it.
@@ -1473,6 +1467,7 @@ fun TodayScreen(
                     targetValue = if (liveSnap.connected) 0f else 1f,
                     animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
                 )
+                val rescanSlot: @Composable () -> Unit = {
                 Box(
                     modifier = Modifier.size(HeaderClusterControl),
                     contentAlignment = Alignment.Center,
@@ -1483,10 +1478,18 @@ fun TodayScreen(
                         }
                     }
                 }
-                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                }
+                if (adaptive.railActions) Spacer(Modifier.width(HeaderClusterControl * 2)) else rescanSlot()
+                Box(
+                    modifier = Modifier.weight(1f).offset(x = -adaptive.railWidth / 2),
+                    contentAlignment = Alignment.Center,
+                ) {
                     LiquidWordmark()
                 }
+                if (adaptive.railActions) rescanSlot()
                 CustomizeDisc(onClick = { showLayoutEditor = true })
+            }
+            if (adaptive.railActions) titleBlock()
             }
             // The reply to a tap that went nowhere. Wording comes from the BLE layer, the same text
             // Live and Onboarding show, so this adds no copy of its own.
@@ -1642,6 +1645,7 @@ fun TodayScreen(
         // neighbours as it crosses their centres (the screen-level frame loop also auto-scrolls at the
         // viewport edges and keeps swapping while it does), and the order persists on drop. The stagger
         // index follows the section's live position.
+        val panes = PaneListScope(this, adaptive.twoPane, Metrics.space12)
         sectionOrder.filterNot { it in hiddenSections }.forEach { section ->
             // Entrance stagger keyed on the section's FIXED default position, not its live position: the
             // stagger only matters on first appearance (staggeredAppear latches), and a live-position
@@ -1676,7 +1680,7 @@ fun TodayScreen(
                 else -> true
             }
             if (!sectionVisible) return@forEach
-            item(key = TODAY_SECTION_KEY_PREFIX + section.raw) {
+            panes.item(section.pane, key = TODAY_SECTION_KEY_PREFIX + section.raw) {
                 TodayReorderableSection(
                     section = section,
                     listState = todayListState,
@@ -1941,6 +1945,7 @@ fun TodayScreen(
                 }
             }
         }
+        panes.flush()
         // Auto-detect workouts (MVP, opt-in, default OFF), a NON-DESTRUCTIVE "looks like a workout?"
         // card that suggests logging a detected sustained-elevated-HR bout. Renders nothing when the
         // toggle is off or there's nothing to suggest. Save → a manual "Workout" row; × → dismissed forever.
@@ -2553,6 +2558,103 @@ private fun ScoringGuideIntroCard(onOpen: () -> Unit, onDismiss: () -> Unit) {
  *  Single source of truth so a size tweak keeps all three in lockstep. */
 private val HeaderClusterControl = 36.dp
 
+private fun com.noop.ble.LiveState.todaySnapshot(): TodayLiveSnapshot =
+    TodayLiveSnapshot(
+        connected = connected,
+        bonded = bonded,
+        hrStreaming = heartRate != null,
+        lastSyncAt = lastSyncAt,
+        backfilling = backfilling,
+        syncChunksThisSession = syncChunksThisSession,
+        historyReady = historyReady,
+        historySyncExperimental = historySyncExperimental,
+        scanning = scanning,
+        pagesBehindAtConnect = pagesBehindAtConnect,
+        batteryPct = batteryPct,
+        whoop5 = whoop5Detected,
+        charging = charging,
+    )
+
+@Composable
+private fun ProfileDisc(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(HeaderClusterControl)
+            .clip(CircleShape)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick,
+            )
+            .semantics { contentDescription = uiString(R.string.l10n_today_screen_profile_and_settings_9b3d12f2) },
+        contentAlignment = Alignment.Center,
+    ) {
+        ProfileAvatar(size = HeaderClusterControl)
+    }
+}
+
+@Composable
+private fun ActiveBatteryRing(battery: HeaderBatteryDisplay.State, onClick: () -> Unit) {
+    when (battery) {
+        HeaderBatteryDisplay.State.NotActiveDevice -> Unit
+        HeaderBatteryDisplay.State.Offline, HeaderBatteryDisplay.State.Pending ->
+            LiquidBatteryRing(batteryPct = null, isRing = false, onClick = onClick)
+        is HeaderBatteryDisplay.State.Charge ->
+            LiquidBatteryRing(batteryPct = battery.pct, isRing = battery.isRing, onClick = onClick)
+    }
+}
+
+@Composable
+internal fun RailActions(
+    viewModel: AppViewModel,
+    onQuickActions: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenDevices: () -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val snapshots = remember(viewModel) { viewModel.live.map { it.todaySnapshot() }.distinctUntilChanged() }
+    val live by snapshots.collectAsStateWithLifecycle(initialValue = viewModel.live.value.todaySnapshot())
+    val activeIsWhoop by viewModel.activeIsWhoop.collectAsStateWithLifecycle()
+    val ringPct by viewModel.ouraBatteryPct.collectAsStateWithLifecycle()
+    val clockTick by produceState(0) {
+        while (true) {
+            delay(30_000)
+            value++
+        }
+    }
+    val requestScan = rememberRequestScan {
+        viewModel.connect()
+        scope.launch {
+            delay(400)
+            val state = viewModel.live.value
+            if (state.scanning || state.connected) return@launch
+            state.statusNote?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+        }
+    }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Metrics.space12),
+    ) {
+        key(clockTick) {
+            SyncStatusChip(
+                backfilling = live.backfilling, chunks = live.syncChunksThisSession,
+                lastSyncAt = live.lastSyncAt, historySyncExperimental = live.historySyncExperimental,
+                scanning = live.scanning, onRescan = if (live.connected) null else requestScan,
+            )
+        }
+        ActiveBatteryRing(
+            battery = HeaderBatteryDisplay.resolve(
+                activeIsWhoop = activeIsWhoop, connected = live.connected,
+                strapPct = live.batteryPct, ringPct = ringPct,
+            ),
+            onClick = onOpenDevices,
+        )
+        QuickActionDisc(onClick = onQuickActions)
+        ProfileDisc(onClick = onOpenSettings)
+    }
+}
+
 @Composable
 private fun LiquidTodayHeader(
     dayTitle: String,
@@ -2576,6 +2678,7 @@ private fun LiquidTodayHeader(
     onQuickActions: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenDevices: () -> Unit,
+    showActions: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     var showPicker by remember { mutableStateOf(false) }
@@ -2617,8 +2720,7 @@ private fun LiquidTodayHeader(
         // day picker; a horizontal swipe across the dashboard still changes the day. weight(1f) so the title
         // claims the leading room and never pushes the trailing control cluster. Mirrors iOS's title Button.
         Column(
-            modifier = Modifier
-                .weight(1f)
+            modifier = (if (showActions) Modifier.weight(1f) else Modifier)
                 // #492: NO rounded clip here. With indication = null there's no ripple to shape, and the
                 // rounded corners were clipping the title/date text's bottom-left (the "W" of "Wednesday").
                 // iOS's title Button uses a plain contentShape(Rectangle()) with no clip — mirror that.
@@ -2659,7 +2761,7 @@ private fun LiquidTodayHeader(
         // under a MEASURED cluster width (headerTrailingControlFadeMask); Android has no such reserve. On a
         // 393dp phone a fifth control leaves the 28sp title ~117dp, and "Yesterday" needs ~139dp, so it
         // would have started ellipsizing a day title that fits today.
-        Row(
+        if (showActions) Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -2673,20 +2775,7 @@ private fun LiquidTodayHeader(
                 scanning = scanning, onRescan = onRescan,
             )
             // (a) Profile avatar (the photo set in Settings, or the NOOP loop mark) → Settings. Mirrors iOS.
-            Box(
-                modifier = Modifier
-                    .size(HeaderClusterControl)
-                    .clip(CircleShape)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onOpenSettings,
-                    )
-                    .semantics { contentDescription = uiString(R.string.l10n_today_screen_profile_and_settings_9b3d12f2) },
-                contentAlignment = Alignment.Center,
-            ) {
-                ProfileAvatar(size = HeaderClusterControl)
-            }
+            ProfileDisc(onClick = onOpenSettings)
             // (b) Quick-add (+), the accented primary. Mirrors iOS's LiquidAddButton (a glyph on a translucent
             // disc → the quick-actions menu). Sized to match the rest of the liquid cluster (shared HeaderClusterControl).
             QuickActionDisc(onClick = onQuickActions)
@@ -2696,13 +2785,7 @@ private fun LiquidTodayHeader(
             // about a strap nobody is wearing. A ring that HAS reported its charge is the active device's
             // own reading, and #2208's fix left it undrawn only because the control could not yet tell
             // whose number it held.
-            when (battery) {
-                HeaderBatteryDisplay.State.NotActiveDevice -> Unit
-                HeaderBatteryDisplay.State.Offline, HeaderBatteryDisplay.State.Pending ->
-                    LiquidBatteryRing(batteryPct = null, isRing = false, onClick = onOpenDevices)
-                is HeaderBatteryDisplay.State.Charge ->
-                    LiquidBatteryRing(batteryPct = battery.pct, isRing = battery.isRing, onClick = onOpenDevices)
-            }
+            ActiveBatteryRing(battery = battery, onClick = onOpenDevices)
         }
     }
 }
@@ -5152,6 +5235,10 @@ private fun LazyItemScope.TodayReorderableSection(
     onDrop: () -> Unit,
     content: @Composable () -> Unit,
 ) {
+    if (currentAdaptiveLayout().twoPane) {
+        content()
+        return
+    }
     val key = TODAY_SECTION_KEY_PREFIX + section.raw
     val isDragging = drag.key == key
     val haptics = LocalHapticFeedback.current
