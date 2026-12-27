@@ -192,7 +192,9 @@ fun StressScreen(vm: AppViewModel, onBreathe: () -> Unit = {}) {
     // derivation is O(n) over the full history, so we memoize on the inputs.
     val model = remember(days, stored) { StressModel.build(days, stored) }
 
+    val adaptive = currentAdaptiveLayout()
     LazyScreenScaffold(
+        contentMaxWidth = adaptive.contentMaxWidth,
         title = uiString(R.string.l10n_stress_screen_stress_bad33342),
         subtitle = uiString(R.string.stress_screen_subtitle),
         // LIQUID SKY BACKDROP (the pilot pattern — LiquidScreenSky.kt): the time-of-day liquid sky settles
@@ -207,7 +209,7 @@ fun StressScreen(vm: AppViewModel, onBreathe: () -> Unit = {}) {
     ) {
         when {
             model != null -> StressContent(
-                model, daytime, daytimeUsesPersonalBaseline, stressIndex, freqHrv, onBreathe,
+                model, daytime, daytimeUsesPersonalBaseline, stressIndex, freqHrv, onBreathe, adaptive.twoPane,
             )
             !storedLoaded -> item { StressLoading() }
             else -> item { StressEmpty() }
@@ -303,22 +305,24 @@ private fun androidx.compose.foundation.lazy.LazyListScope.StressContent(
     stressIndex: StressIndex.Components?,
     freqHrv: HrvFreqDomain.Bands?,
     onBreathe: () -> Unit,
+    twoPane: Boolean,
 ) {
+    val panes = PaneListScope(this, twoPane)
     // 1 · HERO — the count-up PipBar + band + one plain-English line, all in one card
     //     (the needle/semicircle gauge is gone, matching the iOS redesign: a big WHITE
     //     CountUpText value with "of 3" + the band word beside it, over a band-tinted
     //     PipBar on the 0…3 scale. Flat, crisp, no needle, no gauge, no glow, no scenic).
-    item { StressHeroCard(model, modifier = Modifier.staggeredAppear(0)) }
+    panes.item(Pane.LEFT) { StressHeroCard(model, modifier = Modifier.staggeredAppear(0)) }
 
     // 1b · ADVANCED HRV readouts (additive, on-demand). A separate, clearly-labelled card shown
     //      only when at least one engine returned a value. It sits BELOW the hero and never alters
     //      the hero, the markers or the timeline.
     if (hasAdvancedReadouts(stressIndex, freqHrv)) {
-        item { StressAdvancedCard(stressIndex, freqHrv, modifier = Modifier.staggeredAppear(1)) }
+        panes.item(Pane.LEFT) { StressAdvancedCard(stressIndex, freqHrv, modifier = Modifier.staggeredAppear(1)) }
     }
 
     // 2 · Today's markers — uniform fixed-height tiles, two-up.
-    item {
+    panes.item(Pane.RIGHT) {
         Column(
             modifier = Modifier.staggeredAppear(1),
             verticalArrangement = Arrangement.spacedBy(Metrics.gap),
@@ -336,8 +340,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.StressContent(
     // existing `StressLoading` is wired to `storedLoaded`, which flips almost immediately; the expensive read
     // is this one, and it had no affordance at all.
     when {
-        daytime == null -> item { StressDaytimeLoading(modifier = Modifier.staggeredAppear(2)) }
-        daytime.scored.isNotEmpty() -> item {
+        daytime == null -> panes.item(Pane.RIGHT) { StressDaytimeLoading(modifier = Modifier.staggeredAppear(2)) }
+        daytime.scored.isNotEmpty() -> panes.item(Pane.RIGHT) {
             StressDaytimeSection(
                 daytime,
                 daytimeUsesPersonalBaseline,
@@ -351,10 +355,11 @@ private fun androidx.compose.foundation.lazy.LazyListScope.StressContent(
     }
 
     // 4 · Trend over the chosen window.
-    item { StressTrendSection(model, modifier = Modifier.staggeredAppear(3)) }
+    panes.item(Pane.RIGHT) { StressTrendSection(model, modifier = Modifier.staggeredAppear(3)) }
 
     // 5 · Transparency — how the number is built.
-    item { StressMethodologyCard(model, modifier = Modifier.staggeredAppear(4)) }
+    panes.item(Pane.LEFT) { StressMethodologyCard(model, modifier = Modifier.staggeredAppear(4)) }
+    panes.flush()
 }
 
 // MARK: - Liquid hero tokens (the liquid restyle)
