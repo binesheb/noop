@@ -104,6 +104,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VER: ${{ needs.prepare.outputs.ver }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          SHA: ${{ needs.prepare.outputs.sha }}
         run: |
           APP=$(find build/dd/Build/Products -maxdepth 3 -name '*.app' -type d | head -1)
           test -n "$APP" || { echo ".app not found"; exit 1; }
@@ -116,8 +118,8 @@ jobs:
           codesign --force --deep --sign - "$APP"
           codesign -dvv "$APP" 2>&1 | grep -Ei 'identifier|signature|flags' || true
           ditto -c -k --keepParent "$APP" "NOOP-macos-v${VER}.zip"
-          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/${{ needs.prepare.outputs.tag }}" --jq .sha)" == "${{ needs.prepare.outputs.sha }}" ]] || exit 1
-          gh release upload "${{ needs.prepare.outputs.tag }}" "NOOP-macos-v${VER}.zip" --repo "$GITHUB_REPOSITORY"
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/${TAG}" --jq .sha)" == "$SHA" ]] || exit 1
+          gh release upload "$TAG" "NOOP-macos-v${VER}.zip" --repo "$GITHUB_REPOSITORY"
 
   ios:
     needs: prepare
@@ -152,6 +154,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VER: ${{ needs.prepare.outputs.ver }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          SHA: ${{ needs.prepare.outputs.sha }}
         run: |
           APP=$(find build/dd/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -type d | head -1)
           test -n "$APP" || { echo ".app (iphoneos) not found"; exit 1; }
@@ -168,8 +172,8 @@ jobs:
           Tools/prepare-ios-sideload-app.sh "$APP"
           rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
           zip -qr "NOOP-ios-unsigned-v${VER}.ipa" Payload
-          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/${{ needs.prepare.outputs.tag }}" --jq .sha)" == "${{ needs.prepare.outputs.sha }}" ]] || exit 1
-          gh release upload "${{ needs.prepare.outputs.tag }}" "NOOP-ios-unsigned-v${VER}.ipa" --repo "$GITHUB_REPOSITORY"
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/${TAG}" --jq .sha)" == "$SHA" ]] || exit 1
+          gh release upload "$TAG" "NOOP-ios-unsigned-v${VER}.ipa" --repo "$GITHUB_REPOSITORY"
 
   # Prepend this release to the AltStore / SideStore source manifest — the one AltStore reads from
   # raw.githubusercontent.com/<repo>/main/altstore-source.json (docs/IOS.md) — so a sideload user is
