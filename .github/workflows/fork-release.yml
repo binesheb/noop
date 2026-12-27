@@ -105,6 +105,9 @@ jobs:
               echo "::error::Missing docs/releases/${TAG}.md — refusing to publish without versioned release notes and the in-app changelog."
               exit 1
             fi
+            # Token-authored pushes do not trigger ordinary CI. Audit the generated source
+            # against the pre-bump commit here, with the same repository gate.
+            python3 Tools/i18n_audit.py --ci HEAD
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git commit -am "Release ${NEW}: bump version (${BUMP}) + build numbers + What's New"
