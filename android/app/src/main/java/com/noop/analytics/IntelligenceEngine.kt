@@ -900,6 +900,7 @@ object IntelligenceEngine {
             // window of days scored by a recipe the user just turned off, with nothing to explain it.
             effortMethod.toString(),
             dayCycleMode.persistedValue,
+            sleepTimeSource.persistedValue,
             ouraMetCaloriesForPass.toString(),   // #2242
         ).joinToString("|")
         // Drop the whole cache on a config change. Under [analyzeGate] (this whole pass runs holding the
@@ -2974,7 +2975,7 @@ object IntelligenceEngine {
         "hrvBaseline", "rhrBaseline", "age", "sex", "stepTicksPerStep", "maxHROverride",
         "tzOffset", "sleepNeedHours", "sleepConsistency", "habitualMidsleep",
         "experimentalSleepV2", "motionAwareWake", "deepHrvWindow", "spo2CandidateDisplay",
-        "effortMethod", "dayCycleMode", "ouraMetCalories",
+        "effortMethod", "dayCycleMode", "sleepTimeSource", "ouraMetCalories",
     )
 
     /** Which config field(s) changed between two signatures, for the `configDropped` tally.

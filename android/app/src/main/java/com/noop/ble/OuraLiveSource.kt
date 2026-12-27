@@ -137,11 +137,6 @@ class OuraLiveSource(
     /** #1284 residual 3 (default OFF): read live at persist — when true, an Oura hypnogram night is keyed on
      *  its rounded 0x49 onset (stable per-night anchor) instead of the end-anchored first-code time. */
     private val onsetKeying: () -> Boolean = { false },
-    /** Packed-notification A/B (default OFF): read once per connect — when true the session's SetNotification
-     *  is the official app's `ff` instead of `3f` (OURA_PROTOCOL.md s2.3). The next connect re-reads it, so
-     *  switching the toggle off restores the default with nothing left on the ring. Twin of Swift's
-     *  `notifyMaskFull`. */
-    private val notifyMaskFull: () -> Boolean = { false },
     /** #2242: persist one anchored 0x50 record's samples as `ouraMetSample` rows (one per minute) under
      *  [deviceId] — wired to `repository.insertOuraMetSamples`; default no-op keeps the scanner + tests inert. */
     private val persistMetSamples: (List<com.noop.data.OuraMetSampleEntity>) -> Unit = {},

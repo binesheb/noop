@@ -2008,6 +2008,33 @@ struct SettingsView: View {
         }
     }
 
+    /// Who sets the start and end of a ring night that arrived without sleep stages.
+    @ViewBuilder private var sleepTimeSourceRows: some View {
+        FormRow(label: "Sleep start and end") {
+            Picker("Sleep start and end", selection: Binding(
+                get: { SleepTimeSource.persisted(sleepTimeSourceRaw) },
+                set: { source in
+                    sleepTimeSourceRaw = source.rawValue
+                    Task { await model.intelligence.analyzeRecent(); await model.repo.refresh() }
+                }
+            )) {
+                Text("Oura ring").tag(SleepTimeSource.ring)
+                Text("NOOP").tag(SleepTimeSource.noop)
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+        }
+        Group {
+            Text(sleepTimeSourceRaw == SleepTimeSource.noop.rawValue
+                 ? "The night starts and ends where NOOP finds sleep in your heart rate."
+                 : "Default. The night starts and ends at the bedtime and wake time the ring measured.")
+            Text("For nights when your Oura ring sends no sleep stages. Nights with the ring's own stages do not change.")
+        }
+        .font(StrandFont.footnote)
+        .foregroundStyle(StrandPalette.textTertiary)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
     /// #2242: active calories from the Oura ring's OWN per-minute MET stream (0x50), Oura's documented
     /// method with no fitted constant, in place of the HR-only Keytel path over the ring's sparse banked
     /// HR (which does not track Oura's number, r ≈ −0.1). Default OFF; the toggle gates BOTH the
