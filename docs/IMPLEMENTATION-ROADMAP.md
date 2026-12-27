@@ -267,3 +267,14 @@ GitHub latest release v12.1.5 contains only `NOOP-android-v12.1.5.apk`; release 
 ### AUD-011 evidence — 2026-12-27
 
 Root CHANGELOG.md now records published fork v12.1.1–v12.1.5, actual platform asset scope and original release acknowledgements, preserving upstream history (commit `4fc1f3ab0983a74cbac36c5544d42fe72aeb3204`). Remaining: verify generated localized in-app changelogs and release generator compatibility; do not mark complete until tested. AUD-001 still requires independent binary hash/signature and physical install evidence.
+
+### AUD-011 generator review — 2026-12-27
+
+Source review: `Tools/appchangelog-gen.py`, `Tools/test_appchangelog_gen.py`, `.github/workflows/fork-release.yml`, `Strand/System/AppChangelog.swift`, `android/app/src/main/java/com/noop/ui/AppChangelog.kt`. Both in-app constants and newest entries match 12.1.5; newest item prose matches versioned notes. Prior roadmap commit `2a6e7a7c8cc1470d6eeaa952f5dd3375194d9249` read back successfully.
+
+- [ ] AUD-011A — Refresh complete existing release entry (title/date/items) on rerun; reject historical-version duplication or downgrade; test Kotlin and Swift idempotence and edits.
+- [ ] AUD-011B — Refresh existing Android localized title values when notes change, including replacement of English fallback; test escaping, missing locales and repeat runs.
+- [ ] AUD-011C — Make root fork changelog a derived publication index from versioned notes and actual asset scope; preserve upstream history; do not advertise unpublished artifacts. Add consistency checks to release workflow, including bump=none path.
+- [ ] AUD-011D — Run generator regression tests and verify current locale resources and Apple catalog; document English fallback for long-form items. Verify exact candidate SHA before closure.
+
+Canonical authored release content remains `docs/releases/vX.Y.Z.md`; generated in-app entries and root publication index are downstream representations. No generator code changes or test execution in this review.
