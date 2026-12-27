@@ -1,0 +1,26 @@
+name: Cancel superseded PR 61 scans (one-time)
+on:
+  push:
+    branches: [maintenance/cancel-obsolete-noop-pr-scans]
+    paths: ['.github/workflows/cancel-obsolete-pr-scans.yml']
+permissions:
+  actions: write
+  pull-requests: read
+  contents: read
+jobs:
+  cancel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cancel only superseded CodeQL runs for PR 61
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BRANCH=automation/android-release-pipeline
+          HEAD_SHA=$(gh api "repos/$GITHUB_REPOSITORY/pulls/61" --jq .head.sha)
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          gh api --paginate -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/codeql.yml/runs" -f branch="$BRANCH" -f event=pull_request -f per_page=100 > "$RUNNER_TEMP/runs.json"
+          jq -r --arg branch "$BRANCH" --arg head "$HEAD_SHA" '.workflow_runs[] | select(.head_branch == $branch and .head_sha != $head and .status != "completed") | .id' "$RUNNER_TEMP/runs.json" | while read -r id; do
+            echo "Cancelling obsolete run $id; preserving current $HEAD_SHA"
+            gh run cancel "$id" --repo "$GITHUB_REPOSITORY" || { gh run view "$id" --repo "$GITHUB_REPOSITORY" --json status --jq .status | grep -Fx completed; }
+          done
