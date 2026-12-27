@@ -212,7 +212,10 @@ class RepositoryBaselineTests(unittest.TestCase):
 
     def test_checked_metadata_is_compact_v3_and_expands_losslessly(self) -> None:
         self.assertEqual(3, self.compact_map["schema_version"])
-        self.assertEqual(self.compact_map["authority"], self.authority)
+        self.assertEqual(
+            self.compact_map["authority"], self.authority,
+            "Derived semantic authority:\n" + json.dumps(self.authority, indent=2),
+        )
         self.assertNotIn("unpaired_functions", self.compact_map)
         self.assertNotIn("constant_pairs", self.compact_map)
 
