@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workout_approval_title">Training erkannt</string>
+    <string name="workout_approval_review">Trainingsfreigaben prüfen</string>
+    <string name="workout_approval_pending_count">Ausstehende Trainings: %1$d</string>
+    <string name="workout_approval_summary">%1$s – %2$s · %3$d Min. · ermittelter Durchschnitt %4$d bpm</string>
+    <string name="workout_approval_approve">Bestätigen</string>
+    <string name="workout_approval_edit">Bearbeiten</string>
+    <string name="workout_approval_reject">Ablehnen</string>
+    <string name="workout_approval_later">Später</string>
+    <string name="workout_approval_history">Freigabeverlauf</string>
+    <string name="workout_approval_no_history">Noch keine Entscheidungen.</string>
+    <string name="workout_approval_approved">Bestätigt</string>
+    <string name="workout_approval_rejected">Abgelehnt</string>
+    <string name="workout_approval_duplicate">Bereits erfasst</string>
+    <string name="workout_approval_overlay_granted">Die Overlay-Berechtigung ist erteilt. Sie kann in den Android-Einstellungen widerrufen werden.</string>
+    <string name="workout_approval_overlay_explain">Erlaube die Anzeige über anderen Apps für eine schwebende Trainingskarte. Ohne Berechtigung nutze die Benachrichtigung oder diese Warteschlange.</string>
+    <string name="workout_approval_overlay_settings">Overlay-Berechtigung verwalten</string>
+    <string name="workout_approval_error">Aktion nicht abgeschlossen. Prüfe die Angaben und versuche es erneut.</string>
+    <string name="workout_approval_sport">Trainingsart</string>
+    <string name="workout_approval_start">Beginn (JJJJ-MM-TT HH:MM)</string>
+    <string name="workout_approval_end">Ende (JJJJ-MM-TT HH:MM)</string>
+    <string name="workout_approval_setting_detail">Erkennt nach der Synchronisierung eine erhöhte Herzfrequenz und bittet um Bestätigung. Ohne Freigabe wird nichts erfasst. Das Deaktivieren stoppt neue Vorschläge und Hinweise; vorhandene Freigaben und Entscheidungen bleiben auf diesem Telefon.</string>
+</resources>

@@ -12,7 +12,7 @@ Lifecycle: requirements and protocol research → design/ADR → implementation 
 
 ## 2. Requirements and traceability
 
-The README is the current product overview and feature inventory; `docs/SCOPE.md`, `docs/PRIVACY_SECURITY.md`, `docs/PROTOCOL.md`, platform build guides, and release notes are supporting normative sources where applicable. There is no separately verified PRD in the material inspected for this update.
+The README is the current product overview and feature inventory; `docs/SCOPE.md`, `docs/PRIVACY_SECURITY.md`, `docs/PROTOCOL.md`, platform build guides, and release notes are supporting normative sources where applicable. Fork-specific requirements are recorded in [PRD.md](PRD.md), including NOOP-WA-001.
 
 | Requirement area | Source of truth | Implementation / verification trace |
 |---|---|---|
@@ -50,6 +50,7 @@ Owners are **UNASSIGNED** unless explicitly recorded in repository governance. D
 | R-006 | P1 Platform parity | Track macOS, iOS, Android capability and limitation matrix | Unassigned | NOT ASSESSED | Every advertised feature has platform-specific tests or an explicit limitation |
 | R-007 | P1 Build and supply chain | Harden CI, dependency review, SBOM, provenance and artifact integrity | Unassigned | NOT ASSESSED | Least-privilege workflows; scans and SBOM attached to release; provenance/signing documented |
 | R-008 | P2 Release assurance | Reproducible release process, checksums, install/upgrade/rollback and hardware smoke tests | Unassigned | NOT ASSESSED | Release checklist evidence for each platform; failed/partial workflow cannot be announced |
+| NOOP-WA-001 | P1 Android workflow | Workout approval overlay, pending queue, decision history, permission and notification fallback | Unassigned | IMPLEMENTED — ANDROID CI PASSED; DEVICE VALIDATION PENDING | PRD.md acceptance; WorkoutApprovalPolicyTest, WorkoutApprovalRepositoryTest, Android CI and physical phone smoke test |
 | R-009 | P2 Operations and support | Incident, vulnerability intake, support, deprecation and recovery runbooks | Unassigned | NOT ASSESSED | Named response path, supported-version policy, restore/rollback procedure and user notice |
 
 ## 5. Security and privacy governance
@@ -196,3 +197,9 @@ Reviewer: ChatGPT, 2026-12-25.
 ## NOOP-APP-001 — Approval overlay feasibility
 
 PLANNED: Prototype a default-off, read-only approval-count overlay with synthetic local data, showing one pending decision at a time. Follow Apple HIG and native platform conventions; hide sensitive details when locked. No network, GitHub credentials, health-data access or approval submission. Preserve NOOP's offline wearable scope and noncommercial license; if business approval coordination is required, design a separate independently licensed application. Review scope, license, privacy and platform feasibility before implementation.
+
+
+NOOP-WA-001 supersedes this feasibility-only proposal for **workout** approval on Android. It does not authorize business workflow, GitHub, or career approval integrations. Apple retains its existing suggestion card; no cross-platform analytics or database schema change is introduced.
+
+
+NOOP-WA-001 verification: Android CI [run 87](https://github.com/binesheb/noop/actions/runs/52091217806) passed debug APK build, JVM tests and artifact upload for implementation commit `1418cf4`. Parity Governance [run 43](https://github.com/binesheb/noop/actions/runs/52091795576) passed after exact source-inventory refresh. Focus-locale resources were added after the Home localization acceptance check reported missing strings; the resulting localized build and JVM test task passed in [Android CI run 88](https://github.com/binesheb/noop/actions/runs/52092205569), and both Tools Python jobs passed in [run 127](https://github.com/binesheb/noop/actions/runs/52092205652) for commit `88659de`. The APK artifact is available from run 88. CodeQL was queued at the time of review. Physical-device acceptance remains open.
