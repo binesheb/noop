@@ -278,3 +278,16 @@ Source review: `Tools/appchangelog-gen.py`, `Tools/test_appchangelog_gen.py`, `.
 - [ ] AUD-011D — Run generator regression tests and verify current locale resources and Apple catalog; document English fallback for long-form items. Verify exact candidate SHA before closure.
 
 Canonical authored release content remains `docs/releases/vX.Y.Z.md`; generated in-app entries and root publication index are downstream representations. No generator code changes or test execution in this review.
+
+## Continuous repository audit register — 2026-12-27
+
+Inventory snapshot `e6dbf65bfd6f3dd516c98810b630dd50140aa0ef`: 3,230 tracked blobs, complete recursive tree. Counts: Android 1447; Packages 770; Strand 330; StrandTests 301; docs 147; Tools 109; StrandiOS 50; .github 17; root 17; NOOPWatch 14; StrandiOSWidgets 10; StrandiOSShared 7; NOOPWatchComplications 5; marketing 3; Config 2; Strand.xcodeproj 1. Inventory is complete, content audit is partial. Review all groups in batches; record paths and exact blob/commit SHA, findings, test evidence and exclusions for generated/binary files. Reconcile changed paths on each subsequent audit. This roadmap is the permanent checklist; do not mark uninspected files verified.
+
+### Newly identified workflow findings
+
+- [ ] AUD-030 (P1, confirmed) — `.github/workflows/publish-android-v12.1.5.yml`: shell backticks around `$APK` inside double quotes perform command substitution rather than Markdown formatting; published release body has an empty Android filename. Correct quoting and release notes; retire the one-time workflow after preserving evidence and confirming no active dependency. Do not republish binaries.
+- [ ] AUD-031 (P0, investigation) — `.github/workflows/codeql.yml`: Java/Kotlin autobuild has no explicit Android environment/build setup; prior Java/Kotlin failures remain unresolved. Obtain job logs before assigning root cause; configure reproducible Android extraction if needed and verify CodeQL succeeds on candidate SHA. Related AUD-006.
+- [ ] AUD-032 (P1, confirmed configuration risk) — `.github/workflows/prune-stale-branches.yml`: scheduled run executes branch deletion with contents:write; manual runs default dry-run. Review fork-specific authorization, protected refs, recovery manifest and refusal tests; default to non-destructive operation unless deletion policy is explicitly approved.
+- [ ] AUD-033 (P1, confirmed) — The three inspected workflows reference mutable action version tags (e.g. checkout@v7/v5, codeql-action@v4). Review all 13 workflows, pin verified immutable action SHAs with version annotations, and validate dependency update process. Related AUD-020.
+
+Continuous maintenance means update this register during each audit/change and reconcile existing tasks rather than duplicating them. No autonomous schedule or full source review is claimed by this entry.
