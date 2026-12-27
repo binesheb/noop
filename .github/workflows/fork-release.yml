@@ -226,6 +226,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" --clobber
 
   macos:
+    if: ${{ false }}
     needs: bump
     runs-on: macos-15
     timeout-minutes: 40
@@ -293,6 +294,7 @@ jobs:
           gh release upload "${{ needs.bump.outputs.tag }}" "NOOP-macos-v${VER}.zip" --repo "$GITHUB_REPOSITORY" --clobber
 
   ios:
+    if: ${{ false }}
     needs: bump
     # iOS 26 Liquid Glass (glassEffect) needs the iOS 26 SDK → Xcode 26 → macos-26.
     runs-on: macos-26
@@ -345,6 +347,7 @@ jobs:
 
   # Only complete, verified platform assets are offered by releases/latest.
   publish:
+    if: ${{ false }}
     needs: [bump, android, macos, ios]
     runs-on: ubuntu-latest
     permissions:
