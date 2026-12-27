@@ -203,3 +203,51 @@ NOOP-WA-001 supersedes this feasibility-only proposal for **workout** approval o
 
 
 NOOP-WA-001 verification: Android CI [run 87](https://github.com/binesheb/noop/actions/runs/52091217806) passed debug APK build, JVM tests and artifact upload for implementation commit `1418cf4`. Parity Governance [run 43](https://github.com/binesheb/noop/actions/runs/52091795576) passed after exact source-inventory refresh. Focus-locale resources were added after the Home localization acceptance check reported missing strings; the resulting localized build and JVM test task passed in [Android CI run 88](https://github.com/binesheb/noop/actions/runs/52092205569), and both Tools Python jobs passed in [run 127](https://github.com/binesheb/noop/actions/runs/52092205652) for commit `88659de`. The APK artifact is available from run 88. CodeQL was queued at the time of review. Physical-device acceptance remains open.
+
+## 2026-12-27 — Repository-wide pending execution checklist
+
+This is the actionable breakdown of R-001–R-009 and NOOP-UPD-001. Items are pending unless evidence is recorded; inventory is not source review. Execute in priority order, one scoped change at a time, on main unless authorized otherwise. For each item record affected paths, commit SHA, verification commands/results, remaining limitations and status. Do not close a task merely because documentation exists.
+
+### P0 — Release blockers
+
+- [ ] AUD-001 — Confirm latest release assets, tag SHA, source version and signing; reconcile maintenance policy with v12.1.5 and explicit Android-only exception.
+- [ ] AUD-002 — Resolve PR #48 conflicts; investigate CodeQL Java/Kotlin failure; verify sleep fallback on hardware.
+- [ ] AUD-003 — Recheck PR #51 mergeability; resolve conflicts if present; verify packed notification parsing and Android hardware.
+- [ ] AUD-004 — Integrate PR #52 after #48; verify migration, deduplication, default-off toggle and calorie oracle.
+- [ ] AUD-005 — Implement NOOP-UPD-001 / issue #54 in Kotlin and Swift; test startup, midnight suppression, opt-out, offline, compatible download and data preservation.
+- [ ] AUD-006 — Rerun cancelled CI jobs and investigate failed security checks on exact candidate SHA; document root cause and disposition.
+- [ ] AUD-007 — Verify Android workout overlay on physical phone; test permissions, process death and duplicate prevention.
+- [ ] AUD-008 — Build intended Android/iOS/macOS artifacts; verify signing, checksums, install/upgrade, manifest and release links. No publication until gates pass or explicit scoped exception.
+
+### P0 — Documentation and governance
+
+- [ ] AUD-009 — Inventory all tracked files by subsystem and record reviewed SHA, status and evidence; initial tree contains 3,426 entries including directories.
+- [ ] AUD-010 — Reconcile PRD, README, scope, features, architecture, privacy, roadmap and platform docs against actual code; link requirements to tests.
+- [ ] AUD-011 — Reconcile root changelog, versioned release notes, in-app localized changelog and manifest; preserve historical upstream credits.
+- [ ] AUD-012 — Audit internal Markdown links, paths, commands, external fork/upstream references and obsolete instructions; distinguish intentional upstream links.
+- [ ] AUD-013 — Reconcile all merged PRs, original authors, issues and testing credits with CONTRIBUTORS.md; add release acknowledgements; investigate native sidebar with GitHub Support without rewriting history.
+
+### P1 — Source, security and privacy
+
+- [ ] AUD-014 — Map Swift packages, Apple app targets, Kotlin modules, scripts and generated files to architecture; inspect each tracked source file in batches.
+- [ ] AUD-015 — Review BLE pairing, session lifecycle, frame bounds, malformed inputs, reconnect/backfill and device firmware compatibility; add regression fixtures.
+- [ ] AUD-016 — Review analytics units, thresholds, missing data, timezone/DST, device attribution and cross-platform oracle coverage.
+- [ ] AUD-017 — Review database migrations, transactions, deduplication, backup/export/import, restore and downgrade; test existing user data preservation.
+- [ ] AUD-018 — Inventory every network endpoint, payload, consent/default, retention and credential; verify local-first claims and log redaction.
+- [ ] AUD-019 — Review permissions, secure storage, file handling, deep links, optional integrations and update asset trust; record findings with severity and evidence.
+- [ ] AUD-020 — Audit dependency locks, licenses, vulnerabilities, secrets, workflow permissions and action pins; generate SBOM and provenance where feasible.
+
+### P1 — Quality and platform parity
+
+- [ ] AUD-021 — Map each advertised feature to Android/iOS/macOS implementation, tests and explicit limitations.
+- [ ] AUD-022 — Run Swift package suites, Android JVM/instrumentation tests, Apple app builds/tests, parity governance, localization and documentation lint.
+- [ ] AUD-023 — Validate foldable layout, accessibility, screen sizes, translations, background behavior and device-specific settings.
+- [ ] AUD-024 — Run physical device matrix for supported wearables and OS versions; document untested combinations and known gaps.
+- [ ] AUD-025 — Review install/build scripts, clean build, release automation, rollback and artifact verification on supported platforms.
+
+### P2 — Maintenance and support
+
+- [ ] AUD-026 — Reconcile upstream issue and PR trackers; record merged, pending, rejected and superseded work with evidence.
+- [ ] AUD-027 — Identify dead code, duplicate docs and stale generated outputs; remove only after reference and regression checks.
+- [ ] AUD-028 — Document vulnerability intake, supported versions, recovery guidance and incident response; validate links.
+- [ ] AUD-029 — Record audit coverage and unresolved risks before each release; update roadmap and contributor credits; retain evidence at exact SHA.
