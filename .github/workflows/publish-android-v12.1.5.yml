@@ -1,0 +1,61 @@
+# One-time, maintainer-authorized Android-only publication for v12.1.5.
+# The normal fork-release workflow and its all-platform gate remain unchanged.
+name: Publish verified Android v12.1.5
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-android-v12.1.5.yml'
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: publish-android-v12-1-5
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'binesheb/noop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: binesheb/noop
+      TAG: v12.1.5
+      SOURCE_SHA: 26fce2213046ebd13e1c8703605a61c5c4ada1b7
+      RELEASE_RUN: '52093848895'
+      APK: NOOP-android-v12.1.5.apk
+    steps:
+      - name: Require successful original release APK verification
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/actions/runs/$RELEASE_RUN" --jq '.head_sha' | grep -Fx "$SOURCE_SHA"
+          for attempt in $(seq 1 60); do
+            gh api "repos/$REPO/actions/runs/$RELEASE_RUN/jobs" > "$RUNNER_TEMP/jobs.json"
+            status=$(jq -r '.jobs[] | select(.name == "android") | .status' "$RUNNER_TEMP/jobs.json")
+            if [ "$status" = completed ]; then
+              jq -e '.jobs[] | select(.name == "android") |
+                .conclusion == "success" and
+                ([.steps[] | select(.name == "Build staging-release APK" or .name == "Verify staging APK signature and identity" or .name == "Version the filename + attach") | .conclusion] == ["success","success","success"])' "$RUNNER_TEMP/jobs.json"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Android job did not complete before timeout; no release published."
+          exit 1
+      - name: Publish only the verified Android asset
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --repo "$REPO" --json tagName,targetCommitish,isDraft,isPrerelease,assets,body > "$RUNNER_TEMP/release.json"
+          jq -e --arg tag "$TAG" --arg sha "$SOURCE_SHA" --arg apk "$APK" '
+            .tagName == $tag and .targetCommitish == $sha and .isDraft == true and .isPrerelease == false
+            and ([.assets[] | select(.size > 0) | .name] == [$apk]) and (.assets | length == 1)
+          ' "$RUNNER_TEMP/release.json"
+          jq -r '.body' "$RUNNER_TEMP/release.json" | awk '/^\*\*Downloads:\*\*/{exit}{print}' > "$RUNNER_TEMP/notes.md"
+          grep -F 'NOOP 12.1.5' "$RUNNER_TEMP/notes.md"
+          printf '%s\n' '**Downloads — Android only:**' "- **Android** — `$APK` (fork-signed staging package, com.noop.whoop.staging)." '' 'macOS and iOS builds are not included in this Android-only publication; their verification is pending. The existing AltStore source remains unchanged.' >> "$RUNNER_TEMP/notes.md"
+          gh release edit "$TAG" --repo "$REPO" --notes-file "$RUNNER_TEMP/notes.md" --draft=false --latest
+          gh api "repos/$REPO/releases/latest" | jq -e --arg tag "$TAG" --arg apk "$APK" '
+            .tag_name == $tag and .draft == false and .prerelease == false and
+            any(.assets[]; .name == $apk and .size > 0)
+          '
+          gh api "repos/$REPO/git/ref/tags/$TAG" --jq '.object.sha' | grep -Fx "$SOURCE_SHA"
