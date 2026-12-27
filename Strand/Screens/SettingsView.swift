@@ -55,6 +55,7 @@ struct SettingsView: View {
     /// as a "strap estimate (unverified)" fallback when no calibrated `spo2Pct` exists. Display-only —
     /// writes nothing to the strap. See [PuffinExperiment.spo2CandidateDisplayKey].
     @AppStorage(PuffinExperiment.spo2CandidateDisplayKey) private var spo2CandidateDisplayEnabled = false
+    @AppStorage(AppModel.ouraMetCaloriesKey) private var ouraMetCaloriesEnabled = false   // #2242
     @AppStorage(AppModel.ouraAllDayLiveHRKey) private var ouraAllDayLiveHREnabled = false   // item 27
 
     /// #1545 opt-in: score Effort with Banister's exponential TRIMP instead of Edwards' heart-rate zones.
@@ -1871,6 +1872,7 @@ struct SettingsView: View {
         // WHOOP 5/MG protocol research now lives in Test Centre. Everyday Settings no longer carries
         // a second copy; the persisted keys and reversible disable actions remain unchanged there.
         if showFiveMGControls || model.repo.activeDeviceIsOura { spo2CandidateCard }
+        if model.repo.activeDeviceIsOura { ouraMetCaloriesCard }   // #2242
         if model.repo.activeDeviceIsOura { ouraAllDayLiveHRCard }   // item 27
         sleepStagingCard
         rawSensorDiagnosticsCard
@@ -2006,31 +2008,36 @@ struct SettingsView: View {
         }
     }
 
-    /// Who sets the start and end of a ring night that arrived without sleep stages.
-    @ViewBuilder private var sleepTimeSourceRows: some View {
-        FormRow(label: "Sleep start and end") {
-            Picker("Sleep start and end", selection: Binding(
-                get: { SleepTimeSource.persisted(sleepTimeSourceRaw) },
-                set: { source in
-                    sleepTimeSourceRaw = source.rawValue
+    /// #2242: active calories from the Oura ring's OWN per-minute MET stream (0x50), Oura's documented
+    /// method with no fitted constant, in place of the HR-only Keytel path over the ring's sparse banked
+    /// HR (which does not track Oura's number, r ≈ −0.1). Default OFF; the toggle gates BOTH the
+    /// `ouraMetSample` writer and the analyzeDay read, so an OFF install's DB and scores are unchanged.
+    /// Oura-only, so it renders only for an active ring.
+    private var ouraMetCaloriesCard: some View {
+        SettingsSection(
+            icon: "flame.fill",
+            title: "Experimental · Oura Calories",
+            blurb: "Scores your day's calories from the ring's own minute-by-minute activity intensity instead of heart rate alone."
+        ) {
+            VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
+                Toggle(isOn: $ouraMetCaloriesEnabled) {
+                    Text("Active calories from the ring's MET stream")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                }
+                .toggleStyle(.switch)
+                .tint(StrandPalette.accent)
+                .onChangeCompat(of: ouraMetCaloriesEnabled) { _ in
+                    // Re-score now so every cached day flips path on this toggle (the toggle is part of
+                    // the day-cache config signature) instead of waiting for the next analyze loop.
                     Task { await model.intelligence.analyzeRecent(); await model.repo.refresh() }
                 }
-            )) {
-                Text("Oura ring").tag(SleepTimeSource.ring)
-                Text("NOOP").tag(SleepTimeSource.noop)
+                Text("Uses Oura's documented method: each minute's intensity above 1.5 MET, at the standard MET rate for your weight, on top of resting energy for the minutes the ring reported. An estimate, not a measurement — on a day without a logged workout it matches the Oura app's own figure (Oura re-scores a logged workout's minutes by activity type, which NOOP does not), and a day the ring covered less than half of shows no number rather than a guess. Turning this on also starts storing the ring's MET samples on this device; it never feeds recovery or illness scoring. Off by default.")
+                    .font(StrandFont.caption)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .labelsHidden()
-            .pickerStyle(.menu)
         }
-        Group {
-            Text(sleepTimeSourceRaw == SleepTimeSource.noop.rawValue
-                 ? "The night starts and ends where NOOP finds sleep in your heart rate."
-                 : "Default. The night starts and ends at the bedtime and wake time the ring measured.")
-            Text("For nights when your Oura ring sends no sleep stages. Nights with the ring's own stages do not change.")
-        }
-        .font(StrandFont.footnote)
-        .foregroundStyle(StrandPalette.textTertiary)
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Item 27: keep the Oura ring in daytime-HR mode while the screen is off during the DAY. The ring
