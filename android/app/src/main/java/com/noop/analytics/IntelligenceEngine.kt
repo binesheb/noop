@@ -529,6 +529,7 @@ object IntelligenceEngine {
         stepsMotionCacheGet: (() -> String?)? = null,
         stepsMotionCacheSet: ((String) -> Unit)? = null,
         preserveUnscoredHistory: Boolean = false,
+        sleepTimeSource: SleepTimeSource = SleepTimeSource.RING,
     ): List<Computed> = withContext(Dispatchers.Default) {
         // #1005: time the whole pass so a re-score STORM is visible in the strap log (the trigger lines
         // record WHY each pass runs; this records how many nights and how long — the CPU cost per run).
@@ -1094,7 +1095,7 @@ object IntelligenceEngine {
             val skinReads = readDaySkinAndWristOff(
                 repo, owner, from, to, ownerSource, skinFamilyByOwner, skinWornToleranceByOwner,
                 skinAnchorByOwner, skinAnchorResolvedOwners, skinAnchorScanFrom, skinAnchorScanTo, hr,
-                dayStart, tzOffsetSeconds, ouraMetCaloriesForPass,
+                dayStart, tzOffsetSeconds, ouraMetCaloriesForPass, sleepTimeSource,
             )
             val skin = skinReads.skin
             val spo2 = skinReads.spo2
@@ -3112,6 +3113,7 @@ object IntelligenceEngine {
         dayStart: Long,
         tzOffsetSeconds: Long,
         ouraMetCalories: Boolean,
+        sleepTimeSource: SleepTimeSource,
     ): DaySkinReads {
         val skin = repo.skinTempSamples(owner, from, to, StreamReadCap.SKIN)
         // #93: WHOOP 4.0 raw SpO2 PPG samples for the night; analyzeDay banks the nightly red/IR ADC
@@ -3157,7 +3159,8 @@ object IntelligenceEngine {
         // only when its off-wrist coverage reaches maxOffWristSleepFraction, so a real night with a
         // short off-wrist tail survives. Pairing needs WRIST_ON too (to bound each interval); a span
         // still open at the window end closes at `to`. Empty when the strap emitted no wrist events.
-        val wristOff = AnalyticsEngine.offWristIntervals(repo.events(owner, from, to, STREAM_LIMIT), to, hr)
+        val events = repo.events(owner, from, to, STREAM_LIMIT)
+        val wristOff = AnalyticsEngine.offWristIntervals(events, to, hr)
         // #2242: the day owner's OWN per-minute MET series (an Oura ring's persisted 0x50 rows), calendar-day
         // scoped like dayHr, read only while the Experimental toggle is on. Same `owner` as every other read
         // — the registry's active id, never a raw address — so a WHOOP owner reads an empty table and stays
@@ -3172,7 +3175,8 @@ object IntelligenceEngine {
         } else {
             null
         }
-        return DaySkinReads(skin, spo2, skinFamily, skinWornToleranceSec, skinAnchorRaw, wristOff)
+        return DaySkinReads(skin, spo2, skinFamily, skinWornToleranceSec, skinAnchorRaw, wristOff,
+            SleepStager.bedWindows(events, sleepTimeSource))
     }
 
     /** What [readDaySkinAndWristOff] hands back. A holder rather than loose returns so the call site
