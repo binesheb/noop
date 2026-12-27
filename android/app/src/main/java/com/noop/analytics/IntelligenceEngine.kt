@@ -562,7 +562,7 @@ object IntelligenceEngine {
                 nowSeconds, ownerSource, manualStepCoefficient, persistStepsCalibration, baselineEpoch,
                 recoveryEpoch, diag, useExperimentalSleepV2, useMotionAwareWake, sleepTraceSink, recoveryTraceSink,
                 stepsTraceSink, universalSink, workoutsTraceSink, hrvTraceSink, deepHrvWindow,
-                spo2CandidateDisplay, effortMethod, dayCycleMode)
+                spo2CandidateDisplay, effortMethod, dayCycleMode, sleepTimeSource)
             val result = if (healed == 0) out
             // #899 heal re-pass: the pass above deleted overlapping duplicate sleep sessions AFTER its days
             // were scored, and the read-side dedup those days consumed had no bank-recency witness (the fresh
@@ -573,7 +573,7 @@ object IntelligenceEngine {
                 nowSeconds, ownerSource, manualStepCoefficient, persistStepsCalibration, baselineEpoch,
                 recoveryEpoch, diag, useExperimentalSleepV2, useMotionAwareWake, sleepTraceSink, recoveryTraceSink,
                 stepsTraceSink, universalSink, workoutsTraceSink, hrvTraceSink, deepHrvWindow,
-                spo2CandidateDisplay, effortMethod, dayCycleMode).first
+                spo2CandidateDisplay, effortMethod, dayCycleMode, sleepTimeSource).first
             // Write the pruned cache back, after the heal re-pass so the payload reflects whichever pass ran
             // last, and only when it moved. `serialize` renders sorted, so a pass that reused every day
             // produces the string already stored and skips the write entirely.
@@ -699,6 +699,7 @@ object IntelligenceEngine {
         // #1545: the Effort TRIMP recipe, threaded from the public wrapper.
         effortMethod: StrainScorer.Method = StrainScorer.Method.EDWARDS,
         dayCycleMode: DayCycleMode = DayCycleMode.SLEEP_ONSET,
+        sleepTimeSource: SleepTimeSource = SleepTimeSource.RING,
         // #899 heal re-pass: the second component of the return is how many overlapping duplicate sleep
         // sessions the heal below deleted this pass. The public wrapper re-runs ONCE when it is non-zero
         // so the affected days re-score against the cleaned store.
@@ -1174,7 +1175,12 @@ object IntelligenceEngine {
                             day = day, attempted = false, reason = "stored-hypnogram",
                             gravRows = grav.size, storedNights = stored.size,
                         ))
-                        stored
+                        // The lookback spans more than one night, so a stored hypnogram does not mean THIS
+                        // night has one. The ring's own bed window fills a night it left without.
+                        stored + SleepStager.bedWindowSessions(
+                            day, skinReads.bedWindows, known = stored, hr = hr, rr = rr, resp = resp,
+                            traceSink = ::dayDiag,
+                        )
                     }
                     stored.isNotEmpty() -> {
                         // The import namespace keeps #804's exclusion — its rows are not handed to
@@ -1198,7 +1204,9 @@ object IntelligenceEngine {
                             day = day, attempted = true, reason = "no-motion-no-hypnogram",
                             gravRows = grav.size, storedNights = 0,
                         ))
-                        SleepStager.hrOnlySessions(day, hr, rr, resp, traceSink = ::dayDiag)
+                        SleepStager.sessionsWithoutHypnogram(
+                            day, skinReads.bedWindows, hr, rr, resp, traceSink = ::dayDiag,
+                        )
                     }
                 }
             } else {
@@ -3176,6 +3184,8 @@ object IntelligenceEngine {
         val skinWornToleranceSec: Long,
         val skinAnchorRaw: Double?,
         val wristOff: List<Pair<Long, Long>>,
+        /** The ring's own bed windows (0x76), from the same event read. Empty for any other owner. */
+        val bedWindows: List<SleepStager.BedWindow>,
     )
 
     /**

@@ -1511,7 +1511,11 @@ final class IntelligenceEngine: ObservableObject {
                         traceSink?(SleepStager.GateTrace.hrOnlyGateLine(
                             day: day, attempted: false, reason: "stored-hypnogram",
                             gravRows: grav.count, storedNights: stored.count))
-                        providedSleep = stored
+                        // The lookback spans more than one night, so a stored hypnogram does not mean THIS
+                        // night has one. The ring's own bed window fills a night it left without.
+                        providedSleep = stored + SleepStager.bedWindowSessions(
+                            day: day, windows: SleepStager.bedWindows(events: wristEvents, source: sleepTimeSource), known: stored,
+                            hr: hr, rr: rr, resp: resp, traceSink: traceSink)
                     } else if !stored.isEmpty {
                         traceSink?(SleepStager.GateTrace.hrOnlyGateLine(
                             day: day, attempted: false, reason: "stored-sessions-exist",
@@ -1525,8 +1529,9 @@ final class IntelligenceEngine: ObservableObject {
                         traceSink?(SleepStager.GateTrace.hrOnlyGateLine(
                             day: day, attempted: true, reason: "no-motion-no-hypnogram",
                             gravRows: grav.count, storedNights: 0))
-                        providedSleep = SleepStager.hrOnlySessions(day: day, hr: hr, rr: rr, resp: resp,
-                                                                   traceSink: traceSink)
+                        providedSleep = SleepStager.sessionsWithoutHypnogram(
+                            day: day, windows: SleepStager.bedWindows(events: wristEvents, source: sleepTimeSource),
+                            hr: hr, rr: rr, resp: resp, traceSink: traceSink)
                     }
                 } else {
                     providedSleep = []
