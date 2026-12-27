@@ -1,0 +1,79 @@
+# Diagnostic only: test the exact already-published APKs on a disposable Android emulator.
+# No release creation, upload, signing, secrets, or device/user data.
+name: Android release APK install diagnostic
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/android-release-install-diagnostic.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download immutable-by-digest release assets and verify package identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          for v in 12.1.5 12.1.6; do
+            curl --fail --location --retry 3 --output "NOOP-android-v${v}.apk" \
+              "https://github.com/binesheb/noop/releases/download/v${v}/NOOP-android-v${v}.apk"
+          done
+          printf '%s\n' \
+            '5e3012c74ba0f36756f5364eddd463d4dbe4f84cde1f9d211e2cdf7565243b36  NOOP-android-v12.1.5.apk' \
+            'ae0827e8ac08e82c376c24ab690b1fd090abb938b0a9dac1ce6dd6aeebc464ac  NOOP-android-v12.1.6.apk' | sha256sum --check
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          aapt=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
+          for version in 12.1.5 12.1.6; do
+            apk="NOOP-android-v${version}.apk"
+            "$signer" verify --verbose --print-certs "$apk" | tee "$apk.signer.txt"
+            grep -Fi 'certificate SHA-256 digest: 4511d9037513f582e52a82ac03d8f928655d29e86a21245dce59a133a2fee3ab' "$apk.signer.txt"
+            "$aapt" dump badging "$apk" | tee "$apk.badging.txt"
+            case "$version" in 12.1.5) code=563 ;; 12.1.6) code=564 ;; esac
+            grep -F "package: name='com.noop.whoop.staging' versionCode='$code' versionName='$version-staging'" "$apk.badging.txt"
+          done
+      - name: Boot disposable emulator (Android 15, API 35, x86_64)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          sdkmanager 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'
+          echo no | avdmanager create avd --name noop-install-check --package 'system-images;android-35;google_apis;x86_64' --force
+          nohup "$ANDROID_HOME/emulator/emulator" -avd noop-install-check -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect > "$RUNNER_TEMP/noop-emulator.log" 2>&1 &
+          timeout 600 adb wait-for-device
+          timeout 600 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+          adb shell getprop ro.build.version.sdk
+          adb shell getprop ro.product.cpu.abilist
+      - name: Verify clean installation and in-place upgrade
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          pkg=com.noop.whoop.staging
+          # Fresh installation of v12.1.6.
+          adb install NOOP-android-v12.1.6.apk
+          adb shell dumpsys package "$pkg" | grep -E 'versionCode=564|versionName=12\.1\.6-staging'
+          adb shell dumpsys package "$pkg" | grep -F 'versionCode=564'
+          # Only this disposable emulator is reset; no user data is involved.
+          adb uninstall "$pkg"
+          adb install NOOP-android-v12.1.5.apk
+          adb shell dumpsys package "$pkg" | grep -F 'versionCode=563'
+          # In-place update, no uninstall and no downgrade flags.
+          adb install -r NOOP-android-v12.1.6.apk
+          adb shell dumpsys package "$pkg" | grep -F 'versionCode=564'
+          adb shell dumpsys package "$pkg" | grep -F 'versionName=12.1.6-staging'
+          echo 'Both clean install and v12.1.5 -> v12.1.6 package update succeeded on API 35 x86_64.'
+      - name: Diagnostic emulator logs on failure
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f "$RUNNER_TEMP/noop-emulator.log" ]; then tail -100 "$RUNNER_TEMP/noop-emulator.log"; fi
+          adb devices || true
+          adb logcat -d -s PackageManager PackageInstaller AndroidRuntime | tail -200 || true
