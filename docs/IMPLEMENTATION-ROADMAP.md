@@ -210,7 +210,7 @@ This is the actionable breakdown of R-001–R-009 and NOOP-UPD-001. Items are pe
 
 ### P0 — Release blockers
 
-- [ ] AUD-001 — Confirm latest release assets, tag SHA, source version and signing; reconcile maintenance policy with v12.1.5 and explicit Android-only exception.
+- [ ] AUD-001 (IN PROGRESS) — Confirm latest release assets, tag SHA, source version and signing; reconcile maintenance policy with v12.1.5 and explicit Android-only exception.
 - [ ] AUD-002 — Resolve PR #48 conflicts; investigate CodeQL Java/Kotlin failure; verify sleep fallback on hardware.
 - [ ] AUD-003 — Recheck PR #51 mergeability; resolve conflicts if present; verify packed notification parsing and Android hardware.
 - [ ] AUD-004 — Integrate PR #52 after #48; verify migration, deduplication, default-off toggle and calorie oracle.
@@ -251,3 +251,7 @@ This is the actionable breakdown of R-001–R-009 and NOOP-UPD-001. Items are pe
 - [ ] AUD-027 — Identify dead code, duplicate docs and stale generated outputs; remove only after reference and regression checks.
 - [ ] AUD-028 — Document vulnerability intake, supported versions, recovery guidance and incident response; validate links.
 - [ ] AUD-029 — Record audit coverage and unresolved risks before each release; update roadmap and contributor credits; retain evidence at exact SHA.
+
+### AUD-001 evidence — 2026-12-27
+
+GitHub latest release v12.1.5 contains only `NOOP-android-v12.1.5.apk`; release notes disclose staging signing and pending physical/Apple verification. Android build.gradle.kts and project.yml both declare 12.1.5. Maintenance documentation correction committed at `c06f690b265807ea3ef7802d3e48d96e7567f03d`. Remaining: verify tag SHA, manifest and changelog alignment, artifact integrity and signing independently. Keep AUD-001 open. Repository files and linked exact-SHA evidence are the source of truth; chat summaries are not authoritative.
