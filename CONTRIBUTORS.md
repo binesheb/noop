@@ -13,8 +13,10 @@ This register covers the independently maintained distribution at [binesheb/noop
 | Contributor | Category | Evidence |
 |---|---|---|
 | [@pipiche38](https://github.com/pipiche38) | Upstream battery evaluation defect report and proposed fix | [Upstream PR #2999](https://github.com/ryanbr/noop/pull/2999); [fork review](docs/UPSTREAM_REVIEW_2999.md) |
+| [@pipiche38](https://github.com/pipiche38) | Merged: device-specific battery alerts, Oura sync indicators and cold-start HR scheduling | [#47](https://github.com/binesheb/noop/pull/47), [#49](https://github.com/binesheb/noop/pull/49), [#50](https://github.com/binesheb/noop/pull/50) |
+| [@utkarshmalik211](https://github.com/utkarshmalik211) | Merged: Android foldable and wide-window layout | [#53](https://github.com/binesheb/noop/pull/53) |
 
-This is an initial evidence-backed register, not an exhaustive roster or a claim that upstream proposals have been merged.
+Thank you to everyone who contributes code, reports defects, tests hardware, reviews changes, translates or documents NOOP. Every verified contribution matters, regardless of size. This evidence-backed register is not exhaustive.
 
 ## Complete commit-based credits
 
@@ -31,4 +33,6 @@ Preserve inherited commit authorship and co-author trailers. GitHub graphs may o
 
 Review this register during each engineering audit and before each release. Reconcile upstream and fork commits, PRs, issues, documentation, translations, testing and research acknowledgements. Record each verified contribution with a public evidence link and distinguish proposed, accepted, independently implemented and merged work. Do not infer identities, contribution counts or ownership; do not publish private contact details. Correct omissions when evidence is available and retain historical credits. Keep attribution and license notices intact.
 
-Last reviewed: 2026-12-23. Full historical contributor reconciliation remains pending.
+Before publishing each release, acknowledge contributors by public handle alongside their verified changes in the release notes, link their PRs or issues, and check this register and the README for omissions. Preserve authorship when merging; do not fabricate co-author credits.
+
+Last reviewed: 2026-12-27. Full historical contributor reconciliation remains pending.

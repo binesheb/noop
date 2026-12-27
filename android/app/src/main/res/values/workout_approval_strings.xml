@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workout_approval_title">Workout detected</string>
+    <string name="workout_approval_review">Review workout approvals</string>
+    <string name="workout_approval_pending_count">Pending workouts: %1$d</string>
+    <string name="workout_approval_summary">%1$s – %2$s · %3$d min · detected average %4$d bpm</string>
+    <string name="workout_approval_approve">Approve</string>
+    <string name="workout_approval_edit">Edit</string>
+    <string name="workout_approval_reject">Reject</string>
+    <string name="workout_approval_later">Later</string>
+    <string name="workout_approval_history">Approval history</string>
+    <string name="workout_approval_no_history">No decisions yet.</string>
+    <string name="workout_approval_approved">Approved</string>
+    <string name="workout_approval_rejected">Rejected</string>
+    <string name="workout_approval_duplicate">Already recorded</string>
+    <string name="workout_approval_overlay_granted">Overlay permission is granted. You can revoke it in Android Settings.</string>
+    <string name="workout_approval_overlay_explain">Allow display over other apps for a floating workout card. Without permission, review the notification or this queue.</string>
+    <string name="workout_approval_overlay_settings">Manage overlay permission</string>
+    <string name="workout_approval_error">Could not complete the action. Check the details and try again.</string>
+    <string name="workout_approval_sport">Workout type</string>
+    <string name="workout_approval_start">Start (YYYY-MM-DD HH:MM)</string>
+    <string name="workout_approval_end">End (YYYY-MM-DD HH:MM)</string>
+    <string name="workout_approval_setting_detail">Detect recent elevated heart rate after sync and request approval. Nothing is recorded until approved. Disabling stops new suggestions and alerts; existing approvals and decisions remain on this phone.</string>
+</resources>

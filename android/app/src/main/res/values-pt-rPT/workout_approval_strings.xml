@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workout_approval_title">Treino detetado</string>
+    <string name="workout_approval_review">Rever treinos para aprovação</string>
+    <string name="workout_approval_pending_count">Treinos pendentes: %1$d</string>
+    <string name="workout_approval_summary">%1$s – %2$s · %3$d min · média detetada %4$d bpm</string>
+    <string name="workout_approval_approve">Aprovar</string>
+    <string name="workout_approval_edit">Editar</string>
+    <string name="workout_approval_reject">Rejeitar</string>
+    <string name="workout_approval_later">Mais tarde</string>
+    <string name="workout_approval_history">Histórico de aprovações</string>
+    <string name="workout_approval_no_history">Ainda não existem decisões.</string>
+    <string name="workout_approval_approved">Aprovado</string>
+    <string name="workout_approval_rejected">Rejeitado</string>
+    <string name="workout_approval_duplicate">Já registado</string>
+    <string name="workout_approval_overlay_granted">A permissão de sobreposição foi concedida. Pode revogá-la nas definições do Android.</string>
+    <string name="workout_approval_overlay_explain">Permita a apresentação de um cartão flutuante de treino sobre outras aplicações. Sem permissão, consulte a notificação ou esta lista.</string>
+    <string name="workout_approval_overlay_settings">Gerir permissão de sobreposição</string>
+    <string name="workout_approval_error">Não foi possível concluir a ação. Verifique os dados e tente novamente.</string>
+    <string name="workout_approval_sport">Tipo de treino</string>
+    <string name="workout_approval_start">Início (AAAA-MM-DD HH:MM)</string>
+    <string name="workout_approval_end">Fim (AAAA-MM-DD HH:MM)</string>
+    <string name="workout_approval_setting_detail">Deteta frequência cardíaca elevada após a sincronização e pede aprovação. Nada é registado sem aprovação. Ao desativar, as novas sugestões e alertas param; as aprovações e decisões existentes permanecem neste telefone.</string>
+</resources>
