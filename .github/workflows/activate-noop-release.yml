@@ -1,81 +1,21 @@
-# One-time guarded activation of the already approved v12.1.8 release.
-name: Activate approved NOOP release
+name: Synchronize approved NOOP release PR
 on:
   push:
     branches: [maintenance/noop-release-activation]
     paths: ['.github/workflows/activate-noop-release.yml']
 permissions:
-  actions: write
   contents: write
   pull-requests: write
 jobs:
-  activate:
+  synchronize:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
-    env:
-      GH_TOKEN: ${{ github.token }}
-      HEAD_SHA: 80de9380ebeb52a57b6171fb2bb344cf92996c99
-      BASE_SHA: c13d5dd4666bc20c63a6c2dfcb8b3626adc03977
     steps:
-      - name: Wait for exact PR head and every relevant Linux check
+      - name: Update only the approved PR branch
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          check_head() {
-            local pr
-            pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/61")
-            jq -e --arg h "$HEAD_SHA" --arg b "$BASE_SHA" '.state == "open" and .head.sha == $h and .base.ref == "main" and .base.sha == $b' <<< "$pr" >/dev/null
-            [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$BASE_SHA" ]]
-          }
-          check_job() {
-            local run="$1" name="$2" jobs count status conclusion run_data
-            run_data=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run")
-            jq -e --arg h "$HEAD_SHA" '.head_sha == $h and .event == "pull_request" and .head_branch == "automation/android-release-pipeline"' <<< "$run_data" >/dev/null || exit 1
-            jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100")
-            count=$(jq --arg n "$name" '[.jobs[] | select(.name == $n)] | length' <<< "$jobs")
-            [[ "$count" == 1 ]] || { echo "::error::Unexpected job roster for $run $name"; exit 1; }
-            status=$(jq -r --arg n "$name" '.jobs[] | select(.name == $n) | .status' <<< "$jobs")
-            conclusion=$(jq -r --arg n "$name" '.jobs[] | select(.name == $n) | .conclusion' <<< "$jobs")
-            echo "$run $name: $status / $conclusion"
-            if [[ "$status" == completed ]]; then
-              [[ "$conclusion" == success ]] || { echo "::error::Required check $name failed: $conclusion"; exit 1; }
-            else
-              READY=0
-            fi
-          }
-          for attempt in $(seq 1 300); do
-            check_head
-            READY=1
-            check_job 52145938631 "build-and-test"
-            check_job 52145938634 "Linux Tools (Python 3.11)"
-            check_job 52145938634 "Linux Tools (Python 3.12)"
-            check_job 52145938621 "check"
-            check_job 52145938624 "doc-comments"
-            check_job 52145938632 "Analyze (actions)"
-            check_job 52145938632 "Analyze (python)"
-            check_job 52145938632 "Analyze (java-kotlin)"
-            # Swift CodeQL is the macOS leg. The user explicitly permits Android
-            # release independent of the unavailable Apple runners.
-            if [[ "$READY" == 1 ]]; then
-              echo "All relevant checks successful."
-              exit 0
-            fi
-            sleep 60
-          done
-          echo "::error::Timed out waiting for required checks; nothing was merged or published."
-          exit 1
-      - name: Merge only the approved and verified PR head
-        id: merge
-        run: |
-          set -euo pipefail
-          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$BASE_SHA" ]]
-          gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/61/merge" -f sha="$HEAD_SHA" -f merge_method=squash -f commit_title="Automate immutable Android releases (#61)" > "$RUNNER_TEMP/merge.json"
-          jq -e '.merged == true' "$RUNNER_TEMP/merge.json"
-          merged_sha=$(jq -r .sha "$RUNNER_TEMP/merge.json")
-          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$merged_sha" ]]
-          echo "sha=$merged_sha" >> "$GITHUB_OUTPUT"
-      - name: Dispatch only the approved v12.1.8 release
-        run: |
-          set -euo pipefail
-          # GITHUB_TOKEN-authored merge events do not launch push workflows.
-          # Use the supported explicit dispatch, not a second release path.
-          gh workflow run fork-release.yml --repo "$GITHUB_REPOSITORY" --ref main -f bump=patch -f version=12.1.8
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/61")
+          jq -e '.state == "open" and .head.sha == "80de9380ebeb52a57b6171fb2bb344cf92996c99" and .head.ref == "automation/android-release-pipeline" and .base.ref == "main"' <<< "$pr"
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "e01f7049af078e967bab015c143814bb6c1b95d2" ]]
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/61/update-branch" -f expected_head_sha=80de9380ebeb52a57b6171fb2bb344cf92996c99
