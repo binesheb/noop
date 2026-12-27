@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.1.7"
+    const val CURRENT_VERSION = "12.1.8"
 
     data class Release(
         val version: String,
@@ -37,6 +37,15 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.1.8",
+            title = uiString(R.string.l10n_app_changelog_sleep_card_ordering_7d625b00),
+            date = "December 2026",
+            items = listOf(
+                "**Android Sleep layout.** Sleep quantity and stages appear earlier in the default card sequence. Saved custom orders and visibility preferences are retained.",
+                "**Oura connectivity (Android and iOS).** Prevent duplicate authentication handshakes on the same ring connection.",
+            ),
+        ),
         Release(
             version = "12.1.7",
             title = uiString(R.string.l10n_app_changelog_today_card_ordering_d3d56e69),
