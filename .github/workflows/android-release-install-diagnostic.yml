@@ -38,13 +38,30 @@ jobs:
             case "$version" in 12.1.5) code=563 ;; 12.1.6) code=564 ;; esac
             grep -F "package: name='com.noop.whoop.staging' versionCode='$code' versionName='$version-staging'" "$apk.badging.txt"
           done
+      - name: Provision Android emulator tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager_bin=$(find "$ANDROID_HOME" -type f -name sdkmanager | sort -V | tail -1)
+          if [ -z "$sdkmanager_bin" ]; then
+            archive="$RUNNER_TEMP/commandlinetools-linux-15859902_latest.zip"
+            curl --fail --location --retry 3 --output "$archive" https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip
+            printf '%s  %s\n' '4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583' "$archive" | sha256sum --check
+            mkdir -p "$ANDROID_HOME/cmdline-tools"
+            unzip -q "$archive" -d "$RUNNER_TEMP/noop-sdk-tools"
+            mv "$RUNNER_TEMP/noop-sdk-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/diagnostic"
+            sdkmanager_bin="$ANDROID_HOME/cmdline-tools/diagnostic/bin/sdkmanager"
+          fi
+          test -x "$sdkmanager_bin"
+          (set +o pipefail; yes | "$sdkmanager_bin" --sdk_root="$ANDROID_HOME" --licenses)
+          "$sdkmanager_bin" --sdk_root="$ANDROID_HOME" 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'
+          printf '%s\n' "$(dirname "$sdkmanager_bin")" "$ANDROID_HOME/platform-tools" "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
       - name: Boot disposable emulator (Android 15, API 35, x86_64)
         shell: bash
         run: |
           set -euo pipefail
           test -c /dev/kvm
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-          sdkmanager 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'
           echo no | avdmanager create avd --name noop-install-check --package 'system-images;android-35;google_apis;x86_64' --force
           nohup "$ANDROID_HOME/emulator/emulator" -avd noop-install-check -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect > "$RUNNER_TEMP/noop-emulator.log" 2>&1 &
           timeout 600 adb wait-for-device
