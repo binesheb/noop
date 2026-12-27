@@ -1,0 +1,33 @@
+name: Parity candidate (do not merge)
+on:
+  push:
+    branches: [fix/parity-governance-refresh]
+
+    paths: [.github/workflows/parity-candidate.yml]
+permissions:
+  contents: read
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Generate candidate
+        run: |
+          set -o pipefail
+          python3 Tools/parity_ledger.py --refresh-derived --migrate-authority --base origin/main 2>&1 | tee parity-refresh.log
+      - name: Capture diff
+        if: always()
+        run: git diff -- Tools/parity_ledger_baseline.json Tools/parity_twin_map.json > parity-candidate.diff
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parity-candidate
+          path: |
+            parity-refresh.log
+            parity-candidate.diff
+            Tools/parity_ledger_baseline.json
+            Tools/parity_twin_map.json
