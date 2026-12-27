@@ -1,5 +1,6 @@
 """Regression tests for automatic release planning (no credentials or network)."""
 import unittest
+from pathlib import Path
 
 from fork_release_plan import select_version
 
@@ -34,3 +35,26 @@ class ForkReleasePlanTests(unittest.TestCase):
     def test_unknown_bump_rejected(self):
         with self.assertRaisesRegex(ValueError, "Unknown"):
             select_version("12.1.7", "other", "", set(), set())
+
+    def test_source_behind_published_version_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "precede"):
+            select_version("12.1.6", "auto", "", {"12.1.7"}, {"12.1.6"})
+
+
+class ForkReleaseWorkflowTests(unittest.TestCase):
+    def test_release_is_immutable_and_apple_is_independent(self):
+        root = Path(__file__).resolve().parents[1]
+        release = (root / ".github/workflows/fork-release.yml").read_text()
+        apple = (root / ".github/workflows/fork-apple-release.yml").read_text()
+        self.assertNotIn("--clobber", release)
+        self.assertNotIn("--clobber", apple)
+        self.assertNotIn("runs-on: macos-", release)
+        self.assertIn("needs: [bump, android]", release)
+        self.assertIn("needs: [bump, publish]", release)
+        self.assertIn("cancel-in-progress: true", apple)
+        self.assertIn("gh workflow run fork-apple-release.yml", release)
+        self.assertIn("testFullDebugUnitTest", release)
+        self.assertIn("4511d9037513f582e52a82ac03d8f928655d29e86a21245dce59a133a2fee3ab", release)
+        self.assertIn("assembleFullRelease -PstagingRelease", release)
+        self.assertIn("sha256sum -c -", release)
+        self.assertIn("gh release edit", release)
