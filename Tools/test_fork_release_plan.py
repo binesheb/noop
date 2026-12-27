@@ -57,4 +57,5 @@ class ForkReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("4511d9037513f582e52a82ac03d8f928655d29e86a21245dce59a133a2fee3ab", release)
         self.assertIn("assembleFullRelease -PstagingRelease", release)
         self.assertIn("sha256sum -c -", release)
+        self.assertIn("Tools/i18n_audit.py --ci HEAD", release)
         self.assertIn("gh release edit", release)
