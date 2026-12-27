@@ -103,7 +103,7 @@ final class IntelligenceEngine: ObservableObject {
         "hrvBaseline", "rhrBaseline", "age", "sex", "stepTicksPerStep", "maxHROverride",
         "tzOffset", "sleepNeedHours", "sleepConsistency", "habitualMidsleep",
         "experimentalSleepV2", "motionAwareWake", "deepHrvWindow", "spo2CandidateDisplay",
-        "effortMethod", "dayCycleMode", "ouraMetCalories",
+        "effortMethod", "dayCycleMode", "sleepTimeSource", "ouraMetCalories",
     ]
 
     /// Which config field(s) moved between two signatures, for the `configDropped` tally.
@@ -1044,6 +1044,8 @@ final class IntelligenceEngine: ObservableObject {
         // into the config signature below rather than the per-day key.
         let effortMethodGlobal = PuffinExperiment.effortMethod
         let dayCycleMode = DayCycleMode.persisted(UserDefaults.standard.string(forKey: DayCycleMode.storageKey))
+        let sleepTimeSource = SleepTimeSource.persisted(
+            UserDefaults.standard.string(forKey: SleepTimeSource.storageKey))
         // #2242: the Experimental MET-calories toggle, read ONCE per pass like the others. When ON, each
         // ring day's persisted 0x50 MET rows are read and handed to analyzeDay, which then scores
         // `activeKcalEst` by Oura's method instead of the HR path. Global, so it joins the config
@@ -1112,6 +1114,7 @@ final class IntelligenceEngine: ObservableObject {
             // window of days scored by a recipe the user just turned off, with nothing to explain it.
             "\(effortMethodGlobal)",
             dayCycleMode.rawValue,
+            sleepTimeSource.rawValue,
             "\(ouraMetCaloriesOn)",   // #2242
         ].joined(separator: "|")
         // Drop the whole cache on a config change, then snapshot it into a Sendable `let` for the detached

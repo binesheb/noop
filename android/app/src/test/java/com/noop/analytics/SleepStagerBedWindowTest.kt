@@ -55,6 +55,25 @@ class SleepStagerBedWindowTest {
         assertEquals(SleepTimeSource.NOOP, SleepTimeSource.fromPersisted("noop"))
     }
 
+    // Compile-time regression for the public entry point used by BLE and AppViewModel.
+    // The lambda is intentionally not invoked: a repository-backed scoring pass needs a database.
+    @Test
+    fun `public engine accepts either sleep time source`() {
+        val score: suspend (com.noop.data.WhoopRepository, SleepTimeSource) -> List<*> =
+            { repo, source -> IntelligenceEngine.analyzeRecent(repo, sleepTimeSource = source) }
+        assertTrue(score is Function<*>)
+    }
+
+    @Test
+    fun `decoded event bounds reach fallback only with ring source`() {
+        val (hr, rr) = night()
+        val events = listOf(event(wake + 60, bed, wake))
+        fun score(source: SleepTimeSource) = SleepStager.sessionsWithoutHypnogram(
+            day, SleepStager.bedWindows(events, source), hr, rr, emptyList())
+        assertEquals(bed to wake, score(SleepTimeSource.RING).single().let { it.start to it.end })
+        assertFalse(score(SleepTimeSource.NOOP).any { it.start == bed && it.end == wake })
+    }
+
     @Test
     fun `the ring's bounds replace the heart-rate guess`() {
         val (hr, rr) = night()
