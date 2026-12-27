@@ -11,7 +11,7 @@ permissions:
 jobs:
   activate:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 350
     env:
       GH_TOKEN: ${{ github.token }}
       HEAD_SHA: 80de9380ebeb52a57b6171fb2bb344cf92996c99
@@ -42,7 +42,7 @@ jobs:
               READY=0
             fi
           }
-          for attempt in $(seq 1 170); do
+          for attempt in $(seq 1 300); do
             check_head
             READY=1
             check_job 52145938631 "build-and-test"
@@ -59,7 +59,7 @@ jobs:
               echo "All relevant checks successful."
               exit 0
             fi
-            sleep 30
+            sleep 60
           done
           echo "::error::Timed out waiting for required checks; nothing was merged or published."
           exit 1
