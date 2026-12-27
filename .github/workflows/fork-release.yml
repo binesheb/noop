@@ -170,8 +170,8 @@ jobs:
               # install beside. Saying "separate data" for all three told iOS users the opposite.
               printf '\n---\n\n**Downloads:**\n'
               printf -- '- **Android** — `NOOP-android-v%s.apk` (`com.noop.whoop.staging`) — installs **beside** the official app, with its own data.\n' "$NEW"
-              printf -- '- **macOS** — `NOOP-macos-v%s.zip` (unzip, then right-click → Open) — installs **beside** the official app; on first launch it copies any data the official app already has, leaving the original untouched.\n' "$NEW"
-              printf -- '- **iOS** — `NOOP-ios-unsigned-v%s.ipa` (AltStore / Sideloadly) — carries the **production** bundle id, so it **replaces** an installed official app and uses its data. Not a beside-install.\n' "$NEW"
+              printf -- '- **macOS (when available)** — `NOOP-macos-v%s.zip` (unzip, then right-click → Open) — installs **beside** the official app; on first launch it copies any data the official app already has, leaving the original untouched.\n' "$NEW"
+              printf -- '- **iOS (when available)** — `NOOP-ios-unsigned-v%s.ipa` (AltStore / Sideloadly) — carries the **production** bundle id, so it **replaces** an installed official app and uses its data. Not a beside-install.\n' "$NEW"
             } >> "$BODY"
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$(git rev-parse HEAD)" \
               --title "NOOP ${NEW}" --notes-file "$BODY" --draft
@@ -199,6 +199,8 @@ jobs:
       # Release-only (no debug APK). Signed with the committed fork-debug.keystore via the debug
       # signingConfig storeFile (release falls back to it when no keystore.properties is present);
       # -PstagingRelease gives it the .staging app id so it installs beside the official app.
+      - name: Run Android unit tests
+        run: ./gradlew testFullDebugUnitTest
       - name: Build staging-release APK
         run: ./gradlew assembleFullRelease -PstagingRelease
       - name: Verify staging APK signature and identity
@@ -343,14 +345,14 @@ jobs:
           zip -qr "NOOP-ios-unsigned-v${VER}.ipa" Payload
           gh release upload "${{ needs.bump.outputs.tag }}" "NOOP-ios-unsigned-v${VER}.ipa" --repo "$GITHUB_REPOSITORY" --clobber
 
-  # Only complete, verified platform assets are offered by releases/latest.
+  # Publish verified Android independently of Apple runner availability.
   publish:
-    needs: [bump, android, macos, ios]
+    needs: [bump, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Verify all release assets and publish
+      - name: Verify Android release asset and publish
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.bump.outputs.tag }}
@@ -360,7 +362,7 @@ jobs:
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets,isDraft,isPrerelease > release.json
           jq -e --arg a "NOOP-android-v${VER}.apk" --arg m "NOOP-macos-v${VER}.zip" --arg i "NOOP-ios-unsigned-v${VER}.ipa" '
             .isPrerelease == false and
-            ([.assets[] | select(.size > 0) | .name] | sort) == ([$a,$m,$i] | sort)
+            any(.assets[]; .name == $a and .size > 0)
           ' release.json
           if jq -e '.isDraft' release.json >/dev/null; then
             gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
@@ -372,7 +374,7 @@ jobs:
   # offered this version automatically. Replaces the manual per-release altstore-source.json PR (#19).
   # Required release gate: a missing manifest, IPA asset or manifest push conflict fails the release.
   altstore:
-    needs: [bump, publish]
+    needs: [bump, publish, ios]
     runs-on: ubuntu-latest
     # Pushes the altstore-source.json update commit directly to main.
     permissions:
