@@ -95,4 +95,30 @@ class BackupMergeRecordsTest {
             }
         }
     }
+    @Test
+    fun labMarkerNaturalCollisionPreservesCurrentAndRepeatSkipsNew() {
+        val lab = BackupMergePolicy.tables.single { it.name == "labMarker" }
+        fun marker(id: Long, time: Long, value: Double): Map<String, Any?> =
+            mapOf("id" to id, "deviceId" to "strap-a", "markerKey" to "iron",
+                "takenAt" to time, "source" to "manual", "value" to value)
+        val current = marker(1, 100, 20.0)
+        val rows = mutableListOf(current)
+        val writer = object : BackupMergeRecords.Writer {
+            override fun find(lookup: BackupMergePolicy.Lookup): List<Map<String, Any?>> =
+                rows.filter { row ->
+                    row["id"] == lookup.args[0] ||
+                        listOf("deviceId", "markerKey", "takenAt", "source").map { row[it] } ==
+                        lookup.args.drop(1)
+                }
+            override fun insert(table: BackupMergePolicy.Table, row: Map<String, Any?>) {
+                rows.add(row)
+            }
+        }
+        val backup = listOf(marker(2, 100, 99.0), marker(3, 200, 30.0))
+        assertEquals(BackupMergeRecords.Counts(1, 0, 1),
+            BackupMergeRecords.mergeLabMarkers(lab, backup.asSequence(), writer))
+        assertEquals(BackupMergeRecords.Counts(0, 1, 1),
+            BackupMergeRecords.mergeLabMarkers(lab, backup.asSequence(), writer))
+        assertEquals(listOf(current, backup[1]), rows)
+    }
 }
