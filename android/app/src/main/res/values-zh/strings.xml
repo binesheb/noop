@@ -2846,4 +2846,5 @@
     <string name="l10n_app_changelog_wearable_refinements_and_adaptive_android_layouts_a1735692">穿戴设备改进与 Android 自适应布局</string>
     <string name="l10n_app_changelog_today_card_ordering_d3d56e69">今日卡片排序</string>
     <string name="l10n_app_changelog_sleep_card_ordering_7d625b00">睡眠卡片排序</string>
+    <string name="l10n_app_changelog_large_backup_restore_0696b070">恢复大型备份</string>
 </resources>

@@ -2892,4 +2892,5 @@
     <string name="l10n_app_changelog_wearable_refinements_and_adaptive_android_layouts_a1735692">Ulepszenia urządzeń noszonych i adaptacyjne układy Androida</string>
     <string name="l10n_app_changelog_today_card_ordering_d3d56e69">Kolejność kart Dzisiaj</string>
     <string name="l10n_app_changelog_sleep_card_ordering_7d625b00">Kolejność kart snu</string>
+    <string name="l10n_app_changelog_large_backup_restore_0696b070">Przywracanie dużych kopii zapasowych</string>
 </resources>
