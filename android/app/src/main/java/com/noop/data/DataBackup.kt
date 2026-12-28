@@ -55,6 +55,7 @@ object DataBackup {
 
     internal const val MAX_BACKUP_SQLITE_BYTES = 2_147_483_648L
     private const val MAX_BACKUP_SETTINGS_BYTES = 1_048_576L
+    internal const val RESTORE_FREE_SPACE_RESERVE = 64L * 1024 * 1024
 
     /** "PK\u0005\u0006", the ZIP End Of Central Directory signature. */
     private val ZIP_EOCD_SIGNATURE: ByteArray = byteArrayOf(0x50, 0x4B, 0x05, 0x06)
@@ -392,25 +393,48 @@ object DataBackup {
         //    matters, or a leftover from an earlier import could masquerade as THIS backup's settings.
         val tempSqlite = File(appContext.cacheDir, "import-extract.sqlite")
         val tempSettings = File(appContext.cacheDir, "import-settings.json")
+        tempSqlite.delete()
         tempSettings.delete()
+        val dbFile = appContext.getDatabasePath(WhoopDatabase.DB_NAME)
+        val walFile = File(dbFile.path + "-wal")
+        val shmFile = File(dbFile.path + "-shm")
+        val rollbackFile = File(dbFile.path + ".import-bak")
+        // Budget for the staged DB, replacement copy, current DB/WAL rollback and OS headroom.
+        // Explicit consent lifts the policy ceiling, never this disk budget.
+        fun freeBytes(): Long = minOf(
+            appContext.cacheDir.usableSpace,
+            dbFile.parentFile?.takeIf { it.exists() }?.usableSpace ?: appContext.filesDir.usableSpace,
+        )
+        val storageBudget = restoreStagingBudget(freeBytes(), dbFile.length(), walFile.length())
+        if (storageBudget == 0L) return ImportResult.Failed(RESTORE_SPACE_MESSAGE)
         try {
             when (stageBackupSqlite(resolver.openInputStream(uri), header, tempSqlite, tempSettings,
-                                    allowOversize = allowOversize)) {
+                                    allowOversize = allowOversize, storageBudgetBytes = storageBudget)) {
                 StageResult.OK -> Unit
                 StageResult.CANNOT_OPEN -> return ImportResult.Failed("Could not open the chosen file.")
                 StageResult.NO_DB_IN_ZIP -> {
                     tempSettings.delete()
                     return ImportResult.Failed("The backup archive doesn't contain a database file.")
                 }
+                StageResult.INSUFFICIENT_SPACE -> {
+                    tempSqlite.delete()
+                    tempSettings.delete()
+                    return ImportResult.Failed(RESTORE_SPACE_MESSAGE)
+                }
+                StageResult.SETTINGS_TOO_LARGE -> {
+                    tempSqlite.delete()
+                    tempSettings.delete()
+                    return ImportResult.Failed("The backup settings entry is too large. Your current data is unchanged.")
+                }
                 StageResult.ENTRY_TOO_LARGE -> {
                     tempSqlite.delete()
                     tempSettings.delete()
                     // #1807: recoverable, so the caller gets a case it can offer to override rather than
                     // a dead-end message.
-                    // Carries the SAME sentence the old Failed branch showed, deliberately: it is already
-                    // in the audit baseline, so surfacing the override needs no new untranslated copy.
+                    // Explicit confirmation is required; storage and integrity checks still run.
                     return ImportResult.TooLarge(
-                        "The backup archive is too large to restore safely.",
+                        "The backup archive is too large to restore safely. Its extracted database exceeds 2 GiB. " +
+                            "Restore only if you trust this backup. NOOP will check available storage and validate the database before replacing your data.",
                         MAX_BACKUP_SQLITE_BYTES,
                     )
                 }
@@ -479,10 +503,13 @@ object DataBackup {
             )
         }
 
-        val dbFile = appContext.getDatabasePath(WhoopDatabase.DB_NAME)
-        val walFile = File(dbFile.path + "-wal")
-        val shmFile = File(dbFile.path + "-shm")
-        val rollbackFile = File(dbFile.path + ".import-bak")
+        // Space may have changed while reading/checking the archive. Do not close Room or touch
+        // the current database unless the rollback and replacement still fit.
+        if (!hasRestoreCopySpace(freeBytes(), tempSqlite.length(), dbFile.length(), walFile.length())) {
+            tempSqlite.delete()
+            tempSettings.delete()
+            return ImportResult.Failed(RESTORE_SPACE_MESSAGE)
+        }
 
         // 4. Close the live Room singleton so the file handles are released.
         WhoopDatabase.close()
@@ -504,11 +531,23 @@ object DataBackup {
             walFile.delete()
             shmFile.delete()
         } catch (e: IOException) {
-            runCatching { if (rollbackFile.exists()) rollbackFile.copyTo(dbFile, overwrite = true) }
-            rollbackFile.delete()
             tempSqlite.delete()
             tempSettings.delete()
-            return ImportResult.Failed("Import failed, your data is unchanged: ${e.message}")
+            // Disk exhaustion can stop a rollback too. Preserve its snapshot on failure and
+            // never falsely claim that the previous data was restored.
+            val message = if (rollbackFile.exists()) {
+                if (runCatching { rollbackFile.copyTo(dbFile, overwrite = true) }.isSuccess) {
+                    rollbackFile.delete()
+                    "Import failed, your previous data was restored: ${e.message}"
+                } else {
+                    "Import failed and rollback could not finish. Your previous data is preserved at " +
+                        "${rollbackFile.name} next to the app's database: ${e.message}"
+                }
+            } else {
+                dbFile.delete()
+                "Import failed; there was no previous database to restore: ${e.message}"
+            }
+            return ImportResult.Failed(message)
         }
 
         // 6b. #1014 defence-in-depth, post-swap: re-verify the file that actually LANDED at the live
@@ -572,7 +611,9 @@ object DataBackup {
     // ── Container staging (pure file/stream layer, unit-tested under real file I/O) ──────
 
     /** Outcome of [stageBackupSqlite]: the SQLite was staged, or why it wasn't. */
-    enum class StageResult { OK, CANNOT_OPEN, NO_DB_IN_ZIP, NOT_A_BACKUP, ENTRY_TOO_LARGE }
+    enum class StageResult {
+        OK, CANNOT_OPEN, NO_DB_IN_ZIP, NOT_A_BACKUP, ENTRY_TOO_LARGE, SETTINGS_TOO_LARGE, INSUFFICIENT_SPACE
+    }
 
     /**
      * Stage the SQLite payload of a backup into [dest], from an already-opened [input] stream whose
@@ -596,8 +637,13 @@ object DataBackup {
         settingsDest: File? = null,
         /** #1807: lift the SQLite cap for a file the USER chose. See [ImportResult.TooLarge]. */
         allowOversize: Boolean = false,
+        /** Bound the staged file independently of the user-confirmed policy override. */
+        storageBudgetBytes: Long = Long.MAX_VALUE,
     ): StageResult {
         if (input == null) return StageResult.CANNOT_OPEN
+        val policyCap = sqliteCap(allowOversize)
+        val dbCap = minOf(policyCap, storageBudgetBytes.coerceAtLeast(0L))
+        val sizeFailure = if (storageBudgetBytes < policyCap) StageResult.INSUFFICIENT_SPACE else StageResult.ENTRY_TOO_LARGE
         input.use { stream ->
             when {
                 header.startsWith(ZIP_MAGIC) -> {
@@ -610,9 +656,10 @@ object DataBackup {
                                 !entry.isDirectory && !foundDb &&
                                     entry.name.substringAfterLast('/') == ZIP_ENTRY_NAME -> {
                                     FileOutputStream(dest).use { out ->
-                                        if (!copyBounded(zip, out, sqliteCap(allowOversize))) {
+                                        if (!copyBounded(zip, out, dbCap)) {
                                             dest.delete()
-                                            return StageResult.ENTRY_TOO_LARGE
+                                            settingsDest?.delete()
+                                            return sizeFailure
                                         }
                                     }
                                     foundDb = true
@@ -622,7 +669,8 @@ object DataBackup {
                                     FileOutputStream(settingsDest).use { out ->
                                         if (!copyBounded(zip, out, MAX_BACKUP_SETTINGS_BYTES)) {
                                             settingsDest.delete()
-                                            return StageResult.ENTRY_TOO_LARGE
+                                            dest.delete()
+                                            return StageResult.SETTINGS_TOO_LARGE
                                         }
                                     }
                                     foundSettings = true
@@ -637,9 +685,9 @@ object DataBackup {
                 }
                 header.startsWith(SQLITE_MAGIC) -> {
                     FileOutputStream(dest).use { out ->
-                        if (!copyBounded(stream, out, sqliteCap(allowOversize))) {
+                        if (!copyBounded(stream, out, dbCap)) {
                             dest.delete()
-                            return StageResult.ENTRY_TOO_LARGE
+                            return sizeFailure
                         }
                     }
                     return StageResult.OK
@@ -663,13 +711,28 @@ object DataBackup {
     internal fun sqliteCap(allowOversize: Boolean): Long =
         if (allowOversize) Long.MAX_VALUE else MAX_BACKUP_SQLITE_BYTES
 
+    private const val RESTORE_SPACE_MESSAGE =
+        "Not enough internal storage to restore this backup safely. Free space for the extracted database, " +
+            "a replacement copy and a rollback copy, then retry. Your current data is unchanged."
+
+    /** Conservative byte budget with no overflow: reserve first, then rollback, then two DB copies. */
+    internal fun restoreStagingBudget(free: Long, db: Long, wal: Long): Long =
+        afterRestoreReserve(free, db, wal) / 2L
+
+    internal fun hasRestoreCopySpace(free: Long, staged: Long, db: Long, wal: Long): Boolean =
+        staged > 0L && afterRestoreReserve(free, db, wal) >= staged
+
+    private fun afterRestoreReserve(free: Long, db: Long, wal: Long): Long =
+        ((free.coerceAtLeast(0L) - RESTORE_FREE_SPACE_RESERVE).coerceAtLeast(0L) -
+            db.coerceAtLeast(0L)).coerceAtLeast(0L).let { (it - wal.coerceAtLeast(0L)).coerceAtLeast(0L) }
+
     private fun copyBounded(input: java.io.InputStream, out: java.io.OutputStream, cap: Long): Boolean {
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         var total = 0L
         while (true) {
             val read = input.read(buffer)
             if (read < 0) return true
-            if (total + read > cap) return false
+            if (read.toLong() > cap - total) return false
             out.write(buffer, 0, read)
             total += read
         }
