@@ -103,13 +103,18 @@ internal class BackupMergeRoomWriter(
             progress: (BackupMergeRecords.Counts) -> Unit = {},
         ): BackupMergeRecords.Counts {
             check(source !== live && live.inTransaction())
-            require(table in BackupMergePolicy.tables && table.role == BackupMergePolicy.Role.OBSERVATION)
+            require(table in BackupMergePolicy.tables &&
+                (table.role == BackupMergePolicy.Role.OBSERVATION || table.name == "labMarker"))
             val sql = "SELECT * FROM `${table.name}`"
             val liveColumns = live.query("$sql LIMIT 0").use { it.columnNames.toSet() }
             return source.query(sql).use { cursor ->
                 require(cursor.columnNames.toSet() == liveColumns) { "Schema mismatch: ${table.name}" }
                 val rows = generateSequence { if (cursor.moveToNext()) readRow(cursor) else null }
-                BackupMergeRecords.mergeObservations(table, rows, BackupMergeRoomWriter(live), checkCancelled, progress)
+                if (table.name == "labMarker") {
+                    BackupMergeRecords.mergeLabMarkers(table, rows, BackupMergeRoomWriter(live), checkCancelled, progress)
+                } else {
+                    BackupMergeRecords.mergeObservations(table, rows, BackupMergeRoomWriter(live), checkCancelled, progress)
+                }
             }
         }
     }
