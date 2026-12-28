@@ -118,4 +118,32 @@ class BackupMergeRoomWriterTest {
             }
         }
     }
+
+    @Test
+    fun previewIncludesBothLabIdentitiesAndRollsBack() {
+        database().withDb { live ->
+            database().withDb { source ->
+                val target = live.openHelper.writableDatabase
+                val staged = source.openHelper.writableDatabase
+                val sql = "INSERT INTO labMarker(id,deviceId,markerKey,category,day,takenAt,value,unit,source) " +
+                    "VALUES (?, 'strap', 'test', 'lab', '2026-12-01', ?, ?, 'unit', 'manual')"
+                target.execSQL(sql, arrayOf("current", 1L, 10.0))
+                target.execSQL(sql, arrayOf("same", 2L, 20.0))
+                staged.execSQL(sql, arrayOf("old", 1L, 99.0))
+                staged.execSQL(sql, arrayOf("same", 2L, 20.0))
+                staged.execSQL(sql, arrayOf("new", 3L, 30.0))
+                repeat(2) {
+                    val preview = BackupMergeRoomWriter.previewObservations(staged, live)
+                    assertEquals(BackupMergeRecords.Counts(1, 1, 1), preview.counts)
+                    assertEquals(0L, preview.deferred)
+                    target.query("SELECT id,value FROM labMarker ORDER BY takenAt").use { rows ->
+                        assertEquals(2, rows.count)
+                        check(rows.moveToFirst())
+                        assertEquals("current", rows.getString(0))
+                        assertEquals(10.0, rows.getDouble(1), 0.0)
+                    }
+                }
+            }
+        }
+    }
 }

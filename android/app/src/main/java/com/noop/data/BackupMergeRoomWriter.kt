@@ -58,7 +58,7 @@ internal class BackupMergeRoomWriter(
                     var conflict = 0L
                     var deferred = 0L
                     for (table in BackupMergePolicy.tables) {
-                        if (table.role == BackupMergePolicy.Role.OBSERVATION) {
+                        if (table.role == BackupMergePolicy.Role.OBSERVATION || table.name == "labMarker") {
                             val counts = mergeTable(source, target, table)
                             new += counts.inserted
                             duplicate += counts.duplicates

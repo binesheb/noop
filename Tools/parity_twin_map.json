@@ -23,8 +23,8 @@
       "sha256": "7500a196ce97e704aefb64a4235192658e6cdbc5330d36a20f799cc40edde620"
     },
     "functions": {
-      "count": 4635,
-      "sha256": "9fa915e61814327025d1fa6083178b8896340634a39c8d6ce1be5ce1fedb3dc9"
+      "count": 4637,
+      "sha256": "e42f1b03f6fd148ab40c6df1d2a4f2aa8cf828a40faffc1c7962a854c225aee4"
     },
     "properties": {
       "count": 503,
@@ -55,8 +55,8 @@
       "sha256": "1ac32b9eee4b90b6e8bc159f286df487ad20694663044c91895e54c82497fdd8"
     },
     "unpaired_functions": {
-      "count": 4127,
-      "sha256": "619f673182f7f3bedaca3cab3fd8127551cc927d348679f56b4ee01d1f78fff7"
+      "count": 4129,
+      "sha256": "0544def28c113f56e6e0f27f87df53a19b8a7fe6825aa369c676dda2f1777fb3"
     },
     "unpaired_properties": {
       "count": 163,

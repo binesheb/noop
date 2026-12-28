@@ -718,6 +718,22 @@
       "identity_sha256": "3494ac23cbf774f09e979086921e2736fb5c1638dd2105bace8043a2527da473",
       "platform": "kotlin",
       "rationale": "Android Room backup transaction record adapter and measured preview counts, using the Android-specific table registry and SQLite storage classes; not an Apple GRDB import API."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/BackupMergeRecords.kt::mergeExact/5#1",
+      "identity_sha256": "e9f657ea1aeadcfe9bc138727203f125a0d324b3392b8d0458489dfe64f6ed2f",
+      "platform": "kotlin",
+      "rationale": "Streams Android Room cursor maps through the Room transaction adapter and reports progress for Android backup import. No cross-platform identity or schema change."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/BackupMergeRecords.kt::mergeLabMarkers/5#1",
+      "identity_sha256": "b5f98912cacc98c0b81388a7be38d6a4908fa9240d2ea646bf760a2cb47e93e6",
+      "platform": "kotlin",
+      "rationale": "Dispatches Android Room lab records through both Room unique indexes in the local Android backup preview. Apple GRDB has a separate restore implementation."
     }
   ]
 }
