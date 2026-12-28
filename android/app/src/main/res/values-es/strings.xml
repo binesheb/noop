@@ -2881,4 +2881,5 @@
     <string name="backup_merge_preview_body">Comprueba los registros históricos de %1$s sin modificar los datos actuales.</string>
     <string name="backup_merge_preview_action">Vista previa</string>
     <string name="backup_merge_preview_note">La vista previa de una copia de seguridad no modifica los datos actuales.</string>
+    <string name="l10n_app_changelog_merge_backup_history_0f12c36e">Combinar el historial de copias de seguridad</string>
 </resources>

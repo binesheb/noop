@@ -2880,4 +2880,5 @@
     <string name="backup_merge_preview_body">Vérifier les données historiques de %1$s sans modifier les données actuelles.</string>
     <string name="backup_merge_preview_action">Aperçu</string>
     <string name="backup_merge_preview_note">La prévisualisation d’une sauvegarde ne modifie pas les données actuelles.</string>
+    <string name="l10n_app_changelog_merge_backup_history_0f12c36e">Fusionner l’historique de sauvegarde</string>
 </resources>

@@ -2851,4 +2851,5 @@
     <string name="backup_merge_preview_body">检查 %1$s 中的历史记录，不更改当前数据。</string>
     <string name="backup_merge_preview_action">预览</string>
     <string name="backup_merge_preview_note">预览备份不会更改当前数据。</string>
+    <string name="l10n_app_changelog_merge_backup_history_0f12c36e">合并备份历史记录</string>
 </resources>

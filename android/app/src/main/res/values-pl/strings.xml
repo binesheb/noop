@@ -2897,4 +2897,5 @@
     <string name="backup_merge_preview_body">Sprawdź dane historyczne z %1$s bez zmiany bieżących danych.</string>
     <string name="backup_merge_preview_action">Podgląd</string>
     <string name="backup_merge_preview_note">Podgląd kopii zapasowej nie zmienia bieżących danych.</string>
+    <string name="l10n_app_changelog_merge_backup_history_0f12c36e">Scal historię z kopii zapasowej</string>
 </resources>
