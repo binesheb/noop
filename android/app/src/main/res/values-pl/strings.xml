@@ -2893,4 +2893,8 @@
     <string name="l10n_app_changelog_today_card_ordering_d3d56e69">Kolejność kart Dzisiaj</string>
     <string name="l10n_app_changelog_sleep_card_ordering_7d625b00">Kolejność kart snu</string>
     <string name="l10n_app_changelog_large_backup_restore_0696b070">Przywracanie dużych kopii zapasowych</string>
+    <string name="backup_merge_preview_title">Wyświetlić podgląd scalania kopii zapasowej?</string>
+    <string name="backup_merge_preview_body">Sprawdź dane historyczne z %1$s bez zmiany bieżących danych.</string>
+    <string name="backup_merge_preview_action">Podgląd</string>
+    <string name="backup_merge_preview_note">Podgląd kopii zapasowej nie zmienia bieżących danych.</string>
 </resources>

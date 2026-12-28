@@ -2847,4 +2847,8 @@
     <string name="l10n_app_changelog_today_card_ordering_d3d56e69">今日卡片排序</string>
     <string name="l10n_app_changelog_sleep_card_ordering_7d625b00">睡眠卡片排序</string>
     <string name="l10n_app_changelog_large_backup_restore_0696b070">恢复大型备份</string>
+    <string name="backup_merge_preview_title">预览备份合并？</string>
+    <string name="backup_merge_preview_body">检查 %1$s 中的历史记录，不更改当前数据。</string>
+    <string name="backup_merge_preview_action">预览</string>
+    <string name="backup_merge_preview_note">预览备份不会更改当前数据。</string>
 </resources>

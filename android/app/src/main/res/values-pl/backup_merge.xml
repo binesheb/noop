@@ -1,0 +1,13 @@
+<resources>
+    <string name="merge_heading">Scal kopię zapasową</string>
+    <string name="merge_action">Scal</string>
+    <string name="merge_close">Zamknij</string>
+    <string name="merge_reading">Odczytywanie · %1$d bajtów</string>
+    <string name="merge_check">Sprawdzanie kopii…</string>
+    <string name="merge_snapshot">Zapisywanie kopii bezpieczeństwa…</string>
+    <string name="merge_rows">%1$d / %2$d rekordów</string>
+    <string name="merge_stopping">Anulowanie…</string>
+    <string name="merge_failed">Nie udało się scalić danych. Sprawdź miejsce i spróbuj ponownie.</string>
+    <string name="merge_plan">Nowe %1$d · identyczne %2$d · konflikty %3$d · pominięte %4$d\n\nBieżące wartości, ustawienia i parowania zostaną zachowane. Obliczone wyniki i otwarte sesje zostaną pominięte. Scalić nowe dane?</string>
+    <string name="merge_done">Dodane %1$d · identyczne %2$d · zachowane lokalne %3$d · pominięte %4$d</string>
+</resources>

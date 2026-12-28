@@ -1234,6 +1234,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // moves the complete raw-input fingerprint, so skip the heavy 21-day rescore when every scoring stream is unchanged
                 // since the last COMPLETED run. Mirrors the Swift analyzeRecent(force:false) gate; the watermark
                 // advances only on success (below), so an interrupted run can never hide unscored data.
+                // A merge may change old rows without moving the recent high-water mark.
+                // Wait for the writer off the UI thread. Only acknowledge this batch on success.
+                val pendingMerges = withContext(Dispatchers.IO) {
+                    synchronized(com.noop.data.DataBackup) {
+                        appContext.noBackupFilesDir.listFiles()?.filter {
+                            it.name.startsWith("merge-rescore-")
+                        }.orEmpty()
+                    }
+                }
                 val analyzeFp = repository.analysisFingerprint()
                 // #1538: attribute the tick that is about to run. An idle-tick pass previously emitted NO
                 // trigger line at all — a "re-score: done" with nothing before it — so a strap log could not
@@ -1243,7 +1252,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // the gate IS the fingerprint-changed test. Twin of the Swift analyzeRecent(force:)
                 // attribution. Read the watermark ONCE — the gate and the log line must agree, and a second
                 // read could straddle a concurrent write from a completing pass.
-                val analyzeHasNewData = analyzeFp != NoopPrefs.analyzeWatermark(appContext)
+                val analyzeHasNewData = pendingMerges.isNotEmpty() || analyzeFp != NoopPrefs.analyzeWatermark(appContext)
                 if (analyzeHasNewData) ble.externalLog("re-score: trigger=idle newData=yes")
                 if (analyzeHasNewData) runCatching {
                     // #1816: set the motion sink before the pass so the Today tile can name the right
@@ -1252,6 +1261,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         profileStore.stepsHasBankedMotion = hasMotion
                     }
                     IntelligenceEngine.analyzeRecent(
+                        maxDays = if (pendingMerges.isEmpty()) 21 else IntelligenceEngine.EFFORT_RESCORE_HISTORY_DAYS,
+                        preserveUnscoredHistory = pendingMerges.isNotEmpty(),
                         repo = repository,
                         profile = currentProfile(),
                         importedDeviceId = deviceId,
@@ -1367,6 +1378,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     // own cancellation — rethrow it so onCleared() actually stops the loop. (#125)
                 }.onSuccess {
                     NoopPrefs.setAnalyzeWatermark(appContext, analyzeFp)
+                    if (pendingMerges.isNotEmpty()) withContext(Dispatchers.IO) {
+                        pendingMerges.forEach { it.delete() }
+                    }
                     // #1735: the watermark says WHAT was scored, never WHEN. "re-score: done" goes only to
                     // the live log, so hours later the rolling buffer has dropped it and an export cannot
                     // tell a pass that ran from one that never did - which is half of "my ride still is not
@@ -1391,7 +1405,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // 15-min backstop cadence, but wake EARLY on an app-resume kick (#386 self-heal) so a
                 // night the overnight tick was killed before scoring catches up the moment the user opens
                 // NOOP. The next iteration's fingerprint gate makes an unnecessary wake a cheap no-op.
-                withTimeoutOrNull(ANALYZE_INTERVAL_MS) { analyzeKick.receive() }
+                withTimeoutOrNull(ANALYZE_INTERVAL_MS) {
+                    kotlinx.coroutines.selects.select<Unit> {
+                        analyzeKick.onReceive { }
+                        mergeCompleted.onReceive { }
+                    }
+                }
             }
         }
 

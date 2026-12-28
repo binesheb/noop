@@ -2772,4 +2772,8 @@
     <string name="l10n_app_changelog_today_card_ordering_d3d56e69">Порядок карточек «Сегодня»</string>
     <string name="l10n_app_changelog_sleep_card_ordering_7d625b00">Порядок карточек сна</string>
     <string name="l10n_app_changelog_large_backup_restore_0696b070">Восстановление больших резервных копий</string>
+    <string name="backup_merge_preview_title">Просмотреть объединение резервной копии?</string>
+    <string name="backup_merge_preview_body">Проверить исторические записи из %1$s без изменения текущих данных.</string>
+    <string name="backup_merge_preview_action">Предпросмотр</string>
+    <string name="backup_merge_preview_note">Предпросмотр резервной копии не изменяет текущие данные.</string>
 </resources>

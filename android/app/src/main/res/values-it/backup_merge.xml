@@ -1,0 +1,13 @@
+<resources>
+    <string name="merge_heading">Unisci backup</string>
+    <string name="merge_action">Unisci</string>
+    <string name="merge_close">Chiudi</string>
+    <string name="merge_reading">Lettura · %1$d byte</string>
+    <string name="merge_check">Verifica del backup…</string>
+    <string name="merge_snapshot">Salvataggio copia di sicurezza…</string>
+    <string name="merge_rows">%1$d / %2$d record</string>
+    <string name="merge_stopping">Annullamento…</string>
+    <string name="merge_failed">Unione non riuscita. Controlla lo spazio e riprova.</string>
+    <string name="merge_plan">%1$d nuovi · %2$d identici · %3$d conflitti · %4$d ignorati\n\nI valori, le impostazioni e gli abbinamenti attuali restano invariati. Punteggi calcolati e sessioni aperte vengono ignorati. Unire i nuovi record?</string>
+    <string name="merge_done">%1$d aggiunti · %2$d identici · %3$d conflitti con priorità locale · %4$d ignorati</string>
+</resources>

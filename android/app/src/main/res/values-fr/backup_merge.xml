@@ -1,0 +1,13 @@
+<resources>
+    <string name="merge_heading">Fusionner la sauvegarde</string>
+    <string name="merge_action">Fusionner</string>
+    <string name="merge_close">Fermer</string>
+    <string name="merge_reading">Lecture · %1$d octets</string>
+    <string name="merge_check">Vérification de la sauvegarde…</string>
+    <string name="merge_snapshot">Création d’une copie de sécurité…</string>
+    <string name="merge_rows">%1$d / %2$d enregistrements</string>
+    <string name="merge_stopping">Annulation…</string>
+    <string name="merge_failed">Échec de la fusion. Vérifiez le stockage et réessayez.</string>
+    <string name="merge_plan">%1$d nouveaux · %2$d identiques · %3$d conflits · %4$d ignorés\n\nLes valeurs, réglages et jumelages actuels sont conservés. Les scores calculés et séances en cours sont ignorés. Fusionner les nouvelles données ?</string>
+    <string name="merge_done">%1$d ajoutés · %2$d identiques · %3$d conflits avec priorité locale · %4$d ignorés</string>
+</resources>

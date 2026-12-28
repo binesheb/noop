@@ -32,7 +32,7 @@ This document records fork-specific product requirements; it supplements the REA
 
 Follow [issue #54](https://github.com/binesheb/noop/issues/54) for implementation and test gates; see [independent maintenance](INDEPENDENT_MAINTENANCE.md), [privacy](PRIVACY_SECURITY.md) and [implementation roadmap](IMPLEMENTATION-ROADMAP.md). Do not claim delivery until implementation, platform builds and release evidence are verified.
 
-## NOOP-BAK-MERGE-001 / FR-021 — Intelligent Backup Merge (approved; implementation pending)
+## NOOP-BAK-MERGE-001 / FR-021 — Intelligent Backup Merge (approved, Android implementation under test in #69)
 
 Owner approval dated 2026-12-28, target v12.1.10, P0. [Issue #67](https://github.com/binesheb/noop/issues/67). The conversation called this FR-008; FR-008 in the existing research register remains imported sleep efficiency, so FR-021 is the unambiguous repository identifier for the same approved change.
 
