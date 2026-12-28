@@ -5,6 +5,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.util.Log
+import androidx.room.Room
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
@@ -209,6 +210,9 @@ object DataBackup {
         /** The new database is in place; tell the user to relaunch NOOP. */
         data object NeedsRestart : ImportResult
 
+        // Draft FR-021: observational preview, never an applied or complete merge.
+        data class MergePreview(val message: String) : ImportResult
+
         /** Import failed and the original database is untouched. */
         data class Failed(val message: String) : ImportResult
 
@@ -371,7 +375,8 @@ object DataBackup {
      * On any error the current database is left exactly as it was. On success the caller
      * MUST instruct the user to fully restart the app.
      */
-    fun importFrom(context: Context, uri: Uri, allowOversize: Boolean = false): ImportResult {
+    @Synchronized
+    fun importFrom(context: Context, uri: Uri, allowOversize: Boolean = false, previewOnly: Boolean = true): ImportResult {
         val appContext = context.applicationContext
         val resolver = appContext.contentResolver
 
@@ -434,7 +439,7 @@ object DataBackup {
                     // Explicit confirmation is required; storage and integrity checks still run.
                     return ImportResult.TooLarge(
                         "The backup archive is too large to restore safely. Its extracted database exceeds 2 GiB. " +
-                            "Restore only if you trust this backup. NOOP will check available storage and validate the database before replacing your data.",
+                            "Restore only if you trust this backup. NOOP will check available storage and validate the database before checking the merge.",
                         MAX_BACKUP_SQLITE_BYTES,
                     )
                 }
@@ -509,6 +514,52 @@ object DataBackup {
             tempSqlite.delete()
             tempSettings.delete()
             return ImportResult.Failed(RESTORE_SPACE_MESSAGE)
+        }
+
+        // FR-021: current draft entry points perform a real preview, not the destructive swap.
+        // Until role-specific policies and the apply/snapshot gate are complete, do not offer Apply.
+        if (previewOnly) {
+            try {
+                SQLiteDatabase.openDatabase(tempSqlite.path, null, SQLiteDatabase.OPEN_READONLY, PRESERVE_ON_CORRUPTION).use { raw ->
+                    require(raw.version in 2..WhoopDatabase.SCHEMA_VERSION) { "Unsupported backup schema version." }
+                    raw.rawQuery("SELECT type, name, sql FROM sqlite_master WHERE type IN ('table','trigger','view')", null).use { rows ->
+                        val allowed = BackupMergePolicy.tables.map { it.name }.toSet() +
+                            setOf("room_master_table", "android_metadata", "sqlite_sequence", "rawImuSample")
+                        while (rows.moveToNext()) {
+                            require(rows.getString(0) == "table" && rows.getString(1) in allowed &&
+                                !rows.getString(2).orEmpty().contains("CREATE VIRTUAL TABLE", ignoreCase = true)) {
+                                "Unsupported backup schema object."
+                            }
+                        }
+                    }
+                }
+                val staged = Room.databaseBuilder(appContext, WhoopDatabase::class.java, tempSqlite.absolutePath)
+                    .openHelperFactory(CorruptionPreservingOpenHelperFactory())
+                    .addMigrations(*WhoopDatabase.ALL_MIGRATIONS)
+                    .build()
+                try {
+                    val source = staged.openHelper.writableDatabase
+                    val live = WhoopDatabase.get(appContext)
+                    val result = BackupMergeRoomWriter.previewObservations(source, live)
+                    return ImportResult.MergePreview(
+                        "Observation preview only — no data changed. " +
+                            "${result.counts.inserted} new, ${result.counts.duplicates} identical, " +
+                            "${result.counts.conflicts} conflicting. " +
+                            "${result.deferred} other records require their dedicated merge rules. " +
+                            "Applying the merge is not enabled in this development build.",
+                    )
+                } finally {
+                    staged.close()
+                }
+            } catch (e: Exception) {
+                return ImportResult.Failed("Could not preview the merge. No merge was committed. ${e.message.orEmpty()}")
+            } finally {
+                tempSqlite.delete()
+                File(tempSqlite.path + "-wal").delete()
+                File(tempSqlite.path + "-shm").delete()
+                File(tempSqlite.path + "-journal").delete()
+                tempSettings.delete()
+            }
         }
 
         // 4. Close the live Room singleton so the file handles are released.
@@ -1121,3 +1172,4 @@ private fun moveSidecarBesideQuarantine(fromPath: String, toPath: String) {
         runCatching { src.delete() }
     }
 }
+

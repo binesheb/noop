@@ -48,6 +48,28 @@ class BackupMergeRoomWriterTest {
     }
 
     @Test
+    fun observationPreviewRollsBackSuccessfulSimulation() {
+        database().withDb { live ->
+            database().withDb { source ->
+                val target = live.openHelper.writableDatabase
+                val staged = source.openHelper.writableDatabase
+                target.execSQL("INSERT INTO hrSample VALUES ('strap',2,72,0)")
+                staged.execSQL("INSERT INTO hrSample VALUES ('strap',1,71,0),('strap',2,99,0)")
+                staged.execSQL("INSERT INTO device(id) VALUES ('old-strap')")
+                val preview = BackupMergeRoomWriter.previewObservations(staged, live)
+                assertEquals(BackupMergeRecords.Counts(1,0,1), preview.counts)
+                assertEquals(1L, preview.deferred)
+                target.query("SELECT ts,bpm FROM hrSample").use { rows ->
+                    assertEquals(1, rows.count)
+                    check(rows.moveToFirst())
+                    assertEquals(2L, rows.getLong(0))
+                    assertEquals(72, rows.getInt(1))
+                }
+            }
+        }
+    }
+
+    @Test
     fun cancellingThrowsOutOfRoomTransactionAndRollsBackAllInserts() {
         database().withDb { live ->
             database().withDb { source ->

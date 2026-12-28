@@ -84,6 +84,7 @@ fun BackupSyncScreen() {
     var snapshots by remember { mutableStateOf<List<BackupSync.SnapshotDoc>>(emptyList()) }
     var showSnapshotPicker by remember { mutableStateOf(false) }
     var pendingRestore by remember { mutableStateOf<Pair<String, Uri>?>(null) }
+    var mergePreview by remember { mutableStateOf<String?>(null) }
     var oversizeRestore by remember { mutableStateOf<Pair<Uri, String>?>(null) }
 
     // Runs the actual destructive restore for a chosen backup Uri, off the main thread.
@@ -126,6 +127,7 @@ fun BackupSyncScreen() {
                             Runtime.getRuntime().exit(0)
                         }
                     }
+                    is DataBackup.ImportResult.MergePreview -> mergePreview = r.message
                     is DataBackup.ImportResult.Failed -> backupFailure = r.message
                     // The folder and file picker share this handler. A size-only refusal can be
                     // retried for the SAME chosen Uri, but only after a second explicit consent.
@@ -473,11 +475,11 @@ fun BackupSyncScreen() {
             onDismissRequest = { pendingRestore = null },
             containerColor = Palette.surfaceOverlay,
             title = {
-                Text(uiString(R.string.l10n_backup_sync_screen_replace_all_current_data_e9244799), style = NoopType.title2, color = Palette.textPrimary)
+                Text("Preview backup merge?", style = NoopType.title2, color = Palette.textPrimary)
             },
             text = {
                 Text(
-                    uiString(R.string.l10n_backup_sync_screen_replace_all_current_data_with_label_b7799a16, label),
+                    "Check historical records from $label without changing current data.",
                     style = NoopType.subhead, color = Palette.textSecondary,
                 )
             },
@@ -486,7 +488,7 @@ fun BackupSyncScreen() {
                     pendingRestore = null
                     runRestore(uri)
                 }) {
-                    Text(uiString(R.string.l10n_backup_sync_screen_replace_a7cf7b25), style = NoopType.body, color = Palette.statusCritical)
+                    Text("Preview", style = NoopType.body, color = Palette.accent)
                 }
             },
             dismissButton = {
@@ -517,6 +519,16 @@ fun BackupSyncScreen() {
             },
         )
     }
+    mergePreview?.let { message ->
+        AlertDialog(
+            onDismissRequest = { mergePreview = null },
+            containerColor = Palette.surfaceOverlay,
+            text = { Text(message, style = NoopType.subhead, color = Palette.textSecondary) },
+            confirmButton = { TextButton(onClick = { mergePreview = null }) {
+                Text(uiString(R.string.l10n_backup_sync_screen_cancel_77dfd213), color = Palette.accent)
+            } },
+        )
+    }
     backupFailure?.let { failure ->
         BackupFailureDialog(message = failure, onDismiss = { backupFailure = null })
     }
@@ -543,3 +555,4 @@ private fun folderLabel(treeUri: Uri): String {
     val seg = treeUri.lastPathSegment ?: return "selected folder"
     return seg.substringAfterLast(':').ifBlank { seg }
 }
+

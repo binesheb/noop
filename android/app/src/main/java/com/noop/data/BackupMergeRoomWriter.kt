@@ -39,7 +39,45 @@ internal class BackupMergeRoomWriter(
         check(live.insert(table.name, SQLiteDatabase.CONFLICT_ABORT, values) != -1L)
     }
 
+    data class Preview(val counts: BackupMergeRecords.Counts, val deferred: Long)
+
+    private class PreviewRollback(val preview: Preview) : RuntimeException()
+
     companion object {
+        /**
+         * Simulate exact-key inserts in one Room writer transaction. Throwing the private
+         * sentinel forces rollback even on success. Never expose an Apply action for this
+         * incomplete preview; specialized roles are counted but not classified yet.
+         */
+        fun previewObservations(source: SupportSQLiteDatabase, live: WhoopDatabase): Preview {
+            try {
+                live.runInTransaction(Runnable {
+                    val target = live.openHelper.writableDatabase
+                    var new = 0L
+                    var duplicate = 0L
+                    var conflict = 0L
+                    var deferred = 0L
+                    for (table in BackupMergePolicy.tables) {
+                        if (table.role == BackupMergePolicy.Role.OBSERVATION) {
+                            val counts = mergeTable(source, target, table)
+                            new += counts.inserted
+                            duplicate += counts.duplicates
+                            conflict += counts.conflicts
+                        } else {
+                            source.query("SELECT COUNT(*) FROM `${table.name}`").use { rows ->
+                                check(rows.moveToFirst())
+                                deferred += rows.getLong(0)
+                            }
+                        }
+                    }
+                    throw PreviewRollback(Preview(BackupMergeRecords.Counts(new, duplicate, conflict), deferred))
+                })
+            } catch (done: PreviewRollback) {
+                return done.preview
+            }
+            error("Preview transaction unexpectedly completed")
+        }
+
         private fun readRow(cursor: Cursor): Map<String, Any?> =
             cursor.columnNames.mapIndexed { i, name ->
                 name to when (cursor.getType(i)) {

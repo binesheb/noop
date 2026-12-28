@@ -594,6 +594,7 @@ fun SettingsScreen(
     // part the reader can act on. A Toast truncated it, so what survived was the SQLite banner and
     // nothing else. Held here and shown in a dialog instead.
     var backupFailure by remember { mutableStateOf<String?>(null) }
+    var mergePreview by remember { mutableStateOf<String?>(null) }
 
     // #646/#651: LogExport's zip build + file read now run on Dispatchers.IO instead of blocking the
     // caller, so these buttons no longer freeze the UI — but nothing else stopped a second tap mid-export
@@ -871,6 +872,7 @@ fun SettingsScreen(
                     "Backup imported. Fully close and reopen NOOP for it to take effect.",
                     Toast.LENGTH_LONG,
                 ).show()
+                is DataBackup.ImportResult.MergePreview -> mergePreview = result.message
                 is DataBackup.ImportResult.Failed -> backupFailure = result.message
                 // #1807: refused ONLY for size, which is recoverable — offer to go ahead rather than
                 // ending on a Toast the user can do nothing about. The cap is a decompression guard
@@ -3575,6 +3577,16 @@ fun SettingsScreen(
             }
         }
 
+        mergePreview?.let { message ->
+            AlertDialog(
+                onDismissRequest = { mergePreview = null },
+                containerColor = Palette.surfaceOverlay,
+                text = { Text(message, style = NoopType.subhead, color = Palette.textSecondary) },
+                confirmButton = { TextButton(onClick = { mergePreview = null }) {
+                    Text(uiString(R.string.l10n_settings_screen_cancel_77dfd213), color = Palette.accent)
+                } },
+            )
+        }
         backupFailure?.let { failure ->
             BackupFailureDialog(message = failure, onDismiss = { backupFailure = null })
         }
@@ -3605,6 +3617,7 @@ fun SettingsScreen(
                                 ).show()
                                 // Same reason as the first attempt: these carry a next step, and a Toast
                                 // is where a next step goes to be truncated.
+                                is DataBackup.ImportResult.MergePreview -> mergePreview = again.message
                                 is DataBackup.ImportResult.Failed -> backupFailure = again.message
                                 is DataBackup.ImportResult.TooLarge -> backupFailure = again.message
                             }
@@ -3719,7 +3732,7 @@ fun SettingsScreen(
         SettingsCard(
             icon = Icons.Filled.Storage,
             title = uiString(R.string.l10n_settings_screen_backup_restore_a1616284),
-            blurb = "Move all your NOOP data to another phone. Export saves everything (history, sleeps, workouts, settings) to a single file you can copy across; import replaces this phone's data with a backup.",
+            blurb = "Move all your NOOP data to another phone. Export saves everything (history, sleeps, workouts, settings) to a single file you can copy across; import previews historical records without replacing this phone's data.",
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 // Three equal-width buttons share the row (each takes a third via weight) — mirrors the
@@ -3770,7 +3783,7 @@ fun SettingsScreen(
                 SettingsNoteRow(
                     icon = Icons.Filled.Info,
                     iconTint = Palette.textTertiary,
-                    text = uiString(R.string.l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae),
+                    text = "Previewing a backup does not change current data.",
                 )
 
                 // #644: .noopbak is a plain ZIP, not an encrypted container — anyone who gets the file
