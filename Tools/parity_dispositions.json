@@ -534,6 +534,62 @@
       "identity_sha256": "8643ac996250caa8714fb2edcccbe6c2853b6fce2a15940fd2ae31078fbb804a",
       "platform": "swift",
       "rationale": "The UserDefaults key of the setting, kept beside the enum because the app and the engine both read it, as DayCycleMode.storageKey is. Android keeps the same key string in NoopPrefs.KEY_SLEEP_TIME_SOURCE, in the excluded UI layer."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/DataBackup.kt::afterRestoreReserve/3#1",
+      "identity_sha256": "b1d9a3db1ab1caaca396a7525f8cabb2dfc6ba6217b52e87ba70602008da1c30",
+      "platform": "kotlin",
+      "rationale": "Android-only restore budget arithmetic for Room staging, replacement and rollback files; it does not define a shared backup format, schema or analytics value."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/DataBackup.kt::freeBytes/0#1",
+      "identity_sha256": "3fef96b9f144fd6c068b8e03250587993b5f6d1734691d0e1dbfd52b5fcb6321",
+      "platform": "kotlin",
+      "rationale": "Android-only query of usable space on the app cache and Room database filesystem; Apple storage APIs and paths differ."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/DataBackup.kt::hasRestoreCopySpace/4#1",
+      "identity_sha256": "89a2d4a9acd82f65d11daacdaeb15a85c876d1521ef21cb861cdab2f9b9dfbb3",
+      "platform": "kotlin",
+      "rationale": "Android Room restore rechecks available space before closing the database and copying the staged file; this is a platform-local filesystem safeguard."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/DataBackup.kt::restoreStagingBudget/3#1",
+      "identity_sha256": "2639dff0ec7571ca39713b931fcc4c9e94bba6866a8168283bcfbfb5c6a48ef9",
+      "platform": "kotlin",
+      "rationale": "Android Room restore budgets space for staging and replacement copies and the current DB/WAL rollback; this does not change the cross-platform backup format."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/DataBackup.kt::stageBackupSqlite/6#1",
+      "identity_sha256": "cf01f3df41f007cca0fad71dc99b659d9e46cdca02b7c685e8ce5e166b8f0289",
+      "platform": "kotlin",
+      "rationale": "Existing Android ZIP/raw SQLite staging function gains an independent disk-budget argument for the Room restore path. Default decompression and settings-size limits remain; no shared-format behavior is waived."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/DataBackup.kt::RESTORE_FREE_SPACE_RESERVE",
+      "identity_sha256": "1e682b07d794ee205f8ffebc92f7e91abd58948dd5cfba906cb3d7fee9973fb8",
+      "platform": "kotlin",
+      "rationale": "Android-only free-space reserve for Room database replacement and rollback; not serialized, stored or used in shared analytics."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/DataBackup.kt::RESTORE_SPACE_MESSAGE",
+      "identity_sha256": "ec82e3a5a18c43d3701eecd27e1f1600884e015c8daeb6ab6eaa29e97c094233",
+      "platform": "kotlin",
+      "rationale": "Android-only error message for insufficient internal storage during Room restore, not a shared data or protocol constant."
     }
   ]
 }
