@@ -2873,4 +2873,8 @@
     <string name="l10n_app_changelog_more_reliable_battery_alerts_and_imports_1a0aa6ef">Alertas de batería e importaciones más fiables</string>
     <string name="settings_oura_met_calories_title">Calorías activas a partir del flujo MET del anillo</string>
     <string name="settings_oura_met_calories_caption">Usa el método documentado por Oura: la intensidad de cada minuto por encima de 1,5 MET, a la tasa MET estándar para tu peso, además de la energía en reposo de los minutos que el anillo registró. Es una estimación, no una medición: en un día sin entrenamiento registrado coincide con la cifra de la propia app de Oura (Oura vuelve a puntuar los minutos de un entrenamiento registrado según el tipo de actividad, cosa que NOOP no hace), y un día que el anillo cubrió menos de la mitad no muestra ningún número en lugar de una suposición. Al activarlo también se empiezan a guardar las muestras MET del anillo en este dispositivo; nunca alimenta la puntuación de recuperación ni de enfermedad. Desactivado por defecto.</string>
+    <string name="l10n_app_changelog_wearable_refinements_and_adaptive_android_layouts_a1735692">Mejoras de wearables y diseños adaptables de Android</string>
+    <string name="l10n_app_changelog_today_card_ordering_d3d56e69">Orden de las tarjetas de Hoy</string>
+    <string name="l10n_app_changelog_sleep_card_ordering_7d625b00">Orden de las tarjetas de sueño</string>
+    <string name="l10n_app_changelog_large_backup_restore_0696b070">Restaurar copias de seguridad grandes</string>
 </resources>

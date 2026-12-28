@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.1.5"
+    const val CURRENT_VERSION = "12.1.9"
 
     data class Release(
         val version: String,
@@ -37,6 +37,42 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.1.9",
+            title = uiString(R.string.l10n_app_changelog_large_backup_restore_0696b070),
+            date = "December 2026",
+            items = listOf(
+                "**Android backup restore.** Backup & Sync now offers a confirmed retry for a trusted backup whose extracted SQLite database exceeds the default size ceiling.",
+                "**Storage safeguards.** Restore checks available internal storage for staging, replacement and rollback. The current data is not replaced until database validation and a space recheck pass.",
+            ),
+        ),
+        Release(
+            version = "12.1.8",
+            title = uiString(R.string.l10n_app_changelog_sleep_card_ordering_7d625b00),
+            date = "December 2026",
+            items = listOf(
+                "**Android Sleep layout.** Sleep quantity and stages appear earlier in the default card sequence. Saved custom orders and visibility preferences are retained.",
+                "**Oura connectivity (Android and iOS).** Prevent duplicate authentication handshakes on the same ring connection.",
+            ),
+        ),
+        Release(
+            version = "12.1.7",
+            title = uiString(R.string.l10n_app_changelog_today_card_ordering_d3d56e69),
+            date = "December 2026",
+            items = listOf(
+                "**Android Today layout.** Synthesis and recovery vitals appear earlier in the default card sequence. Saved custom orders and visibility preferences are retained.",
+            ),
+        ),
+        Release(
+            version = "12.1.6",
+            title = uiString(R.string.l10n_app_changelog_wearable_refinements_and_adaptive_android_layouts_a1735692),
+            date = "December 2026",
+            items = listOf(
+                "**Android wide-window layouts.** Navigation and cards adapt to foldables and larger windows.",
+                "**Experimental Oura improvements.** Ring bed windows can guide estimated sleep when stages are missing; history sync is visible and ring MET-based active calories are optional.",
+                "**Device-aware battery alerts.** Notifications identify the active wearable and WHOOP-specific warnings remain limited to WHOOP.",
+            ),
+        ),
         Release(
             version = "12.1.5",
             title = uiString(R.string.l10n_app_changelog_review_detected_workouts_5c89fdd4),

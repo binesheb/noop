@@ -463,6 +463,12 @@ class OuraLiveSource(
     /** Cached characteristics, resolved in onServicesDiscovered. */
     private var writeChar: BluetoothGattCharacteristic? = null
     private var notifyChar: BluetoothGattCharacteristic? = null
+    /**
+     * True once this link has started its auth handshake. [BluetoothGattCallback.onMtuChanged] can fire
+     * more than once per link, and each call writes the CCCD, so [OuraTransition.Ready] would replay and
+     * interleave two handshakes, which the ring rejects. Swift twin: `OuraLinkSession.claimHandshake`.
+     */
+    private var handshakeStarted = false
 
     // MARK: - Auth watchdog (#2304)
 
@@ -1506,6 +1512,7 @@ class OuraLiveSource(
                     if (status != BluetoothGatt.GATT_SUCCESS) {
                         log("Oura: WARNING connected with non-success status=$status")
                     }
+                    handshakeStarted = false   // a new link runs its own handshake
                     retried133 = false   // a real connection clears the one-shot 133 retry guard
                     failedReconnectAttempts = 0   // a real connection clears the reconnect backoff (#912)
                     log("Oura: connected (status=$status) - discovering services")
@@ -1625,6 +1632,11 @@ class OuraLiveSource(
                 return@guardedCallback
             }
             if (status == BluetoothGatt.GATT_SUCCESS) {
+                if (handshakeStarted) {
+                    log("Oura: notifications reported enabled again - auth already started, not restarting it")
+                    return@guardedCallback
+                }
+                handshakeStarted = true
                 log("Oura: notifications enabled (CCCD write status=$status) - beginning auth")
                 // Notifications are live: tell the driver we are Ready. It returns the enable-notify +
                 // get-nonce commands (or drives the honest needs-pairing path when there is no app key).

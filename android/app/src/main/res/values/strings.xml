@@ -2902,4 +2902,8 @@
     <string name="l10n_app_changelog_more_reliable_battery_alerts_and_imports_1a0aa6ef">More reliable battery alerts and imports</string>
     <string name="settings_oura_met_calories_title">Active calories from the ring\'s MET stream</string>
     <string name="settings_oura_met_calories_caption">Uses Oura\'s documented method: each minute\'s intensity above 1.5 MET, at the standard MET rate for your weight, on top of resting energy for the minutes the ring reported. An estimate, not a measurement — on a day without a logged workout it matches the Oura app\'s own figure (Oura re-scores a logged workout\'s minutes by activity type, which NOOP does not), and a day the ring covered less than half of shows no number rather than a guess. Turning this on also starts storing the ring\'s MET samples on this device; it never feeds recovery or illness scoring. Off by default.</string>
+    <string name="l10n_app_changelog_wearable_refinements_and_adaptive_android_layouts_a1735692">Wearable refinements and adaptive Android layouts</string>
+    <string name="l10n_app_changelog_today_card_ordering_d3d56e69">Today card ordering</string>
+    <string name="l10n_app_changelog_sleep_card_ordering_7d625b00">Sleep card ordering</string>
+    <string name="l10n_app_changelog_large_backup_restore_0696b070">Large backup restore</string>
 </resources>

@@ -4,6 +4,8 @@
 >
 > **Assessment state:** Documentation baseline established from the repository README and `docs/INDEPENDENT_MAINTENANCE.md`. A complete source/CI/dependency audit has not yet been performed in this run. Uninspected controls remain **NOT ASSESSED**; no certification or compliance claim is made.
 
+**Product feature register:** [FEATURE-ROADMAP.md](FEATURE-ROADMAP.md) tracks approved and proposed product changes, detailed acceptance criteria, release evidence and device confirmation. This engineering roadmap retains audit and governance authority.
+
 ## 1. Scope and lifecycle
 
 NOOP is a local-first, multi-platform companion for supported wearable devices. The documented architecture includes Swift packages and macOS/iOS clients, a Kotlin Android client, Bluetooth protocol handling, local SQLite persistence, importers, analytics, and optional integrations. The product's stated privacy boundary is on-device processing by default, with optional network features documented separately.
