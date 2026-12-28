@@ -11,7 +11,7 @@
 | 02 | FR-002 Sleep ordering | P1 | Approved | Released v12.1.8; owner device confirmed | 01 |
 | 03 | FR-003 / NOOP-UPD-001 Android updater | P1 | Approved | Source investigation underway; implementation not verified | 02 |
 | 04 | FR-004 / NOOP-WA-001 extension | P1 | Approved | Existing approval engine implemented previously; new discovery modal and sequential review pending | 03 |
-| 05 | FR-005 Large backup import | P0 | Reported; implementation approval pending | Failure reported at ~400 MB; root cause unverified | Triage now; proposed fix separately |
+| 05 | FR-005 Large backup import | P0 | Urgent scoped repair approved | Source confirmed: incomplete size-only retry in Backup & Sync; isolated fix and tests pending CI/device verification | Urgent exception before 03/04; no unrelated change |
 | 06 | FR-006 Early values/calibration | P1 | Requested; detailed implementation approval pending | Metric inventory pending | Analytics validation |
 | 07 | FR-007 Usability | P1 | Requested; standalone remediation approval pending | Cross-cutting acceptance gate now; full audit pending | All features |
 
@@ -284,3 +284,7 @@ Evidence register: [FEATURE-RESEARCH.md](FEATURE-RESEARCH.md). Review of represe
 - [ ] AUD-026: reconcile incoming upstream PRs by exact code comparison and status; recheck open research PRs before proposing implementation and retain disposition/evidence for rejected/superseded items.
 
 **Research maintenance:** Before adding future candidate, search direct upstream and comparable projects, read individual PR (status/body/relevant patch), compare exact current source/test/docs, classify confirmed defect / partial / existing / unassessed / out of scope, then assign auditable acceptance tasks and owner decision. Research only; no feature source, PRD scope, tests, version, release or previous asset changes.
+
+### 2026-12-28 — FR-005 urgent restore size refusal
+
+Owner reported exact failure: “The backup archive is too large to restore safely.” The Android 2 GiB limit applies to decompressed SQLite, not the compressed file. At main `5f8567602376f1f614ec79ead6b3dc2738040af4`, BackupSyncScreen.kt mapped the recoverable TooLarge result to a dead-end failure, unlike SettingsScreen.kt. The scope of this expedited patch is confirmed size-only retry, conservative disk preflight and staging budget (including rollback/replacement and 64 MiB free-space reserve), separate non-overridable settings size rejection and retention of a rollback snapshot if its copy fails. No default cap removal, no validation bypass. Test cases exercise real ZIP/raw staging under a synthetic small storage budget and the unmodified 2 GiB policy boundary. No real 400 MB user backup has been inspected; physical restore and all FR-005 performance and process-death criteria remain pending. Release notes staged for v12.1.9; actual publication and device confirmation require evidence. Approved Change 03 and 04 remain in sequence after urgent recovery work.
