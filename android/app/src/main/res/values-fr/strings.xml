@@ -2875,4 +2875,5 @@
     <string name="l10n_app_changelog_wearable_refinements_and_adaptive_android_layouts_a1735692">Améliorations des objets connectés et interfaces Android adaptatives</string>
     <string name="l10n_app_changelog_today_card_ordering_d3d56e69">Ordre des cartes Aujourd’hui</string>
     <string name="l10n_app_changelog_sleep_card_ordering_7d625b00">Ordre des cartes de sommeil</string>
+    <string name="l10n_app_changelog_large_backup_restore_0696b070">Restauration des sauvegardes volumineuses</string>
 </resources>

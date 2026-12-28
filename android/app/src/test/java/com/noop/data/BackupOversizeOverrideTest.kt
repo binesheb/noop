@@ -2,6 +2,10 @@ package com.noop.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
+import java.io.File
 import org.junit.Test
 
 /**
@@ -13,6 +17,7 @@ import org.junit.Test
  * the one moment the original was already gone.
  */
 class BackupOversizeOverrideTest {
+    @get:Rule val tmp = TemporaryFolder()
 
     /** Default enforces the guard; the override lifts it entirely, for a file the user chose. */
     @Test
@@ -56,5 +61,79 @@ class BackupOversizeOverrideTest {
         assertTrue("exactly at the cap still restores", !DataBackup.overRestoreCeiling(cap))
         assertTrue("well under must not be flagged", !DataBackup.overRestoreCeiling(cap - 1))
         assertTrue("an empty database is not oversize", !DataBackup.overRestoreCeiling(0L))
+    }
+
+    @Test
+    fun `space budget leaves room for the staged copy replacement rollback and reserve`() {
+        val reserve = DataBackup.RESTORE_FREE_SPACE_RESERVE
+        val db = 1000L
+        val wal = 500L
+        assertEquals(2000L, DataBackup.restoreStagingBudget(reserve + db + wal + 4000L, db, wal))
+        assertEquals(0L, DataBackup.restoreStagingBudget(reserve + db + wal - 1L, db, wal))
+        assertEquals(0L, DataBackup.restoreStagingBudget(0L, Long.MAX_VALUE, Long.MAX_VALUE))
+        assertTrue(DataBackup.hasRestoreCopySpace(reserve + db + wal + 2000L, 2000L, db, wal))
+        assertFalse(DataBackup.hasRestoreCopySpace(reserve + db + wal + 1999L, 2000L, db, wal))
+    }
+
+    private fun fakeSqlite(): File = tmp.newFile().apply {
+        writeBytes("SQLite format 3\u0000".toByteArray() + ByteArray(1024) { 42 })
+    }
+
+    @Test
+    fun `confirmed ZIP retry still honors storage budget and can retry with space`() {
+        val db = fakeSqlite()
+        val backup = tmp.newFile("large.noopbak")
+        DataBackup.writeBackupZip(db, backup, """{"profile.age":30}""")
+        val original = backup.readBytes()
+        val dest = File(tmp.root, "staged.sqlite")
+        val settings = File(tmp.root, "settings.json")
+
+        assertEquals(DataBackup.StageResult.INSUFFICIENT_SPACE, DataBackup.stageBackupSqlite(
+            backup.inputStream(), DataBackup.peekHeader(backup), dest, settings,
+            allowOversize = true, storageBudgetBytes = db.length() - 1L,
+        ))
+        assertFalse(dest.exists())
+        assertFalse(settings.exists())
+        assertEquals(original.toList(), backup.readBytes().toList())
+
+        assertEquals(DataBackup.StageResult.OK, DataBackup.stageBackupSqlite(
+            backup.inputStream(), DataBackup.peekHeader(backup), dest, settings,
+            allowOversize = true, storageBudgetBytes = db.length(),
+        ))
+        assertEquals(db.readBytes().toList(), dest.readBytes().toList())
+        assertTrue(settings.exists())
+    }
+
+    @Test
+    fun `legacy raw SQLite cannot bypass the storage budget with explicit consent`() {
+        val backup = fakeSqlite()
+        val dest = File(tmp.root, "raw-stage.sqlite")
+        assertEquals(DataBackup.StageResult.INSUFFICIENT_SPACE, DataBackup.stageBackupSqlite(
+            backup.inputStream(), DataBackup.peekHeader(backup), dest,
+            allowOversize = true, storageBudgetBytes = backup.length() - 1L,
+        ))
+        assertFalse(dest.exists())
+        assertTrue(backup.exists())
+        assertEquals(DataBackup.StageResult.OK, DataBackup.stageBackupSqlite(
+            backup.inputStream(), DataBackup.peekHeader(backup), dest,
+            storageBudgetBytes = backup.length(),
+        ))
+        assertEquals(backup.readBytes().toList(), dest.readBytes().toList())
+    }
+
+    @Test
+    fun `oversized settings are a distinct refusal even when DB size override is enabled`() {
+        val db = fakeSqlite()
+        val backup = tmp.newFile("oversized-settings.noopbak")
+        DataBackup.writeBackupZip(db, backup, "x".repeat(1_048_577))
+        val dest = File(tmp.root, "settings-db.sqlite")
+        val settings = File(tmp.root, "large-settings.json")
+        assertEquals(DataBackup.StageResult.SETTINGS_TOO_LARGE, DataBackup.stageBackupSqlite(
+            backup.inputStream(), DataBackup.peekHeader(backup), dest, settings,
+            allowOversize = true, storageBudgetBytes = db.length(),
+        ))
+        assertFalse(dest.exists())
+        assertFalse(settings.exists())
+        assertTrue(backup.exists())
     }
 }

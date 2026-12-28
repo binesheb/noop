@@ -2844,4 +2844,5 @@
     <string name="l10n_app_changelog_wearable_refinements_and_adaptive_android_layouts_a1735692">Miglioramenti dei wearable e layout Android adattivi</string>
     <string name="l10n_app_changelog_today_card_ordering_d3d56e69">Ordine delle schede Oggi</string>
     <string name="l10n_app_changelog_sleep_card_ordering_7d625b00">Ordine delle schede del sonno</string>
+    <string name="l10n_app_changelog_large_backup_restore_0696b070">Ripristino di backup di grandi dimensioni</string>
 </resources>
