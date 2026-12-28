@@ -1,0 +1,102 @@
+# PR and issue traceability checkpoint
+
+Date: 2026-12-28. Fork: binesheb/noop. Baseline main: `6c4fae7715ca6684cbfc0ea94c658f1ad9f91457`. Published Android v12.1.9 verified via release metadata; user reports successful restore. No source change or release requested by this documentation checkpoint.
+
+## Review policy
+
+See [PRD.md](PRD.md#mandatory-pr--issue--prd-traceability). Maintain a complete paginated inventory; investigate all open/new/changed entries and revalidate historical entries when their evidence changes. The initial historical mapping below is metadata triage only, not diff/test verification. Upstream inventory and prior dispositions must be reconciled separately (AUD-026). No new product work approved by this inventory.
+
+## Current open items and required action
+
+| Item | PRD / disposition | Next action |
+|---|---|---|
+| [#67](https://github.com/binesheb/noop/issues/67) | FR-021 / NOOP-BAK-MERGE-001, approved P0 | Implement merge and test before publishing v12.1.10; do not overwrite current store. |
+| [#65](https://github.com/binesheb/noop/issues/65) | FR-005B, approved per owner comment | Reconcile actual restore progress and ETA with FR-021; independently track any remaining scope. |
+| [#54](https://github.com/binesheb/noop/issues/54) | FR-003 / NOOP-UPD-001 | Original startup dialog requirements remain; superseding approved Android in-app download requirement in PRD; target v12.1.11 after merge. |
+| [#66](https://github.com/binesheb/noop/issues/66) | ENG-001, approved; AUD-010/013/026 | Separate engineering work, do not weaken parity checks. |
+| [PR #60](https://github.com/binesheb/noop/pull/60) | Diagnostic-only; changed file is android-release-install-diagnostic.yml | Hold unmerged as specified; check diagnostic results and relevance to installer and current signed package. No evidence of device upgrade from its existence. |
+| [PR #57](https://github.com/binesheb/noop/pull/57) | Historical v12.1.6 notes draft; only docs/releases/v12.1.6.md changed | Reconcile with published v12.1.6 and PR #59; do not merge stale notes or rewrite release. |
+
+All five pre-existing open items were read including complete issue descriptions and returned comment timelines; the two open PR file lists were inspected. No review of full PR diffs or CI results claimed in this checkpoint. Issue #67 created from the explicit owner approval, not an invented new scope.
+
+## Complete fork inventory at intake
+
+60 PRs: 50 merged, 8 closed unmerged, 2 open. Five pre-existing standalone issues (three open and two closed) plus newly filed #67. Both initial API responses returned fewer than 100 items; PR entries of the issues response were deduplicated. Current source/test status of historical entries requires separate evidence.
+
+| Issue | Status | Requirement / disposition |
+|---|---|---|
+| [#11](https://github.com/binesheb/noop/issues/11) | closed | Mi Band scope; closed report, do not infer actual strap support; hardware evidence required |
+| [#45](https://github.com/binesheb/noop/issues/45) | closed | FR-011 / global sync progress; PR #46 merged, device/CI not revalidated |
+| [#54](https://github.com/binesheb/noop/issues/54) | open | FR-003 / updater; approved, pending |
+| [#65](https://github.com/binesheb/noop/issues/65) | open | FR-005B / measured progress; approved, pending |
+| [#66](https://github.com/binesheb/noop/issues/66) | open | ENG-001 / parity governance; approved, pending |
+| [#67](https://github.com/binesheb/noop/issues/67) | open | FR-021 / backup merge; approved, P0 pending |
+
+| PR | GitHub state | Preliminary requirement/topic mapping (verify against actual diff and tests) |
+|---|---|---|
+| [#1](https://github.com/binesheb/noop/pull/1) — NOOP Next: reliable WHOOP call haptics | Merged | Notification/call haptics / local privacy |
+| [#2](https://github.com/binesheb/noop/pull/2) — Rebuild Android notification control centre | Merged | Notification/call haptics / local privacy |
+| [#3](https://github.com/binesheb/noop/pull/3) — Improve privacy-preserving VoIP call detection | Merged | Notification/call haptics / local privacy |
+| [#4](https://github.com/binesheb/noop/pull/4) — NOOP Next: reliable WHOOP call haptics | Merged | Notification/call haptics / local privacy |
+| [#5](https://github.com/binesheb/noop/pull/5) — NOOP Next: notification center polish | Merged | Notification/call haptics / local privacy |
+| [#6](https://github.com/binesheb/noop/pull/6) — feat(rhythm): add non-diagnostic clinician export foundation | Closed unmerged | Non-diagnostic export / privacy / scope |
+| [#7](https://github.com/binesheb/noop/pull/7) — feat(rhythm): add share-ready export contract | Closed unmerged | Non-diagnostic export / privacy / scope |
+| [#8](https://github.com/binesheb/noop/pull/8) — feat(watch): haptic feedback for charger connect and disconnect | Closed unmerged | Watch haptics / platform parity |
+| [#9](https://github.com/binesheb/noop/pull/9) — feat(watch): haptic feedback for charger connect and disconnect | Closed unmerged | Watch haptics / platform parity |
+| [#10](https://github.com/binesheb/noop/pull/10) — docs: refresh README from latest mainline | Closed unmerged | README / docs alignment |
+| [#12](https://github.com/binesheb/noop/pull/12) — feat(watch): add charger connect/disconnect haptics | Closed unmerged | Watch haptics / platform parity |
+| [#13](https://github.com/binesheb/noop/pull/13) — feat(rhythm): add Android share artifact contract | Merged | Non-diagnostic export / privacy / scope |
+| [#14](https://github.com/binesheb/noop/pull/14) — feat(watch): add charger connect/disconnect haptics | Merged | Watch haptics / platform parity |
+| [#15](https://github.com/binesheb/noop/pull/15) — fix(watch): disable battery monitoring on charger observer teardown | Merged | Watch haptics / platform parity |
+| [#16](https://github.com/binesheb/noop/pull/16) — docs(miband): define first BLE interoperability slice | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#17](https://github.com/binesheb/noop/pull/17) — docs(miband): add BLE capture checklist | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#18](https://github.com/binesheb/noop/pull/18) — feat(miband): add discovery model and invariant tests | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#19](https://github.com/binesheb/noop/pull/19) — fix(miband): align service capability with evidence | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#20](https://github.com/binesheb/noop/pull/20) — fix(miband): reject empty GATT evidence | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#21](https://github.com/binesheb/noop/pull/21) — feat(miband): add generation signature matching | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#22](https://github.com/binesheb/noop/pull/22) — fix(miband): normalize GATT UUID evidence | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#23](https://github.com/binesheb/noop/pull/23) — fix(miband): reject empty generation signatures | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#24](https://github.com/binesheb/noop/pull/24) — fix(miband): reject blank generation signature identifiers | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#25](https://github.com/binesheb/noop/pull/25) — fix(miband): fail closed on ambiguous generation signatures | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#26](https://github.com/binesheb/noop/pull/26) — test(miband): cover normalized duplicate UUID evidence | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#27](https://github.com/binesheb/noop/pull/27) — fix(miband): expose signature validation boundary | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#28](https://github.com/binesheb/noop/pull/28) — feat(miband): add validated signature registry | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#29](https://github.com/binesheb/noop/pull/29) — feat(miband): add canonical registry lookup | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#30](https://github.com/binesheb/noop/pull/30) — test(miband): make empty signature registry explicit | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#31](https://github.com/binesheb/noop/pull/31) — fix(watch): make charger haptic states Sendable | Closed unmerged | Watch haptics / platform parity |
+| [#32](https://github.com/binesheb/noop/pull/32) — feat(miband): expose explicit registry empty state | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#33](https://github.com/binesheb/noop/pull/33) — feat(miband): route default discovery through verified registry | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#34](https://github.com/binesheb/noop/pull/34) — docs(miband): document verified support boundary | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#35](https://github.com/binesheb/noop/pull/35) — docs(miband): add protocol capture evidence template | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#36](https://github.com/binesheb/noop/pull/36) — docs: expose Mi Band support evidence docs | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#37](https://github.com/binesheb/noop/pull/37) — docs(miband): clarify stable identity evidence | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#38](https://github.com/binesheb/noop/pull/38) — test(miband): reject marketing-name-only identification | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#39](https://github.com/binesheb/noop/pull/39) — fix(miband): keep service inventory tied to service evidence | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#40](https://github.com/binesheb/noop/pull/40) — test(miband): preserve registry signature details | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#41](https://github.com/binesheb/noop/pull/41) — fix(miband): gate service inventory capability on observed services | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#42](https://github.com/binesheb/noop/pull/42) — test(miband): keep manufacturer data fail-closed | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#43](https://github.com/binesheb/noop/pull/43) — test(miband): keep advertisement metadata from overriding GATT identity | Closed unmerged | Issue #11 / experimental Mi Band interoperability |
+| [#44](https://github.com/binesheb/noop/pull/44) — test(miband): reject mismatched GATT service evidence | Merged | Issue #11 / experimental Mi Band interoperability |
+| [#46](https://github.com/binesheb/noop/pull/46) — Add a global sync progress indicator across app screens | Merged | Issue #45 / FR-011 sync lifecycle |
+| [#47](https://github.com/binesheb/noop/pull/47) — fix(battery): name the active device in battery alerts | Merged | Battery/active device; AUD-026 |
+| [#48](https://github.com/binesheb/noop/pull/48) — fix(oura): use the ring's own bed window when it sends no hypnogram | Merged | AUD-026 / experimental Oura; build and protocol evidence |
+| [#49](https://github.com/binesheb/noop/pull/49) — fix(oura): light the sync indicators during a ring history drain | Merged | AUD-026 / experimental Oura; build and protocol evidence |
+| [#50](https://github.com/binesheb/noop/pull/50) — fix(oura): tell "schedule not loaded yet" from a cold start in the all-day HR stand-down | Merged | AUD-026 / experimental Oura; build and protocol evidence |
+| [#51](https://github.com/binesheb/noop/pull/51) — feat(oura): send the official app's SetNotification mask ff on every session | Merged | AUD-026 / experimental Oura; build and protocol evidence |
+| [#52](https://github.com/binesheb/noop/pull/52) — feat(oura): active calories from the ring's own MET stream, behind a default-off Experimental toggle | Merged | AUD-026 / experimental Oura; build and protocol evidence |
+| [#53](https://github.com/binesheb/noop/pull/53) — Adapt the Android layout to foldables and wide windows | Merged | FR-007 / adaptive layout |
+| [#56](https://github.com/binesheb/noop/pull/56) — Fix Android Kotlin compilation after Oura bed-window integration | Merged | AUD-026 / experimental Oura; build and protocol evidence |
+| [#57](https://github.com/binesheb/noop/pull/57) — docs: draft NOOP v12.1.6 release notes | Open | Release governance / version metadata |
+| [#58](https://github.com/binesheb/noop/pull/58) — fix(oura): restore the code lost while merging the Oura PRs | Merged | AUD-026 / experimental Oura; build and protocol evidence |
+| [#59](https://github.com/binesheb/noop/pull/59) — Reconcile v12.1.6 release metadata | Merged | Release governance / version metadata |
+| [#60](https://github.com/binesheb/noop/pull/60) — Diagnostic only: verify released Android APK clean install and upgrade | Open | FR-003 / Android upgrade diagnostics |
+| [#61](https://github.com/binesheb/noop/pull/61) — Automate immutable Android releases and isolate Apple runners | Merged | Release governance / version metadata |
+| [#62](https://github.com/binesheb/noop/pull/62) — fix(oura): start one auth handshake per ring link | Merged | AUD-026 / experimental Oura; build and protocol evidence |
+| [#63](https://github.com/binesheb/noop/pull/63) — fix(oura): ask for the services again when a restored link is repeated | Merged | AUD-026 / experimental Oura |
+| [#64](https://github.com/binesheb/noop/pull/64) — Fix Android large backup restore blocked by size-only refusal | Merged | FR-005 |
+
+## Release gates
+
+- v12.1.9 owner-confirmed size-only restore. Backup merge is not implemented. #63 was merged after the published tag, so do not infer its release or Apple verification.
+- FR-008 is already imported sleep efficiency (proposed); preserve it. The conversational backup-merge FR-008 approval is recorded as FR-021, not a new requirement or changed approval.
+- Before publishing v12.1.10, verify all active in-scope critical defects and the approved FR-021 acceptance criteria; exact CI, artifact signing/digest and device confirmation are separate states. Do not advance to updater before release gates.

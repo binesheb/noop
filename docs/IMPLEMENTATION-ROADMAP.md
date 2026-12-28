@@ -293,3 +293,7 @@ Inventory snapshot `e6dbf65bfd6f3dd516c98810b630dd50140aa0ef`: 3,230 tracked blo
 - [ ] AUD-033 (P1, confirmed) — The three inspected workflows reference mutable action version tags (e.g. checkout@v7/v5, codeql-action@v4). Review all 13 workflows, pin verified immutable action SHAs with version annotations, and validate dependency update process. Related AUD-020.
 
 Continuous maintenance means update this register during each audit/change and reconcile existing tasks rather than duplicating them. No autonomous schedule or full source review is claimed by this entry.
+
+### Mandatory repository intake and traceability (owner instruction, 2026-12-28)
+
+Apply [PRD mandatory PR/issue traceability](PRD.md#mandatory-pr--issue--prd-traceability) and maintain [PR-ISSUE-TRACEABILITY.md](PR-ISSUE-TRACEABILITY.md) at every maintenance/release checkpoint. Track all open and closed reports and PRs with exact review evidence; retain prior verified dispositions, never infer technical validation from status. AUD-010, AUD-013, AUD-026 and approved ENG-001 #66 are related, not automatically complete. The P0 approved merge (#67, FR-021) is the next product release; #65 shared progress and #54 native updater must be reconciled without scope creep.

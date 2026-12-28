@@ -21,13 +21,29 @@ This document records fork-specific product requirements; it supplements the REA
 3. Approve, edited approve, reject and Later behave as above; repeated or racing actions do not create duplicate workouts.
 4. Source and repository tests cover queue policy and transactional overlap prevention; Android debug build and unit tests pass; a physical phone verifies overlay, notification and background timing.
 
-## NOOP-UPD-001 — Startup update notification (approved; implementation pending)
+## NOOP-UPD-001 — Native Android in-app updater (approved; implementation pending)
 
 - Check official fork release metadata on eligible app startup, respecting automatic-update preference and onboarding/terms gates. Network failure must not block startup.
 - Show installed and latest compatible stable versions, release notes, Download update and Remind me later. Never offer an incompatible platform asset or force installation.
 - Persist reminder dismissal until the next local calendar day across restarts; separate reminder state from network throttling and inbox deduplication.
-- Preserve existing user data and package identity. No new telemetry or health-data upload. Maintain Android, iOS and macOS parity where platform installation rules permit.
+- Download the compatible APK inside the Android app (not a browser redirect); show measured bytes/progress/speed and approximate ETA when supported, allow retry/cancel, validate published SHA-256, package identity, newer versionCode, SDK and signing certificate before handing to the native Android installer. Explain unknown-source permission; no silent install or uninstall. Preserve existing user data, settings, pairing and package identity. No telemetry or health-data upload. Android-only increment after the backup merge; assess iOS/macOS parity separately.
 
 ### Acceptance and traceability
 
 Follow [issue #54](https://github.com/binesheb/noop/issues/54) for implementation and test gates; see [independent maintenance](INDEPENDENT_MAINTENANCE.md), [privacy](PRIVACY_SECURITY.md) and [implementation roadmap](IMPLEMENTATION-ROADMAP.md). Do not claim delivery until implementation, platform builds and release evidence are verified.
+
+## NOOP-BAK-MERGE-001 / FR-021 — Intelligent Backup Merge (approved; implementation pending)
+
+Owner approval dated 2026-12-28, target v12.1.10, P0. [Issue #67](https://github.com/binesheb/noop/issues/67). The conversation called this FR-008; FR-008 in the existing research register remains imported sleep efficiency, so FR-021 is the unambiguous repository identifier for the same approved change.
+
+- Restore merges historical backup with existing/new app and strap data by default; never silently replace the live store. Provide optional destructive replace only after specific informed confirmation. Preserve latest settings and pairing by default.
+- Audit record identity (including source/device, natural and unique keys, relationships, timestamps, edited/deleted records and derived caches); document a deterministic per-table conflict policy. Import backup-only records, retain current-only records, skip duplicates, fill missing values only when safe, preserve current conflicts unless a verified rule applies, and recalculate affected derived periods without destroying source observations.
+- Validate origin, schema, integrity and storage. Preview real import/duplicate/conflict counts, preserve a safety snapshot, coordinate concurrent writers and strap sync, and make operation atomic/recoverable if cancelled, interrupted, process killed or storage exhausted. No destructive fallback. Keep existing backup format; assess Apple compatibility and disclose platform limits.
+- Implement measured stage progress/report and safe cancellation, including relevant shared restore-progress requirements in [#65](https://github.com/binesheb/noop/issues/65). No fabricated totals/ETA.
+- Acceptance: repeated import is idempotent; old/new overlap, conflicts, linked tables, tombstones, preservation of current settings, failure rollback, concurrent sync and process interruption tested. Existing oversize and origin/integrity gates remain. Android CI and applicable release gates pass before signed APK publication. Owner physical upgrade/merge/strap-sync validation remains distinct. Do not start FR-003 until the signed merge release is verified.
+
+## Mandatory PR / issue → PRD traceability
+
+On every maintenance cycle and before each release, enumerate **all** pull requests and issues in the project (including closed, merged, unmerged and reported/reopened items), paginate to completion, deduplicate issue API PR entries, and reconcile with the saved inventory. Review new/changed items, all open items, review comments, linked issues, relevant diffs/tests and existing code at an exact commit. Historical entries may use their previous verified disposition unless evidence or code has changed. Include relevant direct-upstream changes and reports for a fork; track their exact source and upstream status separately. A title/status scan alone is not a completed technical review.
+
+Every item must have a requirement ID or explicitly recorded out-of-scope/duplicate/superseded/needs-evidence disposition, priority, approval, code/test evidence, platform/security/privacy impact and next action. Trace approved changes to product PRD, feature and engineering roadmaps, repository docs and release notes; record any gap in [PR-ISSUE-TRACEABILITY.md](PR-ISSUE-TRACEABILITY.md). New functionality requires owner approval; a reported issue is not authorization to merge or expand scope. Never close a report or merge a PR merely because it is catalogued. Block a release for unresolved critical in-scope data-integrity, security or verification failures; unrelated backlog stays tracked. One approved change at a time; no release solely for documentation. Preserve previous published releases and distinguish CI verification from real-device confirmation.
