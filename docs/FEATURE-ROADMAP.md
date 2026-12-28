@@ -336,3 +336,11 @@ Owner approval: [issue #70](https://github.com/binesheb/noop/issues/70#issuecomm
 - [ ] Verify data integrity and privacy; record physical-device evidence separately from CI, including actual two-wearable tests for compatibility claims.
 - [ ] Merge only verified scope; use existing guarded immutable release workflow, unique version/tag, signed APK package/version/certificate and actual downloaded SHA-256 verification; preserve prior assets.
 - [ ] Record public release URL, APK URL, digest, source commit, tests and limitations. Do not begin next increment until downloadable APK is verified.
+
+## FR-006 refinement — Adaptive progressive calibration (owner approved)
+
+Approval: [#68](https://github.com/binesheb/noop/issues/68#issuecomment-8151612430). Display valid measured vitals immediately; use available compatible historical, backup and wearable observations to build preliminary metric-specific baselines whenever statistically sufficient. Distinguish measured value, preliminary baseline and validated personalized score; show actual sample/night count, source, coverage and uncertainty. Recalculate as valid data arrives, preserve source-specific baselines where measurements are not comparable, and never fabricate values. Four and fourteen valid nights remain existing recovery-score gates pending separately validated earlier scoring; fourteen nights is not a universal display gate.
+
+- [ ] Audit metric-specific baseline eligibility and UI gating; remove unnecessary display waits without weakening recovery scoring.
+- [ ] Test zero history, first valid observations, 2–3/4/14 valid nights, sparse/invalid data, historical imports, source changes and recalculation.
+- [ ] Verify Android exact-head CI, signed APK, immutable release and downloaded checksum; disclose physical and Apple validation limits. One functional release only; do not bundle unfinished backup merge.
