@@ -2877,4 +2877,8 @@
     <string name="l10n_app_changelog_today_card_ordering_d3d56e69">Orden de las tarjetas de Hoy</string>
     <string name="l10n_app_changelog_sleep_card_ordering_7d625b00">Orden de las tarjetas de sueño</string>
     <string name="l10n_app_changelog_large_backup_restore_0696b070">Restaurar copias de seguridad grandes</string>
+    <string name="backup_merge_preview_title">¿Previsualizar la fusión de la copia de seguridad?</string>
+    <string name="backup_merge_preview_body">Comprueba los registros históricos de %1$s sin modificar los datos actuales.</string>
+    <string name="backup_merge_preview_action">Vista previa</string>
+    <string name="backup_merge_preview_note">La vista previa de una copia de seguridad no modifica los datos actuales.</string>
 </resources>

@@ -3783,7 +3783,7 @@ fun SettingsScreen(
                 SettingsNoteRow(
                     icon = Icons.Filled.Info,
                     iconTint = Palette.textTertiary,
-                    text = "Previewing a backup does not change current data.",
+                    text = uiString(R.string.backup_merge_preview_note),
                 )
 
                 // #644: .noopbak is a plain ZIP, not an encrypted container — anyone who gets the file

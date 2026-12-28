@@ -1,8 +1,8 @@
 # FR-021 Android backup merge: implementation contract
 
 Refs #67, #65. Base: `2c3142cf1da427dcbbe8bbff73508cc0a0abfad8` (Room schema 43).
-This is an in-progress implementation, **not a release-ready restore**. The policy code is not
-connected to the current import path yet. Do not merge or publish this draft alone.
+This is an in-progress implementation, **not a release-ready restore**. The observation preview is now connected to both
+Android import paths; the apply step is deliberately not enabled. Do not merge or publish this draft alone.
 
 ## Root cause
 
@@ -63,4 +63,11 @@ adapter. The adapter takes a separately validated staged source and an existing 
 transaction; it refuses specialized roles, validates matching columns, binds values, and throws
 rather than hiding insert failures. JVM/JDBC and Robolectric Room tests cover overlap, idempotence,
 and rollback on cancellation. Independent Python/SQLite identity/preservation smoke check passed;
-the Kotlin and Room tests still require CI. Neither adapter is called by the live import route.
+the Kotlin and Room tests still require CI. The latest draft connects the observation adapter to the import preview.
+
+
+## Preview and parity correction
+
+Exact head `c6504f1a53a85105a50582c4529589e19f942410` stages and migrates the chosen backup, runs the observation merge in a Room writer transaction, and deliberately rolls back the successful simulation. Both Android import routes display the observation counts and number of deferred rows; no merge is applied. Full role-specific preview, persistent safety snapshot and apply are still release blockers.
+
+On that head both Linux Tools jobs (161608400243, 161608400534) eliminated the test-only-callsite failure and independently emitted identical semantic authority. Only the stale compact authority assertion failed. Refresh those exact hashes, record 16 precise Android-specific declaration dispositions, and retain all original finding baselines and ratchet checks. The four preview labels are translated for every existing Android locale; fresh CI is required. No Apple implementation, physical backup replay or APK publication is claimed.

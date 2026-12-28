@@ -475,11 +475,11 @@ fun BackupSyncScreen() {
             onDismissRequest = { pendingRestore = null },
             containerColor = Palette.surfaceOverlay,
             title = {
-                Text("Preview backup merge?", style = NoopType.title2, color = Palette.textPrimary)
+                Text(uiString(R.string.backup_merge_preview_title), style = NoopType.title2, color = Palette.textPrimary)
             },
             text = {
                 Text(
-                    "Check historical records from $label without changing current data.",
+                    uiString(R.string.backup_merge_preview_body, label),
                     style = NoopType.subhead, color = Palette.textSecondary,
                 )
             },
@@ -488,7 +488,7 @@ fun BackupSyncScreen() {
                     pendingRestore = null
                     runRestore(uri)
                 }) {
-                    Text("Preview", style = NoopType.body, color = Palette.accent)
+                    Text(uiString(R.string.backup_merge_preview_action), style = NoopType.body, color = Palette.accent)
                 }
             },
             dismissButton = {
