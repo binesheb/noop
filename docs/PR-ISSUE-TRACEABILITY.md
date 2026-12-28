@@ -108,3 +108,13 @@ All five pre-existing open items were read including complete issue descriptions
 ## FR-022 approval and implementation tracking
 
 Issue [#70](https://github.com/binesheb/noop/issues/70), [owner approval](https://github.com/binesheb/noop/issues/70#issuecomment-8151498799): approved 2026-12-28; queued, not implemented. See PRD and FEATURE-ROADMAP FR-022A–H for requirements and release checklist. Related #11, FR-013, FR-017, FR-010 and FR-021; do not conflate experimental support with verified compatibility. PR #69 remains active FR-021, not FR-022 implementation. No version reserved, no APK published, no new full inventory audit claimed.
+
+## Android v12.1.10 release verification
+
+[PR #69](https://github.com/binesheb/noop/pull/69) implements [FR-021 / #67](https://github.com/binesheb/noop/issues/67) including shared progress from #65. This entry supersedes the earlier pending status. #57 and #60 were excluded.
+
+- [Published release](https://github.com/binesheb/noop/releases/tag/v12.1.10) and [APK](https://github.com/binesheb/noop/releases/download/v12.1.10/NOOP-android-v12.1.10.apk). Tag matches source `b7790cff1e92ef2c0a78ea98a5e1356effc3e935`.
+- [Release run](https://github.com/binesheb/noop/actions/runs/52314259047) verified the fork staging package `com.noop.whoop.staging`, version `12.1.10-staging` (568) and expected fork certificate. This fork uses its repository debug keystore. Check the artifact digest against the trusted release record.
+- Downloaded APK SHA-256 `9543205eb2599f0e02851d0b3092a50eca5b5bbf2fa3ecbcee8918771d2586e1`. Publish job 161798849510 confirmed the downloaded bytes, stable publication and tag.
+- PR head `2cc44b4097b6b5f616564d8cc3befb1b76c5663a` passed Android 52309882212, Tools 52309882215, parity 52309882206, hygiene 52309882197 and localization 52309882237. CodeQL 52309882267 failed at workflow level because Swift was cancelled. Java/Kotlin, Python and Actions passed.
+- Tests include file-backed migration, preserved preferences, final snapshot reopen, repeated preview, linked records and interrupted apply with concurrent sync. Linux SQLite process-kill and storage tests are separate from Android hardware tests. Owner upgrade, real backup and strap replay remain unverified. Apple builds were queued separately. No Apple merge support is claimed.

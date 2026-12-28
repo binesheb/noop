@@ -2,6 +2,19 @@
 
 This document records fork-specific product requirements; it supplements the README, docs/SCOPE.md, docs/PRIVACY_SECURITY.md and upstream feature documentation without altering upstream ownership or license.
 
+## Information and communication take priority
+
+A user should be able to tell what happened, why it matters and what they can do next without opening diagnostics. Apply this requirement across Android screens and notifications. These are acceptance criteria for design and implementation, not a claim that every screen already meets them.
+
+- Lead with the result or decision. Put the important number, units and time beside it. Put explanations, technical details and diagnostics below the main action. Use readable text, accessible labels and layout that survives large fonts, long translations and narrow screens. Never rely on colour alone.
+- Distinguish a live reading, the last recorded value, an estimate, an unsupported sensor and a temporarily missing reading. Identify the wearable and time. Never display a missing reading as zero. Explain which source was used when devices disagree.
+- During calibration, show valid measurements first. Example with two qualifying nights — “2 of 4 nights recorded. We’re collecting your data. Your personal trends become more reliable over time.” Explain a missing night and how to improve coverage if known. Label preliminary and established scores separately.
+- Before a merge, explain that current readings, settings and pairings stay in place. Show separate counts for records to add, duplicates, conflicts where the phone’s value wins and records skipped for another reason. Use a specific action such as “Add 124 records”. For duplicates only, say “Your history is already up to date” with a Close action. With zero additions and conflicts or skipped rows, explain why nothing was added. Do not offer an unavailable action.
+- During a long task, name the current step and show measured progress where available. Distinguish checking, saving a safety copy, applying changes and recalculating insights. Explain when cancellation is safe. On completion, show what changed and whether any background work remains.
+- Failures should explain what was preserved and offer a relevant recovery action. For example, “New readings arrived. Review the updated counts before merging.” Only promise unchanged data when confirmed. Avoid raw exception text and generic storage advice for unrelated errors.
+- For updates, communicate installed and available versions, user-visible changes, download and verification state, Android installation confirmation and a retry path. Verify the installed version before claiming success.
+- Review the first screen, empty state, partial data, success, interruption and error states for each changed flow. Check screen-reader order, contrast, large text, locale-specific numbers and plural forms. Validate example copy against real data and keep sample counts out of production.
+
 ## NOOP-WA-001 — Android workout approval overlay
 
 - Retain the default-off auto-detect toggle and the existing on-device, conservative HR-only detector (12-minute baseline, no algorithm or scoring change). Require a later recorded sample at least five minutes after the candidate end before queuing. Missing or unsupported data must not invent sport, confidence, distance or calories.
@@ -32,7 +45,7 @@ This document records fork-specific product requirements; it supplements the REA
 
 Follow [issue #54](https://github.com/binesheb/noop/issues/54) for implementation and test gates; see [independent maintenance](INDEPENDENT_MAINTENANCE.md), [privacy](PRIVACY_SECURITY.md) and [implementation roadmap](IMPLEMENTATION-ROADMAP.md). Do not claim delivery until implementation, platform builds and release evidence are verified.
 
-## NOOP-BAK-MERGE-001 / FR-021 — Intelligent Backup Merge (Android merged in #69, signed release verification pending)
+## NOOP-BAK-MERGE-001 / FR-021 — Intelligent Backup Merge (Android released in v12.1.10 via #69)
 
 Owner approval dated 2026-12-28, target v12.1.10, P0. [Issue #67](https://github.com/binesheb/noop/issues/67). The conversation called this FR-008; FR-008 in the existing research register remains imported sleep efficiency, so FR-021 is the unambiguous repository identifier for the same approved change.
 
