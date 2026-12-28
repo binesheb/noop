@@ -57,3 +57,10 @@ This is inventory reconciliation and focused source inspection, not a completed 
 of every historical/upstream PR. The local environment has no Kotlin compiler or Android SDK;
 the exact 36-table registry was compared to the schema oracle with Python, and JVM/JDBC tests are
 provided but not yet run.
+
+The next implementation slice adds a streaming exact-key observation merger and a Room writer
+adapter. The adapter takes a separately validated staged source and an existing Room writer
+transaction; it refuses specialized roles, validates matching columns, binds values, and throws
+rather than hiding insert failures. JVM/JDBC and Robolectric Room tests cover overlap, idempotence,
+and rollback on cancellation. Independent Python/SQLite identity/preservation smoke check passed;
+the Kotlin and Room tests still require CI. Neither adapter is called by the live import route.
