@@ -28,6 +28,31 @@ internal object BackupMergeRecords {
         progress: (Counts) -> Unit = {},
     ): Counts {
         require(table in BackupMergePolicy.tables && table.role == BackupMergePolicy.Role.OBSERVATION)
+        return mergeExact(table, rows, writer, checkCancelled, progress)
+    }
+
+    /** Independent lab records have both a surrogate and a natural identity.
+     * Current records win on either collision; linked and deletion-sensitive records
+     * remain excluded until their own policies are implemented.
+     */
+    fun mergeLabMarkers(
+        table: BackupMergePolicy.Table,
+        rows: Sequence<Map<String, Any?>>,
+        writer: Writer,
+        checkCancelled: () -> Unit = {},
+        progress: (Counts) -> Unit = {},
+    ): Counts {
+        require(table in BackupMergePolicy.tables && table.name == "labMarker")
+        return mergeExact(table, rows, writer, checkCancelled, progress)
+    }
+
+    private fun mergeExact(
+        table: BackupMergePolicy.Table,
+        rows: Sequence<Map<String, Any?>>,
+        writer: Writer,
+        checkCancelled: () -> Unit,
+        progress: (Counts) -> Unit,
+    ): Counts {
         var inserted = 0L
         var duplicates = 0L
         var conflicts = 0L
