@@ -1,0 +1,76 @@
+package com.noop.data
+
+import android.app.Application
+import androidx.room.Room
+import org.junit.Assert.assertEquals
+import org.junit.Assert.fail
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = Application::class)
+class BackupMergeRoomWriterTest {
+    private fun database() = Room.inMemoryDatabaseBuilder(
+        RuntimeEnvironment.getApplication(), WhoopDatabase::class.java,
+    ).allowMainThreadQueries().build()
+
+    private inline fun WhoopDatabase.withDb(block: (WhoopDatabase) -> Unit) {
+        try { block(this) } finally { close() }
+    }
+
+    private val table = BackupMergePolicy.tables.single { it.name == "hrSample" }
+
+    @Test
+    fun roomTransactionPreservesNewerRowsAndRunsAgainstSameOpenHandle() {
+        database().withDb { live ->
+            database().withDb { source ->
+                val target = live.openHelper.writableDatabase
+                val staged = source.openHelper.writableDatabase
+                target.execSQL("INSERT INTO hrSample VALUES ('strap',2,72,0),('strap',3,73,0)")
+                staged.execSQL("INSERT INTO hrSample VALUES ('strap',1,71,0),('strap',2,99,0)")
+                live.runInTransaction {
+                    assertEquals(BackupMergeRecords.Counts(1,0,1), BackupMergeRoomWriter.mergeTable(staged, target, table))
+                }
+                live.runInTransaction {
+                    assertEquals(BackupMergeRecords.Counts(0,1,1), BackupMergeRoomWriter.mergeTable(staged, target, table))
+                }
+                target.query("SELECT ts,bpm FROM hrSample ORDER BY ts").use { cursor ->
+                    val actual = buildList {
+                        while (cursor.moveToNext()) add(cursor.getLong(0) to cursor.getInt(1))
+                    }
+                    assertEquals(listOf(1L to 71, 2L to 72, 3L to 73), actual)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun cancellingThrowsOutOfRoomTransactionAndRollsBackAllInserts() {
+        database().withDb { live ->
+            database().withDb { source ->
+                val target = live.openHelper.writableDatabase
+                val staged = source.openHelper.writableDatabase
+                target.execSQL("INSERT INTO hrSample VALUES ('strap',3,73,0)")
+                staged.execSQL("INSERT INTO hrSample VALUES ('strap',1,71,0),('strap',2,72,0)")
+                var checks = 0
+                try {
+                    live.runInTransaction {
+                        BackupMergeRoomWriter.mergeTable(staged, target, table,
+                            checkCancelled = { if (++checks == 2) throw IllegalStateException("cancelled") })
+                    }
+                    fail("Expected cancellation")
+                } catch (_: IllegalStateException) {
+                    // Room must roll back the transaction, including the first newly inserted row.
+                }
+                target.query("SELECT ts FROM hrSample").use { cursor ->
+                    assertEquals(1, cursor.count)
+                    check(cursor.moveToFirst())
+                    assertEquals(3L, cursor.getLong(0))
+                }
+            }
+        }
+    }
+}
