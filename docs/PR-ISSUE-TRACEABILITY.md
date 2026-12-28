@@ -104,3 +104,7 @@ All five pre-existing open items were read including complete issue descriptions
 ## Follow-up intake: issue #68 (2026-12-28)
 
 [FR-006 / #68](https://github.com/binesheb/noop/issues/68) — requested: display available readings during recovery calibration. Source inspected at `860de9dd0512e2e111af37533c44e9e095404f78`: `Baselines.kt` has 4/14 thresholds; `RecoveryScorer.kt` withholds the unseeded score; `TodayScreen.kt` has separate dated vitals carryovers. No complete UI audit or implementation claimed. PRD and feature roadmap updated; owner approved 2026-12-28; queued after FR-021 → FR-003 → FR-004. Fork inventory now 60 PRs and 7 standalone issues (5 open, 2 closed); previous table is an intake snapshot.
+
+## FR-022 approval and implementation tracking
+
+Issue [#70](https://github.com/binesheb/noop/issues/70), [owner approval](https://github.com/binesheb/noop/issues/70#issuecomment-8151498799): approved 2026-12-28; queued, not implemented. See PRD and FEATURE-ROADMAP FR-022A–H for requirements and release checklist. Related #11, FR-013, FR-017, FR-010 and FR-021; do not conflate experimental support with verified compatibility. PR #69 remains active FR-021, not FR-022 implementation. No version reserved, no APK published, no new full inventory audit claimed.
