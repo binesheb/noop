@@ -71,3 +71,18 @@ the Kotlin and Room tests still require CI. The latest draft connects the observ
 Exact head `c6504f1a53a85105a50582c4529589e19f942410` stages and migrates the chosen backup, runs the observation merge in a Room writer transaction, and deliberately rolls back the successful simulation. Both Android import routes display the observation counts and number of deferred rows; no merge is applied. Full role-specific preview, persistent safety snapshot and apply are still release blockers.
 
 On that head both Linux Tools jobs (161608400243, 161608400534) eliminated the test-only-callsite failure and independently emitted identical semantic authority. Only the stale compact authority assertion failed. Refresh those exact hashes, record 16 precise Android-specific declaration dispositions, and retain all original finding baselines and ratchet checks. The four preview labels are translated for every existing Android locale; fresh CI is required. No Apple implementation, physical backup replay or APK publication is claimed.
+
+## Exact-head verification and multi-device regression
+
+At head `96a288f5a4d9589232248da7226519a74b80aae0`, Android CI (52259581736), parity (52259581831), source hygiene (52259581710), localization (52259581764), and Tools Python (52259581729) succeeded. CodeQL run 52259581641 reports failure at workflow level: Java/Kotlin job 161609862108, Python 161609862532 and Actions 161609862671 succeeded; Swift 161609862559 was cancelled. This does not establish Apple verification.
+
+Commit `d584b6f710654baa6fbd6a40592756b4b9fadbab` adds a Room regression for equal timestamps across distinct device identities, duplicate/conflict classification and repeat-preview rollback. Exact-head workflow snapshot:
+
+- Android CI (52301662370): in_progress, no conclusion yet.
+- Source Hygiene (52301662504): completed, success.
+- CodeQL Advanced (52301662353): queued, no conclusion yet.
+- i18n Coverage (52301662445): completed, success.
+- Tools Python CI (52301662348): completed, success.
+- Parity Governance CI (52301662357): completed, success.
+
+The test is not an implementation of multi-wearable collection (FR-022). No live merge, destructive replacement, version bump or release is authorized by this checkpoint. Full specialized-role handling, safety snapshot and apply remain blocking gates.
