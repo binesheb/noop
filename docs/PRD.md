@@ -51,3 +51,35 @@ See [#68](https://github.com/binesheb/noop/issues/68). Show actual available liv
 On every maintenance cycle and before each release, enumerate **all** pull requests and issues in the project (including closed, merged, unmerged and reported/reopened items), paginate to completion, deduplicate issue API PR entries, and reconcile with the saved inventory. Review new/changed items, all open items, review comments, linked issues, relevant diffs/tests and existing code at an exact commit. Historical entries may use their previous verified disposition unless evidence or code has changed. Include relevant direct-upstream changes and reports for a fork; track their exact source and upstream status separately. A title/status scan alone is not a completed technical review.
 
 Every item must have a requirement ID or explicitly recorded out-of-scope/duplicate/superseded/needs-evidence disposition, priority, approval, code/test evidence, platform/security/privacy impact and next action. Trace approved changes to product PRD, feature and engineering roadmaps, repository docs and release notes; record any gap in [PR-ISSUE-TRACEABILITY.md](PR-ISSUE-TRACEABILITY.md). New functionality requires owner approval; a reported issue is not authorization to merge or expand scope. Never close a report or merge a PR merely because it is catalogued. Block a release for unresolved critical in-scope data-integrity, security or verification failures; unrelated backlog stays tracked. One approved change at a time; no release solely for documentation. Preserve previous published releases and distinguish CI verification from real-device confirmation.
+
+## FR-022 — Measurement-centric multi-wearable intelligence (approved 2026-12-28)
+
+Owner approval: [issue #70](https://github.com/binesheb/noop/issues/70#issuecomment-8151498799). Android first; no version reserved. Queue after FR-021, FR-003, FR-004 and FR-006 unless owner explicitly changes priority.
+
+### Product requirements
+
+- Register and collect from multiple supported wearables independently. Separate collection eligibility from the primary daily-score owner; parallel connections only when verified, otherwise serialize without losing offload data. Preserve existing pairing and history.
+- Discover actual exposed and validated measurements, not advertised hardware alone. Track device identity, protocol, permissions, collection mode, supported metrics, connection state, freshness, coverage and quality evidence. Unsupported or unavailable is not zero.
+- Persist original observations independently by stable source/device, native record identity and timestamp. Handle clock drift, timezone, reconnect, restart, duplicate delivery and overlapping imports. Do not acknowledge offload before durable persistence.
+- Resolve each vital independently: eligible validated sources, explicit user preference when usable, metric-specific quality/coverage/freshness, deterministic tie-break and fallback. HR uses validated signal quality and motion context; HRV uses valid RR intervals and comparable conditions; SpO2 uses available reliable measurements; temperature uses comparable sensor/site and baseline; sleep uses overnight coverage; ECG requires actual ECG; steps/activity must avoid overlapping totals; GPS uses location accuracy. Never claim a sensor is best without evidence. Do not blindly average or substitute derived scores for measurements.
+- Display source, observation timestamp, live versus historical state, quality limitations and fallback reason. Preserve raw readings and source-specific trends. Allow per-vital preference and automatic fallback; disclose discontinuities. Integrate backup merge and privacy-local defaults.
+- Retain existing single-day scoring ownership and baseline rules until cross-device scoring is separately validated and approved. No unsupported vendor integrations or permission bypass. Apple parity tracked separately.
+
+### Acceptance and incremental release checklist
+
+- [ ] FR-022A: audit supported protocols and connection lifecycle; collect from two verified wearables without breaking existing pairing or scoring. Stable source identity and durable isolated persistence are mandatory in this first release; test reconnect, restart, serialized/parallel sync, offload acknowledgement and no loss/duplicates.
+- [ ] FR-022B: expose verified capability inventory and availability per device; test missing sensor, unsupported protocol, revoked permission, stale reading and disconnect.
+- [ ] FR-022C: complete source-specific history and backup merge integration; test equal timestamps on different devices, overlapping imports, clock drift, timezone, edits and repeated restore.
+- [ ] FR-022D: implement per-vital source resolution with documented metric-specific eligibility and deterministic priority; test HR quality, complementary SpO2, incompatible HRV/temperature, stale data, ties and missing quality evidence.
+- [ ] FR-022E: implement safe automatic fallback and recovery; test intermittent links, source change, freshness expiry, restart and no oscillation or fabricated values.
+- [ ] FR-022F: unified dashboard with source, age, live/history, availability and fallback labels; test accessibility, localization and existing layouts.
+- [ ] FR-022G: persistent per-metric user preferences with transparent fallback when preferred source is unavailable; test backup, restart and permission changes.
+- [ ] FR-022H: cross-device analytics research and validation; separate owner approval required before changing score ownership, baseline or fusion algorithms. Test overlap, discontinuity and no double counting against reference data.
+
+### Mandatory gate for each functional increment
+
+- [ ] Scope one functional change; reconcile PRD, roadmap, checklist and issue; no unrelated changes or documentation-only release.
+- [ ] Implement focused tests and run exact-head Android build/unit tests, Linux Tools, parity, hygiene, localization and relevant security checks; fix actual failures without weakening guards. Apple runner unavailability alone does not block Android; disclose platform limitations.
+- [ ] Verify data integrity and privacy; record physical-device evidence separately from CI, including actual two-wearable tests for compatibility claims.
+- [ ] Merge only verified scope; use existing guarded immutable release workflow, unique version/tag, signed APK package/version/certificate and actual downloaded SHA-256 verification; preserve prior assets.
+- [ ] Record public release URL, APK URL, digest, source commit, tests and limitations. Do not begin next increment until downloadable APK is verified.
