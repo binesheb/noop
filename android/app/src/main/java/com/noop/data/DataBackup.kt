@@ -597,7 +597,12 @@ object DataBackup {
                                     check(pending.length() == dbFile.length() && sqliteQuickCheckFailure(pending) == null) {
                                         "Could not verify the safety snapshot."
                                     }
-                                    android.system.Os.rename(pending.path, rollbackFile.path)
+                                    // Same-directory rename on Android. Verify the published path before any inserts.
+                                    check(pending.renameTo(rollbackFile) && !pending.exists() &&
+                                        rollbackFile.isFile && rollbackFile.length() == dbFile.length() &&
+                                        sqliteQuickCheckFailure(rollbackFile) == null) {
+                                        "Could not publish and reopen the safety snapshot."
+                                    }
                                     // Write before commit so process death cannot hide an unscored merge.
                                     rescore = File.createTempFile("merge-rescore-", ".pending", appContext.noBackupFilesDir)
                                 } finally {
