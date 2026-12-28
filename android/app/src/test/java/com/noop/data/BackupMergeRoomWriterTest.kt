@@ -95,4 +95,27 @@ class BackupMergeRoomWriterTest {
             }
         }
     }
+
+    @Test
+    fun repeatedPreviewKeepsDeviceIdentitiesSeparateAndNeverChangesLiveHistory() {
+        database().withDb { live ->
+            database().withDb { source ->
+                val target = live.openHelper.writableDatabase
+                val staged = source.openHelper.writableDatabase
+                target.execSQL("INSERT INTO hrSample VALUES ('strap-a',2,72,0),('strap-b',2,82,0)")
+                staged.execSQL("INSERT INTO hrSample VALUES ('strap-a',2,72,0),('strap-b',2,99,0),('strap-c',2,92,0)")
+                repeat(2) {
+                    val preview = BackupMergeRoomWriter.previewObservations(staged, live)
+                    assertEquals(BackupMergeRecords.Counts(1,1,1), preview.counts)
+                    assertEquals(0L, preview.deferred)
+                    target.query("SELECT deviceId,bpm FROM hrSample ORDER BY deviceId").use { rows ->
+                        val actual = buildList {
+                            while (rows.moveToNext()) add(rows.getString(0) to rows.getInt(1))
+                        }
+                        assertEquals(listOf("strap-a" to 72, "strap-b" to 82), actual)
+                    }
+                }
+            }
+        }
+    }
 }
