@@ -100,3 +100,7 @@ All five pre-existing open items were read including complete issue descriptions
 - v12.1.9 owner-confirmed size-only restore. Backup merge is not implemented. #63 was merged after the published tag, so do not infer its release or Apple verification.
 - FR-008 is already imported sleep efficiency (proposed); preserve it. The conversational backup-merge FR-008 approval is recorded as FR-021, not a new requirement or changed approval.
 - Before publishing v12.1.10, verify all active in-scope critical defects and the approved FR-021 acceptance criteria; exact CI, artifact signing/digest and device confirmation are separate states. Do not advance to updater before release gates.
+
+## Follow-up intake: issue #68 (2026-12-28)
+
+[FR-006 / #68](https://github.com/binesheb/noop/issues/68) — requested: display available readings during recovery calibration. Source inspected at `860de9dd0512e2e111af37533c44e9e095404f78`: `Baselines.kt` has 4/14 thresholds; `RecoveryScorer.kt` withholds the unseeded score; `TodayScreen.kt` has separate dated vitals carryovers. No complete UI audit or implementation claimed. PRD and feature roadmap updated; implementation approval pending. Fork inventory now 60 PRs and 7 standalone issues (5 open, 2 closed); previous table is an intake snapshot.

@@ -90,6 +90,8 @@ Reported symptom: import fails for approximately 400 MB backup. Format, compress
 
 Goal: show meaningful available values without waiting unnecessarily for multiple days; never fabricate health measurements or hide uncertainty.
 
+Owner request [#68](https://github.com/binesheb/noop/issues/68): display actual live and dated overnight measurements during calibration, with a clear trend/collection notice and real valid-night progress. Source `860de9dd` confirms 4 valid nights for provisional recovery and 14 for established baseline. Preserve scoring gates; do not fabricate recovery scores or treat stale or unsupported values as live. Some vitals are already independently surfaced; audit actual gaps. Standalone implementation approval pending; FR-021 → FR-003 → FR-004 unchanged.
+
 - [ ] Inventory each metric, source, minimum sample count, baseline window, current withholding rule and UI surfaces; distinguish raw measurements from derived scores.
 - [ ] For each metric document whether provisional calculation is scientifically defensible; retain genuine minimum evidence requirements.
 - [ ] Show available observed values immediately; derived provisional values only when validated method supports them. Missing/invalid data remains unavailable with reason, not zero.
