@@ -43,8 +43,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.noop.data.DataBackup
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -84,62 +84,9 @@ fun BackupSyncScreen() {
     var snapshots by remember { mutableStateOf<List<BackupSync.SnapshotDoc>>(emptyList()) }
     var showSnapshotPicker by remember { mutableStateOf(false) }
     var pendingRestore by remember { mutableStateOf<Pair<String, Uri>?>(null) }
-    var mergePreview by remember { mutableStateOf<String?>(null) }
-    var oversizeRestore by remember { mutableStateOf<Pair<Uri, String>?>(null) }
-
-    // Runs the actual destructive restore for a chosen backup Uri, off the main thread.
-    fun runRestore(uri: Uri, allowOversize: Boolean = false) {
-        if (busy) return
-        busy = true
-        scope.launch {
-            // Clear in a `finally` so it clears on ANY exit — the twin of the Apple `defer` in
-            // `BackupSyncView.runRestore`. All five controls in the screen body are gated on `!busy`
-            // — folder picker, auto toggle, keep-count, Back up now, Restore — so a flag left set is a
-            // dead end rather than one stuck button. (The restore sheet and confirm dialog are not
-            // gated, but they are transient overlays, not the way back to a working screen.)
-            //
-            // The NeedsRestart branch never reaches the `finally`: it exits the process first. That is
-            // the wanted behaviour — the screen stays disabled through the restart rather than briefly
-            // accepting taps against a database that has already been swapped underneath it.
-            try {
-                val r = withContext(Dispatchers.IO) {
-                    DataBackup.importFrom(context, uri, allowOversize = allowOversize)
-                }
-                when (r) {
-                    is DataBackup.ImportResult.NeedsRestart -> {
-                        // #57: the restore CLOSED and swapped the database file. The long-lived WhoopRepository +
-                        // BLE client still hold a DAO on the OLD (now-closed) connection, so any strap sync would
-                        // fail with "connection pool has been closed" — and, worse, empty/metadata history ENDs
-                        // would still ack and trim the strap PAST records we can't store, discarding real history.
-                        // Relaunching the process re-opens Room against the restored file. Do it automatically
-                        // rather than trust the user to read a toast (which is exactly how #57 happened).
-                        Toast.makeText(context, "Backup restored — restarting NOOP…", Toast.LENGTH_LONG).show()
-                        // NonCancellable: this coroutine runs in the screen's scope, which is cancelled the
-                        // instant the user navigates away. The restart is a data-safety guarantee (the DB is
-                        // already swapped), so it must complete even if the composition leaves — otherwise the
-                        // user could keep syncing into the closed DB, the very bug we're fixing.
-                        withContext(NonCancellable) {
-                            delay(800)   // let the toast render before the process dies
-                            val ctx = context.applicationContext
-                            ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
-                                ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                                ?.let { ctx.startActivity(it) }
-                            Runtime.getRuntime().exit(0)
-                        }
-                    }
-                    is DataBackup.ImportResult.MergePreview -> mergePreview = r.message
-                    is DataBackup.ImportResult.Failed -> backupFailure = r.message
-                    // The folder and file picker share this handler. A size-only refusal can be
-                    // retried for the SAME chosen Uri, but only after a second explicit consent.
-                    is DataBackup.ImportResult.TooLarge -> {
-                        if (allowOversize) backupFailure = r.message
-                        else oversizeRestore = uri to r.message
-                    }
-                }
-            } finally {
-                busy = false
-            }
-        }
+    var mergeUri by remember { mutableStateOf<Uri?>(null) }
+    mergeUri?.let { selected ->
+        BackupMergeDialog(selected) { mergeUri = null; busy = false }
     }
 
     val pickFolder = rememberLauncherForActivityResult(
@@ -160,7 +107,7 @@ fun BackupSyncScreen() {
     // Must-fix #1 + #3: the FILE fallback is tightened to the backup MIME types (was `*/*`). Used only
     // when the chosen folder holds no snapshots, or to restore a one-off file from elsewhere. The chosen
     // file still passes through importFrom's full validation (magic + Room/GRDB-origin) and the same
-    // confirm dialog before it overwrites anything.
+    // confirmation before starting a preview.
     val pickRestoreFile = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
@@ -383,7 +330,7 @@ fun BackupSyncScreen() {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(uiString(R.string.l10n_backup_sync_screen_restore_3cbe6d6b), style = NoopType.headline, color = Palette.textPrimary)
                     Text(
-                        uiString(R.string.l10n_backup_sync_screen_replace_this_device_s_data_with_b8679c51),
+                        uiString(R.string.backup_merge_preview_note),
                         style = NoopType.footnote, color = Palette.textTertiary,
                     )
                     NoopButton(
@@ -429,7 +376,7 @@ fun BackupSyncScreen() {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        uiString(R.string.l10n_backup_sync_screen_newest_first_restoring_replaces_this_device_97dbcd8b),
+                        uiString(R.string.backup_merge_preview_note),
                         style = NoopType.footnote, color = Palette.textSecondary,
                     )
                     snapshots.forEach { snap ->
@@ -469,7 +416,7 @@ fun BackupSyncScreen() {
         )
     }
 
-    // Must-fix #2: explicit in-app confirm BEFORE any destructive restore call, on every restore path.
+    // Always preview before asking for permission to merge.
     pendingRestore?.let { (label, uri) ->
         AlertDialog(
             onDismissRequest = { pendingRestore = null },
@@ -486,7 +433,8 @@ fun BackupSyncScreen() {
             confirmButton = {
                 TextButton(onClick = {
                     pendingRestore = null
-                    runRestore(uri)
+                    busy = true
+                    mergeUri = uri
                 }) {
                     Text(uiString(R.string.backup_merge_preview_action), style = NoopType.body, color = Palette.accent)
                 }
@@ -499,36 +447,6 @@ fun BackupSyncScreen() {
         )
     }
 
-    oversizeRestore?.let { (uri, message) ->
-        AlertDialog(
-            onDismissRequest = { oversizeRestore = null },
-            containerColor = Palette.surfaceOverlay,
-            text = { Text(message, style = NoopType.subhead, color = Palette.textSecondary) },
-            confirmButton = {
-                TextButton(onClick = {
-                    oversizeRestore = null
-                    runRestore(uri, allowOversize = true)
-                }) {
-                    Text(uiString(R.string.l10n_backup_sync_screen_restore_3cbe6d6b), color = Palette.accent)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { oversizeRestore = null }) {
-                    Text(uiString(R.string.l10n_backup_sync_screen_cancel_77dfd213), color = Palette.textSecondary)
-                }
-            },
-        )
-    }
-    mergePreview?.let { message ->
-        AlertDialog(
-            onDismissRequest = { mergePreview = null },
-            containerColor = Palette.surfaceOverlay,
-            text = { Text(message, style = NoopType.subhead, color = Palette.textSecondary) },
-            confirmButton = { TextButton(onClick = { mergePreview = null }) {
-                Text(uiString(R.string.l10n_backup_sync_screen_cancel_77dfd213), color = Palette.accent)
-            } },
-        )
-    }
     backupFailure?.let { failure ->
         BackupFailureDialog(message = failure, onDismiss = { backupFailure = null })
     }
@@ -556,3 +474,99 @@ private fun folderLabel(treeUri: Uri): String {
     return seg.substringAfterLast(':').ifBlank { seg }
 }
 
+
+
+/** Shared by the folder picker and the one-off SAF import. No transaction spans user input. */
+@Composable
+internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
+    val context = LocalContext.current.applicationContext
+    var oversize by remember(uri) { mutableStateOf(false) }
+    var approval by remember(uri) { mutableStateOf<DataBackup.ImportResult.MergePreview?>(null) }
+    var result by remember(uri) { mutableStateOf<DataBackup.ImportResult?>(null) }
+    var progress by remember(uri) { mutableStateOf(0L to -1L) }
+    val cancel = remember(uri) { java.util.concurrent.atomic.AtomicBoolean(false) }
+    var stopping by remember(uri) { mutableStateOf(false) }
+
+    LaunchedEffect(uri, oversize, approval) {
+        val consent = approval
+        val trusted = oversize
+        result = null
+        progress = 0L to -1L
+        try {
+            result = withContext(Dispatchers.IO) {
+                val task = coroutineContext
+                DataBackup.importFrom(context, uri, trusted, consent, checkCancelled = {
+                    task.ensureActive()
+                    if (cancel.get()) throw java.util.concurrent.CancellationException()
+                }, progress = { done, total -> progress = done to total })
+            }
+        } catch (e: java.util.concurrent.CancellationException) {
+            if (cancel.get()) onClose() else throw e
+        } catch (e: Exception) {
+            result = DataBackup.ImportResult.Failed(context.getString(R.string.merge_failed))
+        }
+    }
+    val current = result
+    val (done, total) = progress
+    val report = when (current) {
+        is DataBackup.ImportResult.MergePreview -> current.report
+        is DataBackup.ImportResult.Merged -> current.report
+        else -> null
+    }
+    val message = when (current) {
+        null -> when {
+            stopping -> uiString(R.string.merge_stopping)
+            total == -1L -> uiString(R.string.merge_reading, done)
+            total == -2L -> uiString(R.string.merge_check)
+            total == -3L -> uiString(R.string.merge_snapshot)
+            else -> uiString(R.string.merge_rows, done, total)
+        }
+        is DataBackup.ImportResult.TooLarge -> current.message
+        is DataBackup.ImportResult.Failed -> current.message
+        else -> {
+            val summary = checkNotNull(report)
+            uiString(if (current is DataBackup.ImportResult.Merged) R.string.merge_done else R.string.merge_plan,
+                summary.counts.inserted, summary.counts.duplicates, summary.counts.conflicts, summary.deferred)
+        }
+    }
+    AlertDialog(
+        onDismissRequest = { if (current != null) onClose() },
+        containerColor = Palette.surfaceOverlay,
+        title = { Text(uiString(R.string.merge_heading), style = NoopType.title2, color = Palette.textPrimary) },
+        text = {
+            Column {
+                Text(message, style = NoopType.subhead, color = Palette.textSecondary)
+                if (current == null && total > 0) {
+                    androidx.compose.material3.LinearProgressIndicator(
+                        progress = (done.toFloat() / total).coerceIn(0f, 1f), color = Palette.accent,
+                    )
+                } else if (current == null) androidx.compose.material3.LinearProgressIndicator(color = Palette.accent)
+            }
+        },
+        confirmButton = {
+            when (current) {
+                null -> Unit
+                is DataBackup.ImportResult.MergePreview -> TextButton(onClick = {
+                    result = null
+                    approval = current
+                }, enabled = current.report.counts.inserted > 0L) {
+                    Text(uiString(R.string.merge_action), color = Palette.accent)
+                }
+                is DataBackup.ImportResult.TooLarge -> TextButton(onClick = {
+                    result = null
+                    oversize = true
+                }, enabled = !oversize) {
+                    Text(uiString(R.string.backup_merge_preview_action), color = Palette.accent)
+                }
+                else -> TextButton(onClick = onClose) { Text(uiString(R.string.merge_close), color = Palette.accent) }
+            }
+        },
+        dismissButton = {
+            if (current == null || current is DataBackup.ImportResult.MergePreview || current is DataBackup.ImportResult.TooLarge) {
+                TextButton(enabled = !stopping, onClick = {
+                    if (current == null) { stopping = true; cancel.set(true) } else onClose()
+                }) { Text(uiString(R.string.l10n_backup_sync_screen_cancel_77dfd213), color = Palette.textSecondary) }
+            }
+        },
+    )
+}

@@ -1,0 +1,13 @@
+<resources>
+    <string name="merge_heading">Combinar copia de seguridad</string>
+    <string name="merge_action">Combinar</string>
+    <string name="merge_close">Cerrar</string>
+    <string name="merge_reading">Leyendo copia · %1$d bytes</string>
+    <string name="merge_check">Comprobando copia…</string>
+    <string name="merge_snapshot">Guardando copia de seguridad…</string>
+    <string name="merge_rows">%1$d / %2$d registros</string>
+    <string name="merge_stopping">Cancelando…</string>
+    <string name="merge_failed">No se pudo combinar. Revisa el espacio y vuelve a intentarlo.</string>
+    <string name="merge_plan">%1$d nuevos · %2$d idénticos · %3$d conflictos · %4$d omitidos\n\nSe conservan los datos, ajustes y enlaces actuales. Se omiten puntuaciones calculadas y sesiones abiertas. ¿Combinar los registros nuevos?</string>
+    <string name="merge_done">%1$d añadidos · %2$d idénticos · %3$d conflictos con prioridad local · %4$d omitidos</string>
+</resources>

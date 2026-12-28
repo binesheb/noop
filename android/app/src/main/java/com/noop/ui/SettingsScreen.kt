@@ -584,17 +584,14 @@ fun SettingsScreen(
     }
 
     var backupBusy by remember { mutableStateOf(false) }
-    /**
-     * #1807: a restore refused ONLY for size, held with the uri that produced it so confirming can
-     * retry the SAME file. Android keeps a usable uri across the dialog, so unlike Apple there is no
-     * need to send the user back through the picker.
-     */
-    var oversizeRestore by remember { mutableStateOf<Pair<android.net.Uri, String>?>(null) }
+    var mergeUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    mergeUri?.let { selected ->
+        BackupMergeDialog(selected) { mergeUri = null; backupBusy = false }
+    }
     // #1014 family: a failed import/export ends on a multi-sentence message whose LAST clause is the
     // part the reader can act on. A Toast truncated it, so what survived was the SQLite banner and
     // nothing else. Held here and shown in a dialog instead.
     var backupFailure by remember { mutableStateOf<String?>(null) }
-    var mergePreview by remember { mutableStateOf<String?>(null) }
 
     // #646/#651: LogExport's zip build + file read now run on Dispatchers.IO instead of blocking the
     // caller, so these buttons no longer freeze the UI — but nothing else stopped a second tap mid-export
@@ -860,27 +857,8 @@ fun SettingsScreen(
     val importLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
-        if (uri == null) { backupBusy = false; return@rememberLauncherForActivityResult }
-        scope.launch {
-            val result = withContext(Dispatchers.IO) {
-                DataBackup.importFrom(context, uri)
-            }
-            backupBusy = false
-            when (result) {
-                is DataBackup.ImportResult.NeedsRestart -> Toast.makeText(
-                    context,
-                    "Backup imported. Fully close and reopen NOOP for it to take effect.",
-                    Toast.LENGTH_LONG,
-                ).show()
-                is DataBackup.ImportResult.MergePreview -> mergePreview = result.message
-                is DataBackup.ImportResult.Failed -> backupFailure = result.message
-                // #1807: refused ONLY for size, which is recoverable — offer to go ahead rather than
-                // ending on a Toast the user can do nothing about. The cap is a decompression guard
-                // against a hostile archive; a backup they just picked out of their own files is not
-                // that threat, and refusing outright strands real history.
-                is DataBackup.ImportResult.TooLarge -> oversizeRestore = uri to result.message
-            }
-        }
+        backupBusy = uri != null
+        mergeUri = uri
     }
 
     // Modern Photo Picker for the optional profile photo (no READ_EXTERNAL_STORAGE permission needed).
@@ -3577,67 +3555,8 @@ fun SettingsScreen(
             }
         }
 
-        mergePreview?.let { message ->
-            AlertDialog(
-                onDismissRequest = { mergePreview = null },
-                containerColor = Palette.surfaceOverlay,
-                text = { Text(message, style = NoopType.subhead, color = Palette.textSecondary) },
-                confirmButton = { TextButton(onClick = { mergePreview = null }) {
-                    Text(uiString(R.string.l10n_settings_screen_cancel_77dfd213), color = Palette.accent)
-                } },
-            )
-        }
         backupFailure?.let { failure ->
             BackupFailureDialog(message = failure, onDismiss = { backupFailure = null })
-        }
-
-        oversizeRestore?.let { (pendingUri, pendingMessage) ->
-            AlertDialog(
-                onDismissRequest = { oversizeRestore = null },
-                containerColor = Palette.surfaceOverlay,
-                // The message is the sentence the refusal already carried — reused rather than replaced,
-                // so surfacing the override adds no untranslated copy. Buttons reuse existing keys.
-                text = {
-                    Text(pendingMessage, style = NoopType.subhead, color = Palette.textSecondary)
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        oversizeRestore = null
-                        backupBusy = true
-                        scope.launch {
-                            val again = withContext(Dispatchers.IO) {
-                                DataBackup.importFrom(context, pendingUri, allowOversize = true)
-                            }
-                            backupBusy = false
-                            when (again) {
-                                is DataBackup.ImportResult.NeedsRestart -> Toast.makeText(
-                                    context,
-                                    "Backup imported. Fully close and reopen NOOP for it to take effect.",
-                                    Toast.LENGTH_LONG,
-                                ).show()
-                                // Same reason as the first attempt: these carry a next step, and a Toast
-                                // is where a next step goes to be truncated.
-                                is DataBackup.ImportResult.MergePreview -> mergePreview = again.message
-                                is DataBackup.ImportResult.Failed -> backupFailure = again.message
-                                is DataBackup.ImportResult.TooLarge -> backupFailure = again.message
-                            }
-                        }
-                    }) {
-                        Text(
-                            uiString(R.string.l10n_settings_screen_restore_3cbe6d6b),
-                            color = Palette.accent,
-                        )
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { oversizeRestore = null }) {
-                        Text(
-                            uiString(R.string.l10n_settings_screen_cancel_77dfd213),
-                            color = Palette.textSecondary,
-                        )
-                    }
-                },
-            )
         }
 
         // #174: the switch going OFF is the moment to offer the undo. Declining leaves the flags set and

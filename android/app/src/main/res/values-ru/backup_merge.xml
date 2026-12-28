@@ -1,0 +1,13 @@
+<resources>
+    <string name="merge_heading">Объединить данные</string>
+    <string name="merge_action">Объединить</string>
+    <string name="merge_close">Закрыть</string>
+    <string name="merge_reading">Чтение · %1$d байт</string>
+    <string name="merge_check">Проверка копии…</string>
+    <string name="merge_snapshot">Сохранение резервной копии…</string>
+    <string name="merge_rows">Записей %1$d / %2$d</string>
+    <string name="merge_stopping">Отмена…</string>
+    <string name="merge_failed">Не удалось объединить данные. Проверьте свободное место и повторите попытку.</string>
+    <string name="merge_plan">Новых %1$d · одинаковых %2$d · конфликтов %3$d · пропущено %4$d\n\nТекущие значения, настройки и подключения сохранятся. Расчётные оценки и незавершённые сеансы будут пропущены. Добавить новые записи?</string>
+    <string name="merge_done">Добавлено %1$d · одинаковых %2$d · сохранено локальных %3$d · пропущено %4$d</string>
+</resources>

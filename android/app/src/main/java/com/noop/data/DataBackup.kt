@@ -38,10 +38,8 @@ import java.util.zip.ZipOutputStream
  * plain `.sqlite` / `.noopdb` (SQLite magic) and handle both, so old backups keep
  * working. Validates the extracted/direct SQLite header, the backup's origin, AND its
  * structural integrity (`PRAGMA quick_check`, #1014) before touching the live DB.
- * Closes the live Room singleton, snapshots the current db, overwrites it with the
- * chosen one, drops the stale `-wal` / `-shm` sidecars, then re-verifies the landed
- * file and rolls back to the snapshot automatically if the copy tore (#1014). The
- * caller then instructs the user to restart the app so Room re-opens the new file fresh.
+ * Preview and confirmed merge use the same Room transaction logic. Current settings and
+ * live database handles stay in place.
  */
 object DataBackup {
 
@@ -205,13 +203,12 @@ object DataBackup {
     private val ZIP_MAGIC: ByteArray =
         byteArrayOf(0x50, 0x4B, 0x03, 0x04)
 
-    /** Outcome of an [importFrom] call. On success the app must be restarted. */
-    sealed interface ImportResult {
-        /** The new database is in place; tell the user to relaunch NOOP. */
-        data object NeedsRestart : ImportResult
-
-        // Draft FR-021: observational preview, never an applied or complete merge.
-        data class MergePreview(val message: String) : ImportResult
+    internal sealed interface ImportResult {
+        data class MergePreview(
+            val digest: String,
+            val report: BackupMergeRoomWriter.Preview,
+        ) : ImportResult
+        data class Merged(val report: BackupMergeRoomWriter.Preview) : ImportResult
 
         /** Import failed and the original database is untouched. */
         data class Failed(val message: String) : ImportResult
@@ -366,20 +363,18 @@ object DataBackup {
         )
     }
 
-    /**
-     * Replace the live database with the backup at [uri].
-     *
-     * Accepts both the new `.noopbak` (ZIP) format and legacy plain `.sqlite`/`.noopdb`
-     * files so older backups keep working after the format upgrade.
-     *
-     * On any error the current database is left exactly as it was. On success the caller
-     * MUST instruct the user to fully restart the app.
-     */
+    /** An approval is bound to the extracted SQLite bytes and exact preview counts. */
     @Synchronized
-    fun importFrom(context: Context, uri: Uri, allowOversize: Boolean = false, previewOnly: Boolean = true): ImportResult {
+    internal fun importFrom(
+        context: Context, uri: Uri, allowOversize: Boolean = false,
+        approval: ImportResult.MergePreview? = null,
+        checkCancelled: () -> Unit = {},
+        progress: (Long, Long) -> Unit = { _, _ -> },
+    ): ImportResult {
         val appContext = context.applicationContext
         val resolver = appContext.contentResolver
 
+        try {
         // 1. Peek at the first 16 bytes to distinguish ZIP from plain SQLite.
         val header = ByteArray(16)
         try {
@@ -398,12 +393,12 @@ object DataBackup {
         //    matters, or a leftover from an earlier import could masquerade as THIS backup's settings.
         val tempSqlite = File(appContext.cacheDir, "import-extract.sqlite")
         val tempSettings = File(appContext.cacheDir, "import-settings.json")
-        tempSqlite.delete()
+        SQLiteDatabase.deleteDatabase(tempSqlite)
         tempSettings.delete()
+        checkCancelled()
         val dbFile = appContext.getDatabasePath(WhoopDatabase.DB_NAME)
         val walFile = File(dbFile.path + "-wal")
-        val shmFile = File(dbFile.path + "-shm")
-        val rollbackFile = File(dbFile.path + ".import-bak")
+        val rollbackFile = File(appContext.noBackupFilesDir, "before-merge.sqlite")
         // Budget for the staged DB, replacement copy, current DB/WAL rollback and OS headroom.
         // Explicit consent lifts the policy ceiling, never this disk budget.
         fun freeBytes(): Long = minOf(
@@ -413,7 +408,21 @@ object DataBackup {
         val storageBudget = restoreStagingBudget(freeBytes(), dbFile.length(), walFile.length())
         if (storageBudget == 0L) return ImportResult.Failed(RESTORE_SPACE_MESSAGE)
         try {
-            when (stageBackupSqlite(resolver.openInputStream(uri), header, tempSqlite, tempSettings,
+            val input = resolver.openInputStream(uri)?.let { stream ->
+                object : java.io.FilterInputStream(stream) {
+                    private var bytes = 0L
+                    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+                        checkCancelled()
+                        val n = super.read(buffer, offset, length)
+                        if (n > 0) {
+                            bytes += n
+                            if (bytes / 262144L != (bytes - n) / 262144L) progress(bytes, -1L)
+                        }
+                        return n
+                    }
+                }
+            }
+            when (stageBackupSqlite(input, header, tempSqlite, tempSettings,
                                     allowOversize = allowOversize, storageBudgetBytes = storageBudget)) {
                 StageResult.OK -> Unit
                 StageResult.CANNOT_OPEN -> return ImportResult.Failed("Could not open the chosen file.")
@@ -453,6 +462,8 @@ object DataBackup {
             return ImportResult.Failed("Could not read the chosen file: ${e.message}")
         }
 
+        progress(0L, -2L)
+        checkCancelled()
         // 3. Validate the extracted file is a real SQLite database (magic-byte check).
         if (!isValidSqliteHeader(tempSqlite)) {
             tempSqlite.delete()
@@ -516,10 +527,21 @@ object DataBackup {
             return ImportResult.Failed(RESTORE_SPACE_MESSAGE)
         }
 
-        // FR-021: current draft entry points perform a real preview, not the destructive swap.
-        // Until role-specific policies and the apply/snapshot gate are complete, do not offer Apply.
-        if (previewOnly) {
+        run {
             try {
+                check(backupOriginOf(backupTables) == BackupOrigin.ANDROID)
+                val hash = java.security.MessageDigest.getInstance("SHA-256")
+                FileInputStream(tempSqlite).use { stream ->
+                    val buf = ByteArray(128 * 1024)
+                    while (true) {
+                        checkCancelled()
+                        val n = stream.read(buf)
+                        if (n < 0) break
+                        hash.update(buf, 0, n)
+                    }
+                }
+                val digest = android.util.Base64.encodeToString(hash.digest(), android.util.Base64.NO_WRAP)
+                require(approval == null || approval.digest == digest) { "The backup changed. Preview it again." }
                 SQLiteDatabase.openDatabase(tempSqlite.path, null, SQLiteDatabase.OPEN_READONLY, PRESERVE_ON_CORRUPTION).use { raw ->
                     require(raw.version in 2..WhoopDatabase.SCHEMA_VERSION) { "Unsupported backup schema version." }
                     raw.rawQuery("SELECT type, name, sql FROM sqlite_master WHERE type IN ('table','trigger','view')", null).use { rows ->
@@ -540,123 +562,64 @@ object DataBackup {
                 try {
                     val source = staged.openHelper.writableDatabase
                     val live = WhoopDatabase.get(appContext)
-                    val result = BackupMergeRoomWriter.previewObservations(source, live)
-                    return ImportResult.MergePreview(
-                        "Observation preview only — no data changed. " +
-                            "${result.counts.inserted} new, ${result.counts.duplicates} identical, " +
-                            "${result.counts.conflicts} conflicting. " +
-                            "${result.deferred} other records require their dedicated merge rules. " +
-                            "Applying the merge is not enabled in this development build.",
+                    source.execSQL("PRAGMA query_only = ON")
+                    val target = live.openHelper.writableDatabase
+                    if (approval != null) {
+                        progress(0L, -3L)
+                        target.query("PRAGMA wal_checkpoint(TRUNCATE)").use { c ->
+                            check(c.moveToFirst() && c.getInt(0) == 0) { "Storage is busy. Retry after sync." }
+                        }
+                    }
+                    val result = BackupMergeRoomWriter.previewObservations(
+                        source, live, approval?.report, snapshot = {
+                            // The Room writer lock excludes other writers. A WAL created after
+                            // checkpoint means a concurrent commit won the race. Retry safely.
+                            check(walFile.length() <= 32L) { "New data arrived. Retry after sync." }
+                            check(hasRestoreCopySpace(freeBytes(), tempSqlite.length(), dbFile.length(), walFile.length())) {
+                                RESTORE_SPACE_MESSAGE
+                            }
+                            val pending = File(rollbackFile.path + ".pending")
+                            try {
+                                SQLiteDatabase.deleteDatabase(pending)
+                                FileInputStream(dbFile).use { input ->
+                                    FileOutputStream(pending).use { out ->
+                                        val buf = ByteArray(128 * 1024)
+                                        while (true) {
+                                            checkCancelled()
+                                            val n = input.read(buf)
+                                            if (n < 0) break
+                                            out.write(buf, 0, n)
+                                        }
+                                        out.fd.sync()
+                                    }
+                                }
+                                check(pending.length() == dbFile.length() && sqliteQuickCheckFailure(pending) == null) {
+                                    "Could not verify the safety snapshot."
+                                }
+                                android.system.Os.rename(pending.path, rollbackFile.path)
+                            } finally {
+                                SQLiteDatabase.deleteDatabase(pending)
+                            }
+                        }, checkCancelled = checkCancelled, progress = progress,
                     )
+                    if (approval == null) return ImportResult.MergePreview(digest, result)
+                    return ImportResult.Merged(result)
                 } finally {
                     staged.close()
                 }
+            } catch (e: java.util.concurrent.CancellationException) {
+                throw e
             } catch (e: Exception) {
-                return ImportResult.Failed("Could not preview the merge. No merge was committed. ${e.message.orEmpty()}")
+                return ImportResult.Failed("Backup merge stopped. ${e.message.orEmpty()}")
             } finally {
-                tempSqlite.delete()
-                File(tempSqlite.path + "-wal").delete()
-                File(tempSqlite.path + "-shm").delete()
-                File(tempSqlite.path + "-journal").delete()
+                SQLiteDatabase.deleteDatabase(tempSqlite)
                 tempSettings.delete()
             }
         }
-
-        // 4. Close the live Room singleton so the file handles are released.
-        WhoopDatabase.close()
-
-        // 5. Snapshot the current db so a failed copy can be rolled back.
-        try {
-            rollbackFile.delete()
-            if (dbFile.exists()) dbFile.copyTo(rollbackFile, overwrite = true)
-        } catch (e: IOException) {
-            tempSqlite.delete()
-            tempSettings.delete()
-            return ImportResult.Failed("Could not back up the current data: ${e.message}")
+        } finally {
+            SQLiteDatabase.deleteDatabase(File(appContext.cacheDir, "import-extract.sqlite"))
+            File(appContext.cacheDir, "import-settings.json").delete()
         }
-
-        // 6. Overwrite the db file with the extracted backup, then drop the stale sidecars.
-        try {
-            dbFile.parentFile?.mkdirs()
-            tempSqlite.copyTo(dbFile, overwrite = true)
-            walFile.delete()
-            shmFile.delete()
-        } catch (e: IOException) {
-            tempSqlite.delete()
-            tempSettings.delete()
-            // Disk exhaustion can stop a rollback too. Preserve its snapshot on failure and
-            // never falsely claim that the previous data was restored.
-            val message = if (rollbackFile.exists()) {
-                if (runCatching { rollbackFile.copyTo(dbFile, overwrite = true) }.isSuccess) {
-                    rollbackFile.delete()
-                    "Import failed, your previous data was restored: ${e.message}"
-                } else {
-                    "Import failed and rollback could not finish. Your previous data is preserved at " +
-                        "${rollbackFile.name} next to the app's database: ${e.message}"
-                }
-            } else {
-                dbFile.delete()
-                "Import failed; there was no previous database to restore: ${e.message}"
-            }
-            return ImportResult.Failed(message)
-        }
-
-        // 6b. #1014 defence-in-depth, post-swap: re-verify the file that actually LANDED at the live
-        //     path with a second read-only quick_check. The staged file was verified in 3c, but the
-        //     copy itself can tear — disk-full mid-copy, a dying flash chip, the process killed at
-        //     the wrong instant — and the next launch would meet a corrupt store (which, before the
-        //     CorruptionPreservingOpenHelperFactory below, the platform would then silently DELETE).
-        //     On failure, roll back to the `.import-bak` snapshot automatically and say so.
-        sqliteQuickCheckFailure(dbFile)?.let { complaint ->
-            tempSqlite.delete()
-            tempSettings.delete()
-            walFile.delete()
-            shmFile.delete()
-            val message: String
-            if (rollbackFile.exists()) {
-                if (runCatching { rollbackFile.copyTo(dbFile, overwrite = true) }.isSuccess) {
-                    rollbackFile.delete()
-                    message = "The backup failed its integrity check after the copy. Your previous " +
-                        "data was rolled back automatically and is unchanged. " +
-                        "(SQLite: ${readableComplaint(complaint)})"
-                } else {
-                    // The roll-back copy itself failed: KEEP the snapshot on disk — it is now the
-                    // only good copy of the user's data — and tell the user exactly where it is.
-                    message = "The backup failed its integrity check after the copy, and rolling " +
-                        "back also failed. Your previous data is preserved at ${rollbackFile.name} " +
-                        "next to the app's database. (SQLite: ${readableComplaint(complaint)})"
-                }
-            } else {
-                // Fresh install: nothing existed before the import, so removing the damaged file
-                // returns to the exact pre-import (empty) state.
-                dbFile.delete()
-                message = "The backup failed its integrity check after the copy. There was no " +
-                    "previous data to roll back. (SQLite: ${readableComplaint(complaint)})"
-            }
-            return ImportResult.Failed(message)
-        }
-
-        // 7. #1000: re-apply the backup's whitelisted profile/display settings (weight, height, age,
-        //    sex, HR-max override, unit prefs) — but only NOW, after the DB swap landed. Every failure
-        //    path above returns without touching settings. Legacy single-entry backups staged no
-        //    settings file and restore exactly as before; a malformed settings entry degrades to
-        //    "fewer keys applied" inside the codec and can never fail the restore.
-        if (tempSettings.exists()) {
-            runCatching {
-                BackupSettingsBridge.apply(appContext, tempSettings.readText(Charsets.UTF_8))
-            }
-            tempSettings.delete()
-        }
-
-        rollbackFile.delete()
-        tempSqlite.delete()
-        // #57 debug: record when a restore swapped the DB, so the export can correlate a restore with a
-        // subsequent write stall (a restore that wasn't followed by a restart is exactly the #57 failure).
-        runCatching {
-            com.noop.ui.NoopPrefs.of(appContext).edit()
-                .putLong("backup.lastRestoreAt", System.currentTimeMillis() / 1000L).apply()
-        }
-        return ImportResult.NeedsRestart
     }
 
     // ── Container staging (pure file/stream layer, unit-tested under real file I/O) ──────
@@ -764,7 +727,7 @@ object DataBackup {
 
     private const val RESTORE_SPACE_MESSAGE =
         "Not enough internal storage to restore this backup safely. Free space for the extracted database, " +
-            "a replacement copy and a rollback copy, then retry. Your current data is unchanged."
+            "the merge transaction and a safety snapshot, then retry. Your current data is unchanged."
 
     /** Conservative byte budget with no overflow: reserve first, then rollback, then two DB copies. */
     internal fun restoreStagingBudget(free: Long, db: Long, wal: Long): Long =

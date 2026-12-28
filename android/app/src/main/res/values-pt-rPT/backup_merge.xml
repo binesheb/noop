@@ -1,0 +1,13 @@
+<resources>
+    <string name="merge_heading">Juntar cópia de segurança</string>
+    <string name="merge_action">Juntar</string>
+    <string name="merge_close">Fechar</string>
+    <string name="merge_reading">A ler · %1$d bytes</string>
+    <string name="merge_check">A verificar a cópia…</string>
+    <string name="merge_snapshot">A guardar cópia de segurança…</string>
+    <string name="merge_rows">%1$d / %2$d registos</string>
+    <string name="merge_stopping">A cancelar…</string>
+    <string name="merge_failed">Não foi possível juntar os dados. Verifique o espaço e tente novamente.</string>
+    <string name="merge_plan">%1$d novos · %2$d idênticos · %3$d conflitos · %4$d ignorados\n\nOs valores, definições e emparelhamentos atuais são mantidos. As pontuações calculadas e sessões em curso são ignoradas. Juntar os novos registos?</string>
+    <string name="merge_done">%1$d adicionados · %2$d idênticos · %3$d conflitos com prioridade local · %4$d ignorados</string>
+</resources>

@@ -57,8 +57,8 @@ class BackupMergeRoomWriterTest {
                 staged.execSQL("INSERT INTO hrSample VALUES ('strap',1,71,0),('strap',2,99,0)")
                 staged.execSQL("INSERT INTO device(id) VALUES ('old-strap')")
                 val preview = BackupMergeRoomWriter.previewObservations(staged, live)
-                assertEquals(BackupMergeRecords.Counts(1,0,1), preview.counts)
-                assertEquals(1L, preview.deferred)
+                assertEquals(BackupMergeRecords.Counts(2,0,1), preview.counts)
+                assertEquals(0L, preview.deferred)
                 target.query("SELECT ts,bpm FROM hrSample").use { rows ->
                     assertEquals(1, rows.count)
                     check(rows.moveToFirst())
@@ -142,6 +142,58 @@ class BackupMergeRoomWriterTest {
                         assertEquals("current", rows.getString(0))
                         assertEquals(10.0, rows.getDouble(1), 0.0)
                     }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun confirmedMergeProtectsEditedSleepAndPairsAndIsIdempotent() {
+        database().withDb { live ->
+            database().withDb { source ->
+                val target = live.openHelper.writableDatabase
+                val staged = source.openHelper.writableDatabase
+                target.execSQL("INSERT INTO dismissedSleep VALUES ('a-noop',100,200,0)")
+                staged.execSQL("INSERT INTO sleepSession(deviceId,startTs,endTs,userEdited) VALUES ('a',101,201,0)")
+                staged.execSQL("INSERT INTO pairedDevice(id,brand,model,sourceKind,capabilities,status,addedAt,lastSeenAt,peripheralId) VALUES ('b','WHOOP','4.0','liveBLE','hr','active',1,2,'old')")
+                staged.execSQL("INSERT INTO hrSample VALUES ('b',7,75,0)")
+                staged.execSQL("INSERT INTO ouraMetSample VALUES ('ring',60,1.0,0,60),('ring',62,1.0,0,60),('ring',119,1.0,0,60)")
+                val plan = BackupMergeRoomWriter.previewObservations(staged, live)
+                assertEquals(BackupMergeRecords.Counts(4,0,2), plan.counts)
+                var snapshots = 0
+                val result = BackupMergeRoomWriter.previewObservations(staged, live, plan, { snapshots++ })
+                assertEquals(1, snapshots)
+                assertEquals(plan, result)
+                target.query("SELECT status,peripheralId FROM pairedDevice WHERE id='b'").use {
+                    check(it.moveToFirst())
+                    assertEquals("archived", it.getString(0))
+                    check(it.isNull(1))
+                }
+                target.query("SELECT * FROM sleepSession").use { assertEquals(0, it.count) }
+                assertEquals(0L, BackupMergeRoomWriter.previewObservations(staged, live).counts.inserted)
+            }
+        }
+    }
+
+    @Test
+    fun changedLiveRowsForceNewPreviewAndRollback() {
+        database().withDb { live ->
+            database().withDb { source ->
+                val target = live.openHelper.writableDatabase
+                val staged = source.openHelper.writableDatabase
+                staged.execSQL("INSERT INTO hrSample VALUES ('a',1,71,0),('a',2,72,0)")
+                val preview = BackupMergeRoomWriter.previewObservations(staged, live)
+                target.execSQL("INSERT INTO hrSample VALUES ('a',2,82,0)")
+                try {
+                    BackupMergeRoomWriter.previewObservations(staged, live, preview, {})
+                    fail("Stale preview must roll back")
+                } catch (e: IllegalStateException) {
+                    check(e.message.orEmpty().contains("records changed"))
+                }
+                target.query("SELECT bpm FROM hrSample").use {
+                    assertEquals(1, it.count)
+                    check(it.moveToFirst())
+                    assertEquals(82, it.getInt(0))
                 }
             }
         }

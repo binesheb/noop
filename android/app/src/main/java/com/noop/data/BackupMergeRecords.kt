@@ -11,8 +11,8 @@ internal object BackupMergeRecords {
         fun insert(table: BackupMergePolicy.Table, row: Map<String, Any?>)
     }
 
-    data class Counts(val inserted: Long = 0, val duplicates: Long = 0, val conflicts: Long = 0) {
-        val processed: Long get() = inserted + duplicates + conflicts
+    data class Counts(val inserted: Long = 0, val duplicates: Long = 0, val conflicts: Long = 0, val deferred: Long = 0) {
+        val processed: Long get() = inserted + duplicates + conflicts + deferred
     }
 
     /**
