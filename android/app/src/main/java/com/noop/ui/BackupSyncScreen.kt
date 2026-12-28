@@ -477,6 +477,8 @@ private fun folderLabel(treeUri: Uri): String {
 
 
 /** Shared by the folder picker and the one-off SAF import. No transaction spans user input. */
+internal val mergeCompleted = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
+
 @Composable
 internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
     val context = LocalContext.current.applicationContext
@@ -498,7 +500,9 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
                 DataBackup.importFrom(context, uri, trusted, consent, checkCancelled = {
                     task.ensureActive()
                     if (cancel.get()) throw java.util.concurrent.CancellationException()
-                }, progress = { done, total -> progress = done to total })
+                }, progress = { done, total -> progress = done to total }).also {
+                    if (it is DataBackup.ImportResult.Merged) mergeCompleted.trySend(Unit)
+                }
             }
         } catch (e: java.util.concurrent.CancellationException) {
             if (cancel.get()) onClose() else throw e

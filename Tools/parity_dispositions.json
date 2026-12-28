@@ -690,26 +690,10 @@
     {
       "type": "platform_specific",
       "kind": "add-unpaired-function",
-      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/BackupMergeRoomWriter.kt::previewObservations/2#1",
-      "identity_sha256": "b1eb15e6ca8b98799d704d0f91744f46b59bdd0fdebeef9b9d9cab01ff60dce4",
-      "platform": "kotlin",
-      "rationale": "Android SupportSQLiteDatabase/Room transaction, cursor and ContentValues implementation for the staged local backup preview; Apple GRDB does not expose these APIs."
-    },
-    {
-      "type": "platform_specific",
-      "kind": "add-unpaired-function",
       "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/BackupMergeRoomWriter.kt::readRow/1#1",
       "identity_sha256": "b1dd08a0dab4ae04a58ac86721fd287d8d922cd1c71c3e263b24e4d03fb67d96",
       "platform": "kotlin",
       "rationale": "Android SupportSQLiteDatabase/Room transaction, cursor and ContentValues implementation for the staged local backup preview; Apple GRDB does not expose these APIs."
-    },
-    {
-      "type": "platform_specific",
-      "kind": "add-unpaired-function",
-      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/DataBackup.kt::importFrom/4#1",
-      "identity_sha256": "a227b4b8a95165de35e0631ae386bb195567ad7c066aa47b804f673ee19c4245",
-      "platform": "kotlin",
-      "rationale": "Android Storage Access Framework backup import entry point adds an Android Room observation-preview mode; Apple GRDB restoration uses a separate implementation."
     },
     {
       "type": "platform_specific",
@@ -734,6 +718,62 @@
       "identity_sha256": "b5f98912cacc98c0b81388a7be38d6a4908fa9240d2ea646bf760a2cb47e93e6",
       "platform": "kotlin",
       "rationale": "Dispatches Android Room lab records through both Room unique indexes in the local Android backup preview. Apple GRDB has a separate restore implementation."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/BackupMergeRoomWriter.kt::exists/2#1",
+      "identity_sha256": "90d1c6ea3a0af3cc0f7f50868820f7b622ca5dd80541647024c7d17a8890e85c",
+      "platform": "kotlin",
+      "rationale": "Android SupportSQLiteDatabase bound cursor checks and transaction control for Room backup relationships, conflict protection and approved merge. Apple uses GRDB."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/BackupMergeRoomWriter.kt::overlaps/2#1",
+      "identity_sha256": "e684ba1e79f49452e1c1670c25d88f1ddfcfdf50a0b05cbfe8c725fd67ae3802",
+      "platform": "kotlin",
+      "rationale": "Android SupportSQLiteDatabase bound cursor checks and transaction control for Room backup relationships, conflict protection and approved merge. Apple uses GRDB."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/BackupMergeRoomWriter.kt::permitsIncoming/3#1",
+      "identity_sha256": "5807cc5a1812f21e951e310f401487ae423c39f5d628e8444a3d80db5df9b79a",
+      "platform": "kotlin",
+      "rationale": "Android SupportSQLiteDatabase bound cursor checks and transaction control for Room backup relationships, conflict protection and approved merge. Apple uses GRDB."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/BackupMergeRoomWriter.kt::previewObservations/6#1",
+      "identity_sha256": "298c4caa5e51cc8073297cbfbe175f709c866eacfbea04d1a96dcf704ba86681",
+      "platform": "kotlin",
+      "rationale": "Android SupportSQLiteDatabase bound cursor checks and transaction control for Room backup relationships, conflict protection and approved merge. Apple uses GRDB."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/BackupMergeRoomWriter.kt::sameParent/2#1",
+      "identity_sha256": "c110e7da7b499a16f29c315805108c67d6485b58919413bd366da0658b074d1a",
+      "platform": "kotlin",
+      "rationale": "Android SupportSQLiteDatabase bound cursor checks and transaction control for Room backup relationships, conflict protection and approved merge. Apple uses GRDB."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/DataBackup.kt::importFrom/6#1",
+      "identity_sha256": "423b43b8b3825fba11d241c4d8590f366b5320726a0468b0411adb1c46e74442",
+      "platform": "kotlin",
+      "rationale": "Android Storage Access Framework stream processing and cancellation during Room backup staging. Apple GRDB uses a separate file import path."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "kotlin\u0000android/app/src/main/java/com/noop/data/DataBackup.kt::read/3#1",
+      "identity_sha256": "4d9c7b9518083f5d2e0f3bffbe946f17267c2f828b40e09c1894b6c37549f6ac",
+      "platform": "kotlin",
+      "rationale": "Android Storage Access Framework stream processing and cancellation during Room backup staging. Apple GRDB uses a separate file import path."
     }
   ]
 }

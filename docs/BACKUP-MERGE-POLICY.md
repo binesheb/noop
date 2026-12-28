@@ -1,15 +1,13 @@
 # FR-021 Android backup merge: implementation contract
 
 Refs #67, #65. Base: `2c3142cf1da427dcbbe8bbff73508cc0a0abfad8` (Room schema 43).
-This is an in-progress implementation, **not a release-ready restore**. The observation preview is now connected to both
-Android import paths; the apply step is deliberately not enabled. Do not merge or publish this draft alone.
+Both Android import routes offer a preview followed by explicit merge confirmation. This is a
+release candidate under test. Historical checkpoints below describe earlier revisions.
 
 ## Root cause
 
-`DataBackup.importFrom` currently closes the Room singleton, copies the backup over the live file,
-drops sidecars and reapplies backup preferences. Both Settings and Backup & Sync use this method.
-This loses records collected after the backup; a stale DAO can also break strap offload after
-closing Room (the already documented #57 failure). Existing large-archive validation must remain.
+The previous Android importer closed Room, replaced the live database, dropped its sidecars
+and reapplied older settings. That lost newer records and left strap offload holding stale DAOs.
 
 ## Record identity
 
@@ -30,23 +28,27 @@ INSERT OR REPLACE.
 | Linked records | liftProgramItem, liftSession, liftSet | Resolve parent identity and matching device before insert; a collided surrogate ID cannot be used as the child's parent. Reject/report ambiguous references, never orphan a set. |
 | Derived cache | dailyMetric, metricSeries, scoreInputProvenance | Keep current observations/derived results; distinguish imported-only inputs from computed caches. Recompute affected periods through existing analytics; do not blindly copy a score and its provenance independently. |
 
-## Remaining integration and validation gates
+## Android merge and recovery
 
-- Validate and migrate a private staged copy to the current Room schema without destructive fallback;
-  never execute a backup-defined trigger/view as live SQL. Reject unsupported/newer/foreign schema.
-- Generate an actual preview using the policy and specialized roles. Recheck conflicts inside the
-  final writer transaction; serialize against ongoing Room writes and do not close live DAOs.
-- Produce a validated consistent safety snapshot without dropping active WAL writes, reserve disk
-  space, transactionally apply the exact approved policy, preserve current prefs/pairing, and
-  invalidate/recompute affected derived periods. No destructive fallback on failure.
-- Integrate both UI routes with explicit merge choice, measured stage/count progress, safe cancel
-  and final report. Any replace option needs separate informed destructive confirmation and writer
-  coordination; do not quietly route users to the old replacement.
-- Test actual Room migration, overlapping/duplicate records, alternate-key and linked-row conflicts,
-  tombstones, Oura fuzzy duplicates, current preferences, concurrent writes, rollback, process death,
-  storage failures and repeated import. Android build/CI and signed APK verification are mandatory.
-- Apple GRDB import is outside this Android implementation; existing foreign-origin rejection and
-  backup format remain unchanged. No Apple merge capability or device verification is claimed.
+1. Stage the selected SQLite or ZIP payload privately, enforce size and disk limits, check origin,
+   supported schema objects and integrity, then run Room migrations on the private copy. Discard
+   archived settings. Apple GRDB databases remain unsupported.
+2. Count source rows and run the same writer used by Apply. Preview always rolls the transaction
+   back before asking for consent. Show inserted, duplicate, conflicting and deferred row counts.
+   Defer unfinished live sessions, computed series and provenance. Historical pairings are archived
+   without peripheral identifiers. Current preferences and connections remain in place.
+3. Recheck the extracted database digest, checkpoint the live WAL and acquire the Room writer lock.
+   Stop if another commit has populated the WAL. Sync and check the safety copy before renaming
+   it to `noBackupFilesDir/before-merge.sqlite`. This private snapshot is replaced on the next
+   snapshot attempt that passes verification. It is not an automatic rollback over newer data.
+4. Reclassify inside one transaction. Abort on changed counts, cancellation, failed integrity
+   checks or write failures. Release the writer before normal strap writes resume. A committed
+   merge leaves a private rescore marker. The app wakes the existing analysis loop and requests
+   its 4,000-day history window, preserving unscored days. A later launch retries pending work.
+   A crash before commit can cause a harmless extra rescore. Older raw history remains stored.
+5. Verify migration, overlapping and repeated imports, linked conflicts, tombstones, current
+   preferences, concurrent writes, process interruption, low storage, CI and signed APK before
+   release. Owner hardware validation is tracked separately. No Apple verification is claimed.
 
 ## Evidence at this checkpoint
 

@@ -198,4 +198,144 @@ class BackupMergeRoomWriterTest {
             }
         }
     }
+
+    @Test
+    fun conflictingWorkoutCannotAdoptBackupLiftSessionOrSets() {
+        database().withDb { live ->
+            database().withDb { source ->
+                val target = live.openHelper.writableDatabase
+                val staged = source.openHelper.writableDatabase
+                val prefix = "INSERT INTO workout(deviceId,startTs,endTs,sport,source) VALUES "
+                target.execSQL(prefix + "('a',1,9,'lift','manual')")
+                staged.execSQL(prefix + "('a',1,8,'lift','manual'),('a',10,20,'lift','manual')")
+                staged.execSQL("INSERT INTO liftSession(id,deviceId,startTs,endTs,sport) VALUES ('bad','a',1,8,'lift'),('good','a',10,20,'lift')")
+                staged.execSQL("INSERT INTO liftSet(id,deviceId,sessionId,ord,exercise,setIndex,isWarmup) VALUES ('1','a','bad',0,'press',0,0),('2','a','good',0,'press',0,0)")
+                val plan = BackupMergeRoomWriter.previewObservations(staged, live)
+                assertEquals(BackupMergeRecords.Counts(3,0,3), plan.counts)
+                BackupMergeRoomWriter.previewObservations(staged, live, plan, {})
+                target.query("SELECT sessionId FROM liftSet").use {
+                    assertEquals(1, it.count)
+                    check(it.moveToFirst())
+                    assertEquals("good", it.getString(0))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun fileImportSnapshotsCurrentDataKeepsLiveHandleAndQueuesScoring() {
+        val app = RuntimeEnvironment.getApplication()
+        val executor = java.util.concurrent.Executors.newSingleThreadExecutor()
+        try {
+            executor.submit(Runnable {
+                val name = "old-history.sqlite"
+                val archive = app.getDatabasePath(name)
+                try {
+                    Room.databaseBuilder(app, WhoopDatabase::class.java, name).build().withDb { source ->
+                        source.openHelper.writableDatabase.execSQL("INSERT INTO hrSample VALUES ('a',1,71,0)")
+                    }
+                    // Recreate the last pre-Oura schema on disk. Migration must run only on the copy.
+                    android.database.sqlite.SQLiteDatabase.openDatabase(archive.path, null,
+                        android.database.sqlite.SQLiteDatabase.OPEN_READWRITE).use { old ->
+                        old.execSQL("DROP TABLE ouraMetSample")
+                        old.version = 42
+                    }
+                    val zip = java.io.File(app.cacheDir, "old.noopbak")
+                    java.util.zip.ZipOutputStream(zip.outputStream()).use { out ->
+                        out.putNextEntry(java.util.zip.ZipEntry("noop-backup.sqlite"))
+                        archive.inputStream().use { it.copyTo(out) }
+                        out.closeEntry()
+                        out.putNextEntry(java.util.zip.ZipEntry("settings.json"))
+                        out.write("""{"units.system":"imperial"}""".toByteArray())
+                        out.closeEntry()
+                    }
+                    val uri = android.net.Uri.fromFile(zip)
+                    val prefs = com.noop.ui.NoopPrefs.of(app)
+                    check(prefs.edit().putString(com.noop.ui.NoopPrefs.KEY_UNIT_SYSTEM, "metric").commit())
+                    val live = WhoopDatabase.get(app)
+                    val db = live.openHelper.writableDatabase
+                    db.execSQL("INSERT INTO hrSample VALUES ('a',2,72,0)")
+                    val plan = DataBackup.importFrom(app, uri)
+                    check(plan is DataBackup.ImportResult.MergePreview) { plan.toString() }
+                    assertEquals(1L, plan.report.counts.inserted)
+                    db.query("SELECT * FROM hrSample").use { assertEquals(1, it.count) }
+                    val applied = DataBackup.importFrom(app, uri, approval = plan)
+                    check(applied is DataBackup.ImportResult.Merged) { applied.toString() }
+                    check(live === WhoopDatabase.get(app))
+                    assertEquals("metric", prefs.getString(com.noop.ui.NoopPrefs.KEY_UNIT_SYSTEM, null))
+                    val replay = DataBackup.importFrom(app, android.net.Uri.fromFile(archive))
+                    check(replay is DataBackup.ImportResult.MergePreview) { replay.toString() }
+                    assertEquals(0L, replay.report.counts.inserted)
+                    assertEquals(1L, replay.report.counts.duplicates)
+                    db.query("SELECT * FROM hrSample").use { assertEquals(2, it.count) }
+                    val snapshot = java.io.File(app.noBackupFilesDir, "before-merge.sqlite")
+                    android.database.sqlite.SQLiteDatabase.openDatabase(snapshot.path, null,
+                        android.database.sqlite.SQLiteDatabase.OPEN_READONLY).use { saved ->
+                        saved.rawQuery("SELECT bpm FROM hrSample", null).use {
+                            assertEquals(1, it.count)
+                            check(it.moveToFirst())
+                            assertEquals(72, it.getInt(0))
+                        }
+                    }
+                    check(app.noBackupFilesDir.listFiles().orEmpty().any { it.name.startsWith("merge-rescore-") })
+                    check(!java.io.File(app.cacheDir, "import-extract.sqlite").exists())
+                } finally {
+                    WhoopDatabase.close()
+                    app.deleteDatabase(name)
+                    app.deleteDatabase(WhoopDatabase.DB_NAME)
+                }
+            }).get(60, java.util.concurrent.TimeUnit.SECONDS)
+        } finally {
+            executor.shutdownNow()
+        }
+    }
+
+    @Test
+    fun interruptedApplyRollsBackOnReopenAndWaitingSyncKeepsItsWrite() {
+        val app = RuntimeEnvironment.getApplication()
+        val name = "interrupted-merge.sqlite"
+        val sync = java.util.concurrent.Executors.newSingleThreadExecutor()
+        val started = java.util.concurrent.CountDownLatch(1)
+        try {
+            database().withDb { source ->
+                val staged = source.openHelper.writableDatabase
+                staged.execSQL("INSERT INTO hrSample VALUES ('a',1,71,0),('a',2,72,0)")
+                Room.databaseBuilder(app, WhoopDatabase::class.java, name)
+                    .allowMainThreadQueries().build().withDb { live ->
+                        val target = live.openHelper.writableDatabase
+                        target.execSQL("INSERT INTO hrSample VALUES ('a',3,73,0)")
+                        val plan = BackupMergeRoomWriter.previewObservations(staged, live)
+                        var pending: java.util.concurrent.Future<*>? = null
+                        try {
+                            BackupMergeRoomWriter.previewObservations(staged, live, plan, {}, progress = { n, _ ->
+                                if (n == 1L) {
+                                    pending = sync.submit(Runnable {
+                                        started.countDown()
+                                        target.execSQL("INSERT INTO hrSample VALUES ('a',4,74,0)")
+                                    })
+                                    check(started.await(5, java.util.concurrent.TimeUnit.SECONDS))
+                                    throw java.util.concurrent.CancellationException()
+                                }
+                            })
+                            fail("Expected interruption after a provisional insert")
+                        } catch (_: java.util.concurrent.CancellationException) {
+                            checkNotNull(pending).get(10, java.util.concurrent.TimeUnit.SECONDS)
+                        }
+                    }
+                Room.databaseBuilder(app, WhoopDatabase::class.java, name)
+                    .allowMainThreadQueries().build().withDb { reopened ->
+                        reopened.openHelper.writableDatabase.query("SELECT bpm FROM hrSample ORDER BY ts").use {
+                            assertEquals(2, it.count)
+                            check(it.moveToFirst())
+                            assertEquals(73, it.getInt(0))
+                            check(it.moveToNext())
+                            assertEquals(74, it.getInt(0))
+                        }
+                    }
+            }
+        } finally {
+            sync.shutdownNow()
+            app.deleteDatabase(name)
+        }
+    }
 }

@@ -222,7 +222,16 @@ internal class BackupMergeRoomWriter(
             "liftProgramItem" -> sameParent("liftProgram", row["programId"]) &&
                 !exists("SELECT 1 FROM liftProgramItem WHERE programId = ? AND ord = ?", row["programId"], row["ord"])
             "liftSession" -> (row["programId"] == null || sameParent("liftProgram", row["programId"])) &&
-                exists("SELECT 1 FROM workout WHERE deviceId = ? AND startTs = ? AND sport = ?", device, start, row["sport"])
+                run {
+                    val lookup = SimpleSQLiteQuery(
+                        "SELECT * FROM workout WHERE deviceId = ? AND startTs = ? AND sport = ?",
+                        arrayOf(device, start, row["sport"]),
+                    )
+                    val old = source.query(lookup).use { if (it.moveToFirst()) readRow(it) else null }
+                    val current = live.query(lookup).use { if (it.moveToFirst()) readRow(it) else null }
+                    old != null && current != null &&
+                        BackupMergePolicy.classify(old, listOf(current)) == BackupMergePolicy.Decision.DUPLICATE
+                }
             "liftSet" -> sameParent("liftSession", row["sessionId"]) &&
                 !exists("SELECT 1 FROM liftSet WHERE sessionId = ? AND ord = ?", row["sessionId"], row["ord"])
             "dayOwnership" -> exists("SELECT 1 FROM pairedDevice WHERE id = ?", device)
