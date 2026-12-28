@@ -14,10 +14,10 @@
 | 05 | FR-005 Large backup import | P0 | Approved | Released v12.1.9; owner confirmed restore succeeded | Completed size-only repair; merge is separate |
 | 05B | FR-005B Shared restoration progress (#65) | P1 | Approved | Pending; coordinate shared progress with FR-021; remaining stand-alone scope tracked separately | 05 |
 | 08M | FR-021 / NOOP-BAK-MERGE-001 Intelligent Backup Merge (#67) | P0 | Approved | Source audit started; implementation/CI/release pending; target v12.1.10 | 05; before 03/04 |
-| 06 | FR-006 Early values/calibration | P1 | Requested; detailed implementation approval pending | Metric inventory pending | Analytics validation |
+| 06 | FR-006 Early values/calibration | P1 | Approved; queued after FR-004 | Metric inventory pending | Analytics validation |
 | 07 | FR-007 Usability | P1 | Requested; standalone remediation approval pending | Cross-cutting acceptance gate now; full audit pending | All features |
 
-P0 = data integrity/release blocker; P1 = important product improvement; P2 = optional enhancement. Approved sequence FR-021 (target v12.1.10), FR-003 native updater (target v12.1.11), then FR-004 (target v12.1.12). Issue #65 shared restore progress is approved; align the overlapping merge progress, track any remaining independent increment separately. ENG-001 (#66) remains approved and separate. Do not infer permission to change unrelated functionality. Version targets are assigned at release planning, not reserved here; use repository version policy.
+P0 = data integrity/release blocker; P1 = important product improvement; P2 = optional enhancement. Approved sequence FR-021 (target v12.1.10), FR-003 native updater (target v12.1.11), then FR-004 (target v12.1.12), then FR-006 (target v12.1.13). Issue #65 shared restore progress is approved; align the overlapping merge progress, track any remaining independent increment separately. ENG-001 (#66) remains approved and separate. Do not infer permission to change unrelated functionality. Version targets are assigned at release planning, not reserved here; use repository version policy.
 
 ## 2. FR-001 / FR-002 — completed layout changes
 
@@ -90,7 +90,7 @@ Reported symptom: import fails for approximately 400 MB backup. Format, compress
 
 Goal: show meaningful available values without waiting unnecessarily for multiple days; never fabricate health measurements or hide uncertainty.
 
-Owner request [#68](https://github.com/binesheb/noop/issues/68): display actual live and dated overnight measurements during calibration, with a clear trend/collection notice and real valid-night progress. Source `860de9dd` confirms 4 valid nights for provisional recovery and 14 for established baseline. Preserve scoring gates; do not fabricate recovery scores or treat stale or unsupported values as live. Some vitals are already independently surfaced; audit actual gaps. Standalone implementation approval pending; FR-021 → FR-003 → FR-004 unchanged.
+Owner request [#68](https://github.com/binesheb/noop/issues/68): display actual live and dated overnight measurements during calibration, with a clear trend/collection notice and real valid-night progress. Source `860de9dd` confirms 4 valid nights for provisional recovery and 14 for established baseline. Preserve scoring gates; do not fabricate recovery scores or treat stale or unsupported values as live. Some vitals are already independently surfaced; audit actual gaps. Owner approved 2026-12-28; queued after FR-021 → FR-003 → FR-004. Target v12.1.13, provisional.
 
 - [ ] Inventory each metric, source, minimum sample count, baseline window, current withholding rule and UI surfaces; distinguish raw measurements from derived scores.
 - [ ] For each metric document whether provisional calculation is scientifically defensible; retain genuine minimum evidence requirements.
