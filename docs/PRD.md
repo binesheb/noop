@@ -104,3 +104,52 @@ Approval: [#68](https://github.com/binesheb/noop/issues/68#issuecomment-81516124
 - [ ] Audit metric-specific baseline eligibility and UI gating; remove unnecessary display waits without weakening recovery scoring.
 - [ ] Test zero history, first valid observations, 2–3/4/14 valid nights, sparse/invalid data, historical imports, source changes and recalculation.
 - [ ] Verify Android exact-head CI, signed APK, immutable release and downloaded checksum; disclose physical and Apple validation limits. One functional release only; do not bundle unfinished backup merge.
+
+## NOOP-R001 — single-change delivery governance (2026-12-29)
+
+Owner approval: "Proceed" for the R001 documentation checkpoint and mandatory PRD synchronization. Tracking [#71](https://github.com/binesheb/noop/issues/71); approved baseline `a2ce09a6527b2729a96ea15ad6fe4751b9f52158`. This authorization does not initiate any other application change. Prior UX direction approvals are preserved; fresh isolated execution approval is required for each release candidate.
+
+- **NOOP-GOV-001 — one change, one release:** One bounded functional change (including UI, defect, performance or feature) per separately versioned release, at most one card relocation per change; no bulk redesign. Existing functionality, user data, saved layout, preferences, local-first privacy and upstream attribution must survive. Maintain the existing Liquid Metal theme. Android-first release policy and immutable publication remain in force. Documentation-only checkpoints do not produce APKs or consume an application version.
+- **NOOP-GOV-002 — Approve / Reject / Hold on latest main:** Before any implementation, inspect the exact current main SHA, related source/tests, PRs/issues and prerequisites. Present one change ID, evidence of need, scope and exclusions, dependencies, priority, risk, exact acceptance checks, proposed version and source SHA. Record owner decision (Approve / Reject / Hold); rejection/hold causes no implementation. Reconcile and seek fresh approval if main changed materially, scope changed or a newer blocker affects acceptance. Direction or bulk roadmap approval is not authorization to bundle release candidates. Direct main only unless separately authorized or required by existing guarded release workflow. No force push or bypass of required checks.
+- **NOOP-GOV-003 — mandatory PRD synchronization:** Update PRD in every implementation change, including bug fixes and UI refinements; record change ID, decision, exact base, requirement/acceptance, affected behavior and compatibility, tests/results, version and trace links. Use a same-commit requirements/acceptance record and subsequent evidence-only update for actual results. Synchronize feature register, engineering findings/checklist, PR/issue ledger, relevant docs and release notes. For pure docs/maintenance record PRD delta or explicit no behavior change rationale, no artificial release.
+
+Release gates: exact candidate checks and applicable hardware evidence; do not conflate source/CI/release/device states. Verify actual downloaded signed Android APK, package/version/certificate/digest, immutable tag and links, preserve existing versions. Distinguish Android staging signing from production signing and Apple limits. Fix failures within approved scope or report blocker, never weaken checks. Gate future work on the previous downloadable release and any unresolved critical in-scope failure. See [feature execution register](FEATURE-ROADMAP.md#noop-r001--prioritized-single-change-ux-register), [engineering roadmap](IMPLEMENTATION-ROADMAP.md), [traceability ledger](PR-ISSUE-TRACEABILITY.md) and [validation protocol](VALIDATION_PROTOCOL.md).
+
+### UX product acceptance register
+
+These are approved directions and proposed independent implementation candidates, not delivered features. The register adds requirements without replacing FR-001–FR-022 or existing source behavior. First inspect whether functionality already exists; verify or propose only its precise gap. No new diagnostic/medical claims, unsupported device commands, external telemetry, fake measurements, or exact reproduction of proprietary interfaces.
+
+| Requirement | Intent | Release candidates | Acceptance principle |
+|---|---|---|---|
+| NOOP-UX-001 | Haptic alert intelligence | R022–R027 | Explain the latest confirmed reason, history and uncertainty; distinguish requested from confirmed vibration. Never invent device-side causes. |
+| NOOP-UX-002 | Feature discoverability | R044 | Inventory hidden functionality; move or expose only one feature per increment, retain all access paths until equivalent discoverability is proven. |
+| NOOP-UX-003 | Unified information-first UI | R008, R028–R038, R044 | One card or bounded surface per release; lead with meaning, value, units, age, action and detail; preserve Liquid Metal design and existing functionality. |
+| NOOP-UX-004 | Live heart pulse | R009–R013, R067–R069 | Pulse Halo default design candidate with user-selectable alternatives; validated live HR drives cadence; R-R only when trustworthy; no fabricated ECG. |
+| NOOP-UX-005 | Health card clarity | R028–R038 | One metric card per release; explain meaning, value, trend, age, source and appropriate limitations. |
+| NOOP-UX-006 | Progressive detail | R041 | Keep headline visible; expandable detail preserves existing actions and accessibility. |
+| NOOP-UX-007 | Card personalization | R045–R046 | Persist visibility/order and preserve existing layouts; change one card at a time. |
+| NOOP-UX-008 | Data freshness | R005 | Show observation age, live/stale/history states, source and last sync distinctly. |
+| NOOP-UX-009 | Date navigation | R040 | One consistent accessible date selector; correct calendar day and timezone, no silent date reset. |
+| NOOP-UX-010 | Feature search | R039 | Find existing screens and actions including hidden features; local search; no network dependence. |
+| NOOP-UX-011 | Health timeline | R054 | Chronological local events with source, date and data gaps; no duplicate events. |
+| NOOP-UX-012 | Compact and focus views | R048–R049 | Optional density/focus choices with persistent preferences and unchanged feature access. |
+| NOOP-UX-013 | Context-aware information | R050–R053 | Optional time-of-day prioritization by daypart; do not unexpectedly reorder saved layouts. |
+| NOOP-UX-014 | Battery intelligence | R019–R021 | Observed history, qualified ETA and lifetime estimates only when data supports them; distinguish unknown. |
+| NOOP-UX-015 | Connection and synchronization | R003–R004 | Distinct connection and sync states, meaningful progress, timestamp, error and recovery action. |
+| NOOP-UX-016 | Interactive charts | R042 | Accessible selection, value/unit/time/source, empty and partial states; do not change underlying calculation. |
+| NOOP-UX-017 | Data quality and completeness | R006–R007 | Separate unavailable/unsupported/stale/preliminary/estimated/measured; no missing data shown as zero. |
+| NOOP-UX-018 | Contextual sheets | R043 | Progressive disclosure without losing prior screen state or hiding necessary actions. |
+| NOOP-UX-019 | Home-screen widgets | R062–R064 | One widget per release, consistent data freshness and privacy controls. |
+| NOOP-UX-020 | Lock-screen live HR | R065 | Opt-in supported platform surface with explicit permissions, private defaults, stale state and stop control. |
+| NOOP-UX-021 | Workout focus | R055 | Existing workout features preserved; actionable workout state without unrelated card relocation. |
+| NOOP-UX-022 | Notification centre | R056 | Local explainable alert history and controls; preserve prior notification/haptic privacy and permissions. |
+| NOOP-UX-023 | One-handed use | R059 | Reachability of essential actions in one bounded surface; no hidden feature or accessibility regression. |
+| NOOP-UX-024 | AMOLED option | R058 | Optional true-black variant within Liquid Metal design tokens; accessible contrast and saved choice. |
+| NOOP-UX-025 | Privacy mode | R057 | Opt-in masking of sensitive values in supported views; explicit status and easy reversal. |
+| NOOP-UX-026 | Onboarding clarity | R066 | Explain permissions, capabilities and first actions without mandatory account/cloud or removed options. |
+| NOOP-UX-027 | Layout reset | R047 | Confirm explicit reset to current defaults; no data deletion or unintended configuration loss. |
+| NOOP-UX-028 | Foldables and tablets | R060–R061 | Audit existing pane layouts; independent adaptive releases; preserve saved pane/card state and accessibility. |
+| NOOP-UX-029 | Charging animation | R014–R018, R070–R072 | Energy Halo and fluidic green fill, actual battery percentage, verified charging status, user-selectable theme-aligned effects, reduced-motion and static mode. |
+
+All UX changes: existing functionality and accessibility (screen reader, large type, contrast, touch targets, localization, reduced motion) are required. Never rely on colour alone. Motion stays theme-aligned, finite or lifecycle-bound, power-conscious and optional where appropriate; no perpetual animation for missing/stale data. Live HR pacing is an illustrative visual unless verified individual beat timing is available. Battery state is observed, not guessed. Research comparisons inform distinct design; they do not establish clinical validity, device feature availability, or licensing permission.
+

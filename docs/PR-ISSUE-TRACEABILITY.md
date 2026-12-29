@@ -6,7 +6,7 @@ Date: 2026-12-28. Fork: binesheb/noop. Baseline main: `6c4fae7715ca6684cbfc0ea94
 
 See [PRD.md](PRD.md#mandatory-pr--issue--prd-traceability). Maintain a complete paginated inventory; investigate all open/new/changed entries and revalidate historical entries when their evidence changes. The initial historical mapping below is metadata triage only, not diff/test verification. Upstream inventory and prior dispositions must be reconciled separately (AUD-026). No new product work approved by this inventory.
 
-## Current open items and required action
+## Historical open items at 2026-12-28 intake
 
 | Item | PRD / disposition | Next action |
 |---|---|---|
@@ -95,7 +95,7 @@ All five pre-existing open items were read including complete issue descriptions
 | [#63](https://github.com/binesheb/noop/pull/63) — fix(oura): ask for the services again when a restored link is repeated | Merged | AUD-026 / experimental Oura |
 | [#64](https://github.com/binesheb/noop/pull/64) — Fix Android large backup restore blocked by size-only refusal | Merged | FR-005 |
 
-## Release gates
+## Historical release gates (v12.1.9 intake)
 
 - v12.1.9 owner-confirmed size-only restore. Backup merge is not implemented. #63 was merged after the published tag, so do not infer its release or Apple verification.
 - FR-008 is already imported sleep efficiency (proposed); preserve it. The conversational backup-merge FR-008 approval is recorded as FR-021, not a new requirement or changed approval.
@@ -118,3 +118,22 @@ Issue [#70](https://github.com/binesheb/noop/issues/70), [owner approval](https:
 - Downloaded APK SHA-256 `9543205eb2599f0e02851d0b3092a50eca5b5bbf2fa3ecbcee8918771d2586e1`. Publish job 161798849510 confirmed the downloaded bytes, stable publication and tag.
 - PR head `2cc44b4097b6b5f616564d8cc3befb1b76c5663a` passed Android 52309882212, Tools 52309882215, parity 52309882206, hygiene 52309882197 and localization 52309882237. CodeQL 52309882267 failed at workflow level because Swift was cancelled. Java/Kotlin, Python and Actions passed.
 - Tests include file-backed migration, preserved preferences, final snapshot reopen, repeated preview, linked records and interrupted apply with concurrent sync. Linux SQLite process-kill and storage tests are separate from Android hardware tests. Owner upgrade, real backup and strap replay remain unverified. Apple builds were queued separately. No Apple merge support is claimed.
+
+## 2026-12-29 — R001 inventory and decisions
+
+Approved main baseline `a2ce09a6527b2729a96ea15ad6fe4751b9f52158`. New tracking issue [#71](https://github.com/binesheb/noop/issues/71). At intake, 61 fork PRs (51 merged, 8 closed unmerged, 2 open) and 8 standalone issues (6 open, 2 closed); after creating #71, 9 standalone issues (7 open, 2 closed). All returned records enumerated, issue entries deduplicated; open issue bodies/comment timelines and open PR file lists reviewed. These are metadata and scope reconciliations, not full implementation/CI/upstream audits. Earlier sections are historical checkpoints.
+
+| Open report / pull request | Current status and evidence | Next action / disposition |
+|---|---|---|
+| [#54](https://github.com/binesheb/noop/issues/54) | FR-003 / NOOP-UPD-001 approved direction; native updater pending | Reinspect current updater and present exact latest-main scope; target v12.1.11 subject to checks. |
+| [#65](https://github.com/binesheb/noop/issues/65) | FR-005B approved; shared merge progress delivered in #69; independent remaining scope unverified | Reconcile source, progress and ETA acceptance separately; retain open. |
+| [#66](https://github.com/binesheb/noop/issues/66) | ENG-001 approved; AUD-010/013/026 unresolved | Separate parity governance assessment; do not weaken gates. |
+| [#67](https://github.com/binesheb/noop/issues/67) | FR-021 delivered Android v12.1.10; download verified in earlier release record; physical upgrade/merge pending | Retain open for owner hardware validation and any evidence-based residual defect. |
+| [#68](https://github.com/binesheb/noop/issues/68) | FR-006 approved including adaptive calibration refinement | Keep queued after updater and workout discovery; verify eligibility and recovery thresholds. |
+| [#70](https://github.com/binesheb/noop/issues/70) | FR-022 approved by owner comment despite earlier pending wording | Separate A–H increments; no verified new compatibility or reserved version. |
+| [#71](https://github.com/binesheb/noop/issues/71) | NOOP-R001 / GOV-001–003 approved documentation scope | Verify exact main, files, register and preserved release; record completion evidence for maintainer disposition. |
+| [PR #57](https://github.com/binesheb/noop/pull/57) | Open draft historical v12.1.6 notes; one release-notes file | Hold until reconciled with actual published notes and PR #59; no stale merge or asset rewrite. |
+| [PR #60](https://github.com/binesheb/noop/pull/60) | Open draft diagnostic-only installer job | Hold unmerged; review historical results and current relevance before any separate disposition. |
+
+[PR #69](https://github.com/binesheb/noop/pull/69) is merged (FR-021). Historical inventory includes #11 and #45 closed; no reopening/closing other items or merging drafts in R001. Exact-head source/diff, upstream review and technical disposition remain required for each affected item before implementation. Preserve prior release evidence, including Swift CodeQL cancellation and unverified physical-device/Apple behavior. No application version change or new artifact in R001. New UX requirements and candidates are traced to [PRD](PRD.md#noop-r001--single-change-delivery-governance-2026-12-29) and [feature register](FEATURE-ROADMAP.md#noop-r001--prioritized-single-change-ux-register). Create/reuse a scoped issue for each approved implementation, and add precise test evidence before maintainer closure.
+

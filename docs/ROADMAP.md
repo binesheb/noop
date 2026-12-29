@@ -7,7 +7,9 @@
 
 This roadmap distinguishes implemented source changes from work that still requires a release, CI evidence, or physical-device validation. A checked item is not a claim of a published or device-verified release.
 
-## Current status
+## Current status (historical 20 December baseline)
+
+For current execution decisions, see the [canonical implementation roadmap](IMPLEMENTATION-ROADMAP.md), [single-change feature register](FEATURE-ROADMAP.md#noop-r001--prioritized-single-change-ux-register), [PRD](PRD.md#noop-r001--single-change-delivery-governance-2026-12-29), and [PR/issue ledger](PR-ISSUE-TRACEABILITY.md). As of the 29 December R001 checkpoint, Android v12.1.10 is published and download verified per the release ledger; hardware confirmation is pending. The older milestones and blockers below are historical, not a current release gate. Each new functional change requires individual latest-main approval, PRD synchronization and a separately verified release; pure documentation checkpoints do not consume app versions.
 
 - [x] Independent GitHub repository and fork identity documented.
 - [x] Android and Apple in-app update endpoints target `binesheb/noop`.

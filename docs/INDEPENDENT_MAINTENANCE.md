@@ -21,29 +21,21 @@ This repository is an independently maintained distribution of [NOOP](https://gi
 
 ## Release status and policy
 
-As verified on 2026-12-27, the latest [published fork release is v12.1.5](https://github.com/binesheb/noop/releases/tag/v12.1.5). Android `versionName` and Apple `MARKETING_VERSION` both identify as 12.1.5. Publication is Android-only under the one-time authorization recorded in commit `bd465b05fb8ad2d1aea1ef3c99d2d13152770977`: the sole asset is `NOOP-android-v12.1.5.apk`, a fork test-signed staging package (`com.noop.whoop.staging`), not a production-signed APK. Apple builds and physical-device validation remain pending; the AltStore source was unchanged. This exception does not waive future release gates.
+As of the 2026-12-29 R001 checkpoint, the latest [published fork release is v12.1.10](https://github.com/binesheb/noop/releases/tag/v12.1.10). See the [release verification record](PR-ISSUE-TRACEABILITY.md#android-v12110-release-verification) for source tag, prior test and downloaded asset evidence. The Android artifact is the fork test-signed staging package (`com.noop.whoop.staging`), not a production-signed APK. Physical-device upgrade and backup merge remain pending; Apple artifacts and device verification are separate and must never be inferred from Android publication.
 
-Historical release v12.1.1 (2026-12-20, commit `9dc97ae4fe1a389b3e97f2ba1a5c37b8bf31ae8e`) included Android, macOS and unsigned iOS artifacts after successful workflow jobs.
-
-These are CI-built release artifacts, not yet verified on physical devices. Do not describe installation, runtime behavior, signing, notarization or update discovery as device-verified until the corresponding smoke tests have been completed.
+Historical release v12.1.5 (2026-12-27, one-time authorization in commit `bd465b05fb8ad2d1aea1ef3c99d2d13152770977`) was Android-only; v12.1.1 (2026-12-20, commit `9dc97ae4fe1a389b3e97f2ba1a5c37b8bf31ae8e`) included Android, macOS and unsigned iOS artifacts after successful workflow jobs. They are historical, not the latest release.
 
 ## Release checklist
 
-The repository is the authoritative record: [PRD](PRD.md), [implementation roadmap and pending checklist](IMPLEMENTATION-ROADMAP.md), [contributor register](../CONTRIBUTORS.md), versioned release notes and actual published artifacts must agree. Record exact release SHA, evidence and explicit exceptions; acknowledge verified contributors before publication. Source version alone does not prove binary availability.
+The repository is authoritative: [PRD](PRD.md), [feature register](FEATURE-ROADMAP.md), [implementation roadmap](IMPLEMENTATION-ROADMAP.md), [traceability ledger](PR-ISSUE-TRACEABILITY.md), [contributor register](../CONTRIBUTORS.md), versioned release notes and actual published artifacts must agree. Follow [NOOP-GOV-001–003](PRD.md#noop-r001--single-change-delivery-governance-2026-12-29). The existing Android-first guarded release policy permits Android publication without waiting for unavailable Apple runners, but never waives required Android checks or permits claiming unpublished platform artifacts. Documentation-only checkpoints do not require an application release.
 
-1. Confirm `main` is the intended source snapshot and record its commit.
-2. Confirm Android `versionName` and Apple `MARKETING_VERSION` agree.
-3. Prepare `docs/releases/vX.Y.Z.md` with valid YAML front matter and localized in-app title strings.
-4. Run **Actions → Release build (fork)** on `main`, selecting the intended bump or explicit version.
-5. Confirm the bump job generated the changelog in both platform source files and updated both app version constants.
-6. Verify the Android, macOS, iOS and AltStore jobs. A missing IPA, missing manifest update or failed manifest push is a release failure.
-7. Verify the published release is not a prerelease and contains:
-   - `NOOP-android-vX.Y.Z.apk`
-   - `NOOP-macos-vX.Y.Z.zip`
-   - `NOOP-ios-unsigned-vX.Y.Z.ipa`
-8. Verify the AltStore source points to the fork and its newest version points to the fork's IPA asset.
-9. Verify the tag, source version, release notes, changelog entries and manifest agree.
-10. Smoke-test installation and update discovery on suitable hardware before describing a platform as device-verified. Back up iOS app data before replacing an existing production-bundle installation.
+1. Confirm exact latest `main` and record the single approved scope, issue and base commit. Recheck version and existing tags.
+2. Update PRD, roadmaps, checklist and issue in the same change; prepare `docs/releases/vX.Y.Z.md` for the application increment with valid front matter and localized in-app title strings. Preserve prior release notes and versions.
+3. Use the existing guarded **Release build (fork)** workflow (main push selects checked-in release notes or authorized manual dispatch) and verify intended version and generated changelogs across platform version constants.
+4. Run exact-candidate required Android, Tools, parity, hygiene, localization and relevant security checks; resolve actual failures without weakening guards.
+5. Verify Android signed staging APK package/version/certificate, downloaded SHA-256, source tag and immutable published asset. Confirm the release is not a prerelease. Verify macOS/iOS/AltStore jobs and artifacts separately when published; never claim absent artifacts or update an Apple manifest to a missing IPA. Apple release limits must be recorded.
+6. Confirm release metadata, notes, changelogs, source tag and actual assets agree; preserve previous artifacts. Record release URL, download, digest, commit, checks and limitations in the traceability ledger and PRD/release record.
+7. Smoke-test installation and update discovery on appropriate hardware before describing a platform as device-verified. Back up iOS app data before replacing an existing production-bundle installation. Do not treat publication as physical-device confirmation.
 
 ## Maintenance principles
 

@@ -1,7 +1,7 @@
 # NOOP — living feature roadmap
 
 **Authority:** independent binesheb/noop product backlog; not upstream policy. Engineering/security audit remains in [IMPLEMENTATION-ROADMAP.md](IMPLEMENTATION-ROADMAP.md); normative requirements in [PRD.md](PRD.md). Preserve upstream attribution and license.
-**Reviewed:** 2026-12-28; baseline main `6c4fae7715ca6684cbfc0ea94c658f1ad9f91457`; latest public release [v12.1.9](https://github.com/binesheb/noop/releases/tag/v12.1.9). Owner confirmed successful backup restoration on Android v12.1.9. No new feature implementation is claimed by this checkpoint.
+**Reviewed:** 2026-12-29; R001 baseline main `a2ce09a6527b2729a96ea15ad6fe4751b9f52158`; latest public release [v12.1.10](https://github.com/binesheb/noop/releases/tag/v12.1.10). Owner confirmed successful backup restoration on v12.1.9; v12.1.10 download verified, physical merge confirmation pending. No new feature implementation is claimed by this checkpoint. See [single-change UX register](#noop-r001--prioritized-single-change-ux-register).
 
 ## 1. Execution register
 
@@ -12,7 +12,7 @@
 | 03 | FR-003 / NOOP-UPD-001 Android updater | P1 | Approved | Source investigation underway; implementation not verified | 02 |
 | 04 | FR-004 / NOOP-WA-001 extension | P1 | Approved | Existing approval engine implemented previously; new discovery modal and sequential review pending | 03 |
 | 05 | FR-005 Large backup import | P0 | Approved | Released v12.1.9; owner confirmed restore succeeded | Completed size-only repair; merge is separate |
-| 05B | FR-005B Shared restoration progress (#65) | P1 | Approved | Pending; coordinate shared progress with FR-021; remaining stand-alone scope tracked separately | 05 |
+| 05B | FR-005B Shared restoration progress (#65) | P1 | Approved | Shared merge progress delivered in #69; remaining stand-alone scope not verified | 05 |
 | 08M | FR-021 / NOOP-BAK-MERGE-001 Intelligent Backup Merge (#67) | P0 | Approved | [Android v12.1.10 published](https://github.com/binesheb/noop/releases/tag/v12.1.10). Download verified. Owner hardware check pending | 05; before 03/04 |
 | 06 | FR-006 Early values/calibration | P1 | Approved; queued after FR-004 | Metric inventory pending | Analytics validation |
 | 07 | FR-007 Usability | P1 | Requested; standalone remediation approval pending | Cross-cutting acceptance gate now; full audit pending | All features |
@@ -348,3 +348,94 @@ Approval: [#68](https://github.com/binesheb/noop/issues/68#issuecomment-81516124
 - [ ] Audit metric-specific baseline eligibility and UI gating; remove unnecessary display waits without weakening recovery scoring.
 - [ ] Test zero history, first valid observations, 2–3/4/14 valid nights, sparse/invalid data, historical imports, source changes and recalculation.
 - [ ] Verify Android exact-head CI, signed APK, immutable release and downloaded checksum; disclose physical and Apple validation limits. One functional release only; do not bundle unfinished backup merge.
+
+## NOOP-R001 — prioritized single-change UX register
+
+2026-12-29; [#71](https://github.com/binesheb/noop/issues/71); approved documentation baseline `a2ce09a6527b2729a96ea15ad6fe4751b9f52158`. Normative requirements: [PRD](PRD.md#noop-r001--single-change-delivery-governance-2026-12-29). This is the implementation queue, not a claim of completed features. R001 is approved documentation-only; R002 is conditional; all other R candidates require exact-head owner approval, source-gap audit and independent version assignment. If existing equivalent behavior is confirmed, record evidence instead of manufacturing a release. Priority P0 blocking integrity/security, P1 core usefulness, P2 optional enhancement; dependency order takes precedence. Within the new UX queue, prioritize reliable data/states, understanding alerts and user-visible clarity before decorative enhancement; motion foundation before effects. The R IDs are stable identifiers, not a promise of version numbers or strict priority between independent branches.
+
+**Preserved existing queue:** FR-021 released v12.1.10 (hardware confirmation pending); next original functional sequence FR-003 native updater (#54, target v12.1.11), FR-004 workout discovery (target v12.1.12), FR-006 calibration (#68, target v12.1.13), then independent FR-022A–H (#70; no reserved version). Recheck critical blockers before the next release. Reconcile approved #65 residual progress and #66 ENG-001 separately; do not conflate or bundle them. Existing FR-008–020 and FR-007 retain their own priorities, evidence and approvals; resolve overlap with these R candidates in the same requirement mapping (not duplicate implementation). New UX branches proceed in owner-approved dependency order after the applicable earlier release gates. Haptic R022–R024 and connection/freshness R003–R007 are P1 information-first candidates, not delayed by optional animations.
+
+| Candidate | Requirement (NOOP prefix) | Priority | Single increment | Depends on | Acceptance target |
+|---|---|---|---|---|---|
+| R001 | GOV-001–003 | P0 | Consolidate existing roadmap and PRD | — | Docs-only checkpoint; verify exact main and scoped files |
+| R002 | AUD / FR-008 | P0 | First confirmed critical in-scope defect (conditional) | R001 | New exact evidence, single defect, dedicated approval; skip if no confirmed blocker |
+| R003 | UX-015 | P1 | Bluetooth connection state | R001 | Show connecting/connected/disconnected, verified source and recovery action |
+| R004 | UX-015 / FR-011 | P1 | Sync state and progress | R003 | Distinguish sync from connection; measured progress or indeterminate, failure/retry |
+| R005 | UX-008 / FR-013 | P1 | Reading freshness | R004 | Show measured time/age; stale/live/history distinct |
+| R006 | UX-017 / FR-013 | P1 | Data completeness | R005 | Explain valid coverage, missing and unsupported data independently |
+| R007 | UX-017 / FR-006 | P1 | Estimate identification | R006 | Label estimated/preliminary/measured; keep source and uncertainty |
+| R008 | UX-003 | P1 | Shared motion framework | R001 | Lifecycle, reduced motion, static fallback, power/performance and theme token tests |
+| R009 | UX-004 | P1 | Pulse Halo on existing live HR card | R005, R008 | Only reliable live HR drives cadence; stop gracefully on stale/disconnect |
+| R010 | UX-004 | P1 | Pulse animation style preference | R009 | Select Halo/Ripple/decorative trace/Living Orb/Classic Heart/None; persist choice; real trace never imply ECG |
+| R011 | UX-004 | P2 | Adaptive pulse zone colours | R010 | Use existing validated zones; text and contrast; neutral if unknown |
+| R012 | UX-004 | P2 | Motion intensity preference | R010 | Persistent intensity; system reduce-motion overrides |
+| R013 | UX-004 | P2 | Beat-to-beat timing | R009 | Use verified R-R intervals if available, else explicitly HR-paced, no synthetic measured beats |
+| R014 | UX-029 / FR-017 | P1 | Energy Halo charging state | R008, R003 | Theme-consistent energetic animation only for confirmed charging, static unknown state |
+| R015 | UX-029 | P1 | Fluidic green charging fill | R014 | Radiating green fluid follows actual charge %, never animates fabricated progress |
+| R016 | UX-029 | P2 | Charging style preference | R015 | Persist Energy Halo/Fluidic/Static selection, accessible preview |
+| R017 | UX-029 | P2 | Charging completion transition | R014 | Transition once only on verified completion; no false 100% |
+| R018 | UX-029 | P2 | Charging interruption state | R014 | Distinguish disconnect/interrupted/unknown; stop animation |
+| R019 | UX-014 / FR-017 | P1 | Battery history | R014 | Time-stamped measured values and device source; gaps explicit |
+| R020 | UX-014 | P2 | Charging ETA | R019 | Estimate only when defensible; qualify uncertainty, no invented ETA |
+| R021 | UX-014 | P2 | Battery lifetime estimate | R019 | Evidence-based discharge estimate, label uncertainty, no fabricated values |
+| R022 | UX-001 | P1 | Local app-triggered haptic event record | R001 | Minimal typed reason/time/source; distinguish command sent/acknowledged or unknown |
+| R023 | UX-001 | P1 | Why did my band vibrate? | R022 | Show latest verified event/reason and honest unknown for unattributed vibration |
+| R024 | UX-001 | P1 | Haptic event history | R023 | Chronology/filter, data minimization and retention; no private notification content |
+| R025 | UX-001 | P2 | Optional phone alert explanation | R023 | Opt-in permission-aware notification; avoid duplicate or sensitive alerts |
+| R026 | UX-001 | P2 | Distinct haptic patterns | R022 | Verified supported commands only, preserve safety/protocol limits and existing defaults |
+| R027 | UX-001 / FR-017 | P2 | Device-generated haptic events | R024 | Capability-gated verified event evidence; unknown where firmware provides none |
+| R028 | UX-005 | P1 | HRV card clarity | R005 | One card; measured value, time, source, baseline context and missing state |
+| R029 | UX-005 | P1 | Resting HR card clarity | R028 | One card; units, measured age, trend, source and availability |
+| R030 | UX-005 / FR-006 | P1 | Recovery card clarity | R029 | One card; measured versus preliminary score, existing validated thresholds |
+| R031 | UX-005 / FR-002 | P1 | Sleep card clarity | R030 | One card; measured duration/coverage, date and data gaps |
+| R032 | UX-005 | P1 | Strain card clarity | R031 | One card; existing calculation, trend/context and date |
+| R033 | UX-005 | P1 | Stress card clarity | R032 | One card only if supported; qualified metric and age |
+| R034 | UX-005 | P1 | SpO2 card clarity | R033 | One card; percent, timestamp and device availability |
+| R035 | UX-005 | P1 | Respiratory rate card clarity | R034 | One card; units, source, date and unsupported state |
+| R036 | UX-005 | P1 | Skin temperature card clarity | R035 | One card; units, baseline deviation only when valid, no clinical interpretation |
+| R037 | UX-005 | P1 | Energy card clarity | R036 | One card; label existing computed metric and evidence; no new score |
+| R038 | UX-005 | P1 | Activity or steps card clarity | R037 | One identified card, avoid duplicated counts; other cards need separate approval |
+| R039 | UX-010 / UX-002 | P1 | Global feature search | R001 | Local index links to actual available existing destinations/actions |
+| R040 | UX-009 / FR-012 | P1 | Unified date selector | R001 | One surface initially; timezone/local-day correctness, retain navigation |
+| R041 | UX-006 | P1 | Expandable details | R028 | One existing card first; accessible disclosure with all existing information |
+| R042 | UX-016 | P1 | Interactive chart detail | R041 | One chart; touch/accessibility value, date, units and missing state |
+| R043 | UX-018 | P1 | Contextual bottom sheet | R041 | One existing flow; focus, dismiss, back and retained state |
+| R044 | UX-002 / UX-003 | P1 | Expose one hidden feature | R039 | Approve exact feature and location after audit; keep other cards and functionality unchanged |
+| R045 | UX-007 | P1 | Card visibility control | R044 | Audit existing feature first; persist/restore one card visibility without data loss |
+| R046 | UX-007 | P1 | Card ordering control | R045 | Audit existing ordering first; one card move, saved layout intact |
+| R047 | UX-027 | P2 | Layout reset | R046 | Explicit confirmation; restore defaults without health data deletion |
+| R048 | UX-012 | P2 | Compact density | R045 | Opt-in density; preserve readable fonts/touch targets |
+| R049 | UX-012 | P2 | Focus view | R048 | Optional focus, reversible, no removed functionality |
+| R050 | UX-013 | P2 | Morning context | R049 | Opt-in contextual emphasis, no automatic card relocation |
+| R051 | UX-013 | P2 | Afternoon context | R050 | Independent daypart with stable saved layout |
+| R052 | UX-013 | P2 | Evening context | R051 | Independent daypart with stable saved layout |
+| R053 | UX-013 | P2 | Night context | R052 | Independent daypart, minimize motion and preserve readability |
+| R054 | UX-011 | P1 | Health timeline | R005 | Local chronological evidence, source, no duplication |
+| R055 | UX-021 / FR-004 | P1 | Workout focus view | R005 | One bounded existing workout view; preserve detection and approval behavior |
+| R056 | UX-022 / UX-001 | P1 | Notification centre refinement | R024 | Audit existing notification center; one specific surface improvement, no privacy regression |
+| R057 | UX-025 | P1 | Privacy mode | R001 | Mask sensitive data where selected; explicit reversible status |
+| R058 | UX-024 | P2 | AMOLED theme option | R008 | Use Liquid Metal tokens, contrast and persistent choice |
+| R059 | UX-023 | P2 | One-handed reachability | R044 | One agreed screen/action; no removed options |
+| R060 | UX-028 | P2 | Foldable layout improvement | R044 | Audit existing adaptive panes; one surface, posture and saved state tests |
+| R061 | UX-028 | P2 | Tablet layout improvement | R060 | Separate responsive surface, rotation and accessible pane tests |
+| R062 | UX-019 | P2 | Heart rate widget | R005, R057 | Opt-in, source/age, stale handling, privacy and lifecycle tests |
+| R063 | UX-019 | P2 | Battery widget | R014, R057 | Opt-in, measured %, charging/unknown and age |
+| R064 | UX-019 | P2 | Recovery widget | R030, R057 | Opt-in, appropriate score availability and privacy |
+| R065 | UX-020 | P2 | Lock-screen heart rate | R062, R057 | Platform support and permission audit, private by default, stop control |
+| R066 | UX-026 | P2 | Onboarding clarity | R044 | One bounded onboarding step; permissions, capabilities and existing setup preserved |
+| R067 | UX-004 | P2 | Pulse trend context | R009 | Separate measured HR trend from decorative animation; stale handling |
+| R068 | UX-004 | P2 | Pulse colour preference | R011 | Fixed/adaptive/monochrome, accessible contrast and persistent choice |
+| R069 | UX-004 | P2 | Pulse style preview/reset | R010 | Clearly labeled preview, reset preference without changing health data |
+| R070 | UX-029 | P2 | Charging-start transition | R014 | One event per verified start; no animation on uncertain state |
+| R071 | UX-029 | P2 | Charging completion notification | R017 | Optional privacy-conscious notification once on verified completion |
+| R072 | UX-029 | P2 | Charging interruption notification | R018 | Optional privacy-conscious alert only when verified; no duplicates |
+| R073 | UX-003 / UX-004 | P2 | Low-power animation behavior | R008 | System battery saver and lifecycle respect; stop or limit rendering; measured resource regression |
+| R074 | UX-003 | P2 | Breathing-context motion | R008 | Optional existing breathing surface only, not an inferred respiratory reading |
+| R075 | UX-003 | P2 | Sleep-context motion | R008 | Optional sleep surface, no fake measurement, reduced-motion compliant |
+| R076 | UX-002 | P2 | Discoverable quick action | R044 | One exact existing action, user control and retained original access |
+| R077 | UX-002 | P2 | Additional hidden feature / card relocation | R044 | Repeat only via new unique increment ID, one card or feature per release after approval |
+
+**Information architecture boundary:** Today / Health / Activity / Insights / Device are conceptual destinations for future audit, not permission for a new navigation bar or mass relocation. Document current screen/card/More-menu inventory first, including existing customization and wide layouts. Propose exact one feature/card location change and verify all original functions remain discoverable; repeated moves receive independent IDs, approvals and releases. Competitive research is maintained in existing FR-008–020 and the existing feature research documentation; use it for comparisons, not for copying another product. 
+
+**Per-candidate decision record:** ID, issue, exact latest main SHA, proposed version (assigned only after version checks), evidence and scope/exclusions, affected paths and dependencies, approval/hold/rejection and date, test plan and results, PRD/roadmap/trace links, release SHA/tag/download/digest, hardware status, limitations and next action. Follow NOOP-GOV-001–003. No automatic execution schedule.
+
