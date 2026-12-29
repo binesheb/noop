@@ -2854,4 +2854,5 @@
     <string name="l10n_app_changelog_merge_backup_history_0f12c36e">合并备份历史记录</string>
     <string name="l10n_app_changelog_update_inside_noop_94c741b2">在 NOOP 内更新</string>
     <string name="l10n_app_changelog_review_workouts_individually_d33cd25a">逐个审核训练</string>
+    <string name="l10n_app_changelog_see_readings_during_calibration_c949d72f">在校准期间查看测量值</string>
 </resources>

@@ -2883,4 +2883,5 @@
     <string name="l10n_app_changelog_merge_backup_history_0f12c36e">Fusionner l’historique de sauvegarde</string>
     <string name="l10n_app_changelog_update_inside_noop_94c741b2">Mettre à jour dans NOOP</string>
     <string name="l10n_app_changelog_review_workouts_individually_d33cd25a">Examiner les entraînements un par un</string>
+    <string name="l10n_app_changelog_see_readings_during_calibration_c949d72f">Voir les mesures pendant le calibrage</string>
 </resources>

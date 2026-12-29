@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.1.12"
+    const val CURRENT_VERSION = "12.1.13"
 
     data class Release(
         val version: String,
@@ -37,6 +37,15 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.1.13",
+            title = uiString(R.string.l10n_app_changelog_see_readings_during_calibration_c949d72f),
+            date = "December 2026",
+            items = listOf(
+                "**Available readings on Android.** See valid recorded vitals during recovery calibration, with observation dates and estimates clearly labelled.",
+                "**Calibration progress.** See actual per-metric baseline counts, targets and readiness without changing recovery scoring thresholds.",
+            ),
+        ),
         Release(
             version = "12.1.12",
             title = uiString(R.string.l10n_app_changelog_review_workouts_individually_d33cd25a),
