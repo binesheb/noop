@@ -2881,4 +2881,5 @@
     <string name="backup_merge_preview_action">Aperçu</string>
     <string name="backup_merge_preview_note">La prévisualisation d’une sauvegarde ne modifie pas les données actuelles.</string>
     <string name="l10n_app_changelog_merge_backup_history_0f12c36e">Fusionner l’historique de sauvegarde</string>
+    <string name="l10n_app_changelog_update_inside_noop_94c741b2">Mettre à jour dans NOOP</string>
 </resources>

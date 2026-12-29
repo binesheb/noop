@@ -2911,4 +2911,5 @@
     <string name="backup_merge_preview_action">Preview</string>
     <string name="backup_merge_preview_note">Previewing a backup does not change current data.</string>
     <string name="l10n_app_changelog_merge_backup_history_0f12c36e">Merge backup history</string>
+    <string name="l10n_app_changelog_update_inside_noop_94c741b2">Update inside NOOP</string>
 </resources>

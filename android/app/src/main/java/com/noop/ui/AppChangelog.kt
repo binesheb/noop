@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.1.10"
+    const val CURRENT_VERSION = "12.1.11"
 
     data class Release(
         val version: String,
@@ -37,6 +37,15 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.1.11",
+            title = uiString(R.string.l10n_app_changelog_update_inside_noop_94c741b2),
+            date = "December 2026",
+            items = listOf(
+                "**Update from NOOP on Android.** Check for the latest compatible stable version and download it with visible progress.",
+                "**Verify before installing.** NOOP checks the published SHA-256, package identity, version, SDK and signing certificate before opening Android’s confirmation screen. Choose Remind me later to dismiss the automatic reminder until the next local calendar day.",
+            ),
+        ),
         Release(
             version = "12.1.10",
             title = uiString(R.string.l10n_app_changelog_merge_backup_history_0f12c36e),

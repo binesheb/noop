@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.1.10"
+    static let currentVersion = "12.1.11"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,15 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.1.11",
+            title: "Update inside NOOP",
+            date: "December 2026",
+            items: [
+                "**Update from NOOP on Android.** Check for the latest compatible stable version and download it with visible progress.",
+                "**Verify before installing.** NOOP checks the published SHA-256, package identity, version, SDK and signing certificate before opening Android’s confirmation screen. Choose Remind me later to dismiss the automatic reminder until the next local calendar day.",
+            ]
+        ),
         Release(
             version: "12.1.10",
             title: "Merge backup history",
