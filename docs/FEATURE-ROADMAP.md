@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|
 | 01 | FR-001 Today ordering | P1 | Approved | Released v12.1.7; owner device confirmed | None |
 | 02 | FR-002 Sleep ordering | P1 | Approved | Released v12.1.8; owner device confirmed | 01 |
-| 03 | FR-003 / NOOP-UPD-001 Android updater | P1 | Approved | Android v12.1.11 released and download verified; device confirmation pending | 02 |
+| 03 | FR-003 / NOOP-UPD-001 Android updater | P1 | Approved | Android v12.1.11 released, download verified and owner installation confirmed; subsequent native upgrade test pending | 02 |
 | 04 | FR-004 / NOOP-WA-001 extension | P1 | Approved | Existing approval engine implemented previously; new discovery modal and sequential review pending | 03 |
 | 05 | FR-005 Large backup import | P0 | Approved | Released v12.1.9; owner confirmed restore succeeded | Completed size-only repair; merge is separate |
 | 05B | FR-005B Shared restoration progress (#65) | P1 | Approved | Shared merge progress delivered in #69; remaining stand-alone scope not verified | 05 |
@@ -453,3 +453,7 @@ Exact candidate `86afc554ce6f062cae883c1b839e2dcdfb21949c`: [Android build and J
 - Publish job 162397326041 downloaded and verified APK bytes, confirmed stable tag/source; SHA-256 `d23792cc55b2cc5fcc4b011836a08003d99c7bbee9a9266ec4c2de34c04e9e23`, matches public asset metadata.
 - Original candidate CodeQL all four languages passed. Release-preparation commit `3012832fb4371c82525244460279e396c5004ded` also passed hygiene, i18n, Linux Tools and Java/Kotlin, Python and Actions CodeQL; Swift was cancelled on that repeat run (52491076376). Independent Apple asset run 52493572992: iOS/macOS cancelled, AltStore skipped. No new Apple artifact or device validation claimed.
 - FR-003 Android implementation, CI and signed publication verified. Owner must first install v12.1.11 via the old update path; physical upgrade/data retention, permission/cancellation/restart and subsequent native in-app upgrade on a newer compatible release remain pending. Issue #54 stays open for hardware evidence. The scheduled follow-up's earlier HOLD reflected missing retrieval evidence, not failed Android publication; this exact workflow and public metadata verification supersede it. Next FR-004 requires separate exact-main approval; no app changes or version bump in this evidence-only checkpoint.
+
+### FR-003 owner installation confirmation — 2026-12-29
+
+Owner reports "Installed successfully" for the published Android v12.1.11 staging APK. Physical installation is owner-confirmed; actual in-app download/installer handoff from v12.1.11 to a later compatible release, data/settings retention and permission, cancellation and lifecycle scenarios remain unconfirmed. Keep #54 open for these tests. This is an evidence-only checkpoint; no application code, version, or release changes. FR-004 remains a separate approval and implementation.
