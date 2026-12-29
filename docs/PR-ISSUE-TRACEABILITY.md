@@ -161,3 +161,8 @@ Owner reports "Installed successfully" for the published Android v12.1.11 stagin
 ### FR-004 — approved single change (2026-12-29)
 
 [#72](https://github.com/binesheb/noop/issues/72) tracks approved Android workout discovery and individual review, exact base `5acd353a56a013623c1e8451dd61983d63e69003`, intended v12.1.12. Direct-main candidate per owner governance; no additional PR branch or unrelated issue disposition. Source and PRD updated together; CI and signed release pending. Keep #72 open for verification and #54 open for real native upgrade evidence. FR-006 and all later items remain unchanged.
+
+
+### FR-004 candidate CI verification — 2026-12-29
+
+Exact candidate `894c349ae8e5b5f409250231748d76f2fbcce24a`, issue [#72](https://github.com/binesheb/noop/issues/72): [Android build and JVM tests](https://github.com/binesheb/noop/actions/runs/52513523721) passed (job 162465053929); [Tools Python 3.11 and 3.12 including parity](https://github.com/binesheb/noop/actions/runs/52513523767) both passed; [localization](https://github.com/binesheb/noop/actions/runs/52513523882) and [source hygiene](https://github.com/binesheb/noop/actions/runs/52513523754) passed. [CodeQL](https://github.com/binesheb/noop/actions/runs/52513523738) Java/Kotlin (162464911795), Python and Actions passed; Swift cancelled, no Apple verification claimed. Initial localization failure corrected on exact candidate. Android candidate gates passed; guarded v12.1.12 publication initiated by versioned notes, signed artifact and downloaded checksum pending. Physical review, rotation, offload, permissions, background and persistence checks remain open in #72; native upgrade from v12.1.11 remains open in #54. No other feature authorized or started.
