@@ -21,7 +21,7 @@ This repository is an independently maintained distribution of [NOOP](https://gi
 
 ## Release status and policy
 
-As of the 2026-12-29 R001 checkpoint, the latest [published fork release is v12.1.10](https://github.com/binesheb/noop/releases/tag/v12.1.10). See the [release verification record](PR-ISSUE-TRACEABILITY.md#android-v12110-release-verification) for source tag, prior test and downloaded asset evidence. The Android artifact is the fork test-signed staging package (`com.noop.whoop.staging`), not a production-signed APK. Physical-device upgrade and backup merge remain pending; Apple artifacts and device verification are separate and must never be inferred from Android publication.
+As of the 2026-12-29 FR-003 release checkpoint, the latest [published fork release is v12.1.11](https://github.com/binesheb/noop/releases/tag/v12.1.11). See the [release verification record](PR-ISSUE-TRACEABILITY.md#android-v1211-release-verification--fr-003-2026-12-29) for source tag, prior test and downloaded asset evidence. The Android artifact is the fork test-signed staging package (`com.noop.whoop.staging`), not a production-signed APK. Physical-device upgrade and backup merge remain pending; Apple artifacts and device verification are separate and must never be inferred from Android publication.
 
 Historical release v12.1.5 (2026-12-27, one-time authorization in commit `bd465b05fb8ad2d1aea1ef3c99d2d13152770977`) was Android-only; v12.1.1 (2026-12-20, commit `9dc97ae4fe1a389b3e97f2ba1a5c37b8bf31ae8e`) included Android, macOS and unsigned iOS artifacts after successful workflow jobs. They are historical, not the latest release.
 
@@ -55,3 +55,11 @@ Contributions are welcome through issues and pull requests in this repository. C
 - Independent repository and releases: https://github.com/binesheb/noop
 - Upstream project: https://github.com/ryanbr/noop
 - Upstream community: https://www.reddit.com/r/NoopBand/
+
+### Android v12.1.11 release verification — FR-003 (2026-12-29)
+
+- [Stable release v12.1.11](https://github.com/binesheb/noop/releases/tag/v12.1.11), source/tag `ec8c6ed0cf38f56649bf172f8bc247d691504661`; [Android APK](https://github.com/binesheb/noop/releases/download/v12.1.11/NOOP-android-v12.1.11.apk), 22,685,714 bytes.
+- [Guarded release workflow](https://github.com/binesheb/noop/actions/runs/52491076284): Android unit tests and signed release build passed; signature/identity job 162389708955 verified package `com.noop.whoop.staging`, versionName `12.1.11-staging`, versionCode 569, certificate SHA-256 `4511d9037513f582e52a82ac03d8f928655d29e86a21245dce59a133a2fee3ab`. Fork test signing, not production signing.
+- Publish job 162397326041 downloaded and verified APK bytes, confirmed stable tag/source; SHA-256 `d23792cc55b2cc5fcc4b011836a08003d99c7bbee9a9266ec4c2de34c04e9e23`, matches public asset metadata.
+- Original candidate CodeQL all four languages passed. Release-preparation commit `3012832fb4371c82525244460279e396c5004ded` also passed hygiene, i18n, Linux Tools and Java/Kotlin, Python and Actions CodeQL; Swift was cancelled on that repeat run (52491076376). Independent Apple asset run 52493572992: iOS/macOS cancelled, AltStore skipped. No new Apple artifact or device validation claimed.
+- FR-003 Android implementation, CI and signed publication verified. Owner must first install v12.1.11 via the old update path; physical upgrade/data retention, permission/cancellation/restart and subsequent native in-app upgrade on a newer compatible release remain pending. Issue #54 stays open for hardware evidence. The scheduled follow-up's earlier HOLD reflected missing retrieval evidence, not failed Android publication; this exact workflow and public metadata verification supersede it. Next FR-004 requires separate exact-main approval; no app changes or version bump in this evidence-only checkpoint.
