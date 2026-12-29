@@ -3946,7 +3946,7 @@ private fun HeroVitalRow(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
-            .semantics { contentDescription = uiString(R.string.l10n_today_screen_label_value_b781d590, label, displayValue) + ". " + caption },
+            .semantics { contentDescription = listOf(uiString(R.string.l10n_today_screen_label_value_b781d590, label, displayValue), caption).joinToString(". ") },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
