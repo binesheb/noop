@@ -53,19 +53,10 @@ import kotlin.math.roundToInt
 @Composable
 fun IntelligenceScreen(vm: AppViewModel) {
     val days by vm.recentDays.collectAsStateWithLifecycle()
-    // PERF (#scroll-jank): the BLE live state ticks ~1Hz. This screen reads `live` ONLY for the
-    // "syncing history" note (backfilling + the chunk count), so reading the whole `live` object at
-    // body scope recomposed the entire Intelligence screen on every HR tick. Collapse it to the two
-    // fields the note needs via a structural-equality snapshot: a 72→73 bpm tick produces an EQUAL
-    // snapshot and the body is NOT recomposed; it only recomposes when the backfilling state / chunk
-    // count actually changes. Mirrors the shipped Today liveSnap fix. Appearance-preserving.
+    // The shell owns progress and chunk counts. Observe just the Boolean for local
+    // freshness context so the screen does not recompose on every live HR or chunk tick.
     val live by vm.live.collectAsStateWithLifecycle()
-    val backfillNote by remember {
-        derivedStateOf {
-            val s = live
-            if (s.backfilling) s.syncChunksThisSession else null
-        }
-    }
+    val backfilling by remember { derivedStateOf { live.backfilling } }
 
     // Effort display scale (#268) — routes every Effort value/label on this screen. Display-only.
     val effortScale = UnitPrefs.effortScale(LocalContext.current)
@@ -112,7 +103,7 @@ fun IntelligenceScreen(vm: AppViewModel) {
         if (ordered.isEmpty()) {
             item {
                 // While the strap is mid-offload, say so — an empty list reads as final otherwise (#77).
-                if (backfillNote != null) SyncingHistoryNote(chunks = backfillNote!!)
+                if (backfilling) SyncingHistoryNote()
                 EmptyNote()
             }
         } else {

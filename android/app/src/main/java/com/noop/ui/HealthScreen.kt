@@ -294,10 +294,10 @@ private fun SyncStatusSection(vm: AppViewModel, onSyncNow: () -> Unit) {
 
         NoopCard(tint = Palette.chargeColor) {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                // Status line: an in-progress note while syncing (with the live chunk count), an honest
+                // Status line: local freshness context while syncing (the shell owns progress), an honest
                 // "not connected" pill, a last-synced read-out, else a "ready to sync"/"pairing" pill.
                 when {
-                    live.backfilling -> SyncingHistoryNote(chunks = live.syncChunksThisSession)
+                    live.backfilling -> SyncingHistoryNote()
                     !live.connected -> StatePill(
                         title = uiString(R.string.l10n_health_screen_no_strap_connected_fb37b99e),
                         tone = StrandTone.Neutral,
