@@ -161,6 +161,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.noop.R
 import com.noop.ai.AiKeyStore
 import com.noop.analytics.Baselines
+import com.noop.analytics.BaselineStatus
 import com.noop.analytics.ChargeBaselines
 import com.noop.analytics.BatteryEstimator
 import com.noop.analytics.ChargeDriver
@@ -1055,7 +1056,7 @@ fun TodayScreen(
     // Recovery cold-start: recovery is null until the HRV baseline crosses the seed gate
     // (Baselines.minNightsSeed valid nights). Show honest "calibrating, N of 4 nights" progress
     // instead of a bare "No Data" so a new BLE-only user knows scores are coming, not broken. (PR #85)
-    val recoveryCalibration: Int? = if (selectedDayOffset == 0) {
+    val recoveryCalibration: Int? = if (selectedDayOffset == 0 && chargeBaselines != null) {
         // Thread the persisted "Recalibrate HRV baseline" epoch (0 = none) so N folds the SAME
         // epoch-aware history the recovery engine folds — otherwise a post-recalibration user's pre-epoch
         // nights inflate the count past the seed gate and the score side wrongly reads NeedsStrap (Bug B).
@@ -1116,27 +1117,50 @@ fun TodayScreen(
     // fields independently (last strictly-prior row with the field non-null) mirrors iOS
     // TodayView.lastSpo2Day / lastSkinTempDay. Same #547 future-clock bound; non-null only on today.
     val lastSpo2Day: DailyMetric? = remember(days, carryOverTodayKey, selectedDayOffset, displayMetric) {
-        if (selectedDayOffset == 0) lastSpo2Row(days, maxOf(displayMetric?.day ?: "", carryOverTodayKey)) else null
+        if (selectedDayOffset == 0) lastSpo2Row(days.filter { CalibrationVital.SPO2.hasReading(it) }, maxOf(displayMetric?.day ?: "", carryOverTodayKey)) else null
     }
     // #1844: the carry must find a night with EITHER number now that these surfaces lead with the
     // absolute — a calibrating night has a real temperature and no deviation yet, and lastSkinTempRow
     // (deviation-only) would skip straight past it. Both Today consumers below want that row.
     val lastSkinTempDay: DailyMetric? = remember(days, carryOverTodayKey, selectedDayOffset, displayMetric) {
-        if (selectedDayOffset == 0) lastSkinTempReadingRow(days, maxOf(displayMetric?.day ?: "", carryOverTodayKey)) else null
+        if (selectedDayOffset == 0) lastSkinTempReadingRow(days.filter { CalibrationVital.SKIN_TEMPERATURE.hasReading(it) }, maxOf(displayMetric?.day ?: "", carryOverTodayKey)) else null
     }
     // #1842: per-field HRV / resting-HR carries, the twins of the SpO₂ and skin-temp rows above. Same
     // shape, same future-clock bound; see lastHrvRow for why the shared lastVitalsRow is not enough.
     val lastHrvDay: DailyMetric? = remember(days, carryOverTodayKey, selectedDayOffset, displayMetric) {
-        if (selectedDayOffset == 0) lastHrvRow(days, maxOf(displayMetric?.day ?: "", carryOverTodayKey)) else null
+        if (selectedDayOffset == 0) lastHrvRow(days.filter { CalibrationVital.HRV.hasReading(it) }, maxOf(displayMetric?.day ?: "", carryOverTodayKey)) else null
     }
     val lastRestingHrDay: DailyMetric? = remember(days, carryOverTodayKey, selectedDayOffset, displayMetric) {
-        if (selectedDayOffset == 0) lastRestingHrRow(days, maxOf(displayMetric?.day ?: "", carryOverTodayKey)) else null
+        if (selectedDayOffset == 0) lastRestingHrRow(days.filter { CalibrationVital.RESTING_HR.hasReading(it) }, maxOf(displayMetric?.day ?: "", carryOverTodayKey)) else null
     }
     // PER-FIELD respiratory carry (#1331): the freshest strictly-prior row that actually HAS a breaths/min,
     // since lastVitalsDay can land on a night with HRV/RHR but no respiratory. Twin of lastSpo2Day.
     val lastRespDay: DailyMetric? = remember(days, carryOverTodayKey, selectedDayOffset, displayMetric) {
-        if (selectedDayOffset == 0) lastRespRow(days, maxOf(displayMetric?.day ?: "", carryOverTodayKey)) else null
+        if (selectedDayOffset == 0) lastRespRow(days.filter { CalibrationVital.RESPIRATORY.hasReading(it) }, maxOf(displayMetric?.day ?: "", carryOverTodayKey)) else null
     }
+    // FR-006: one date-bounded, recovery-independent reading per measured vital for all Today surfaces.
+    val calibrationVitals = remember(displayMetric, lastHrvDay, lastRestingHrDay, lastRespDay,
+        lastSpo2Day, lastSkinTempDay, lastScoredRecoveryDay, spo2CandidateByDay, carryOverTodayKey, selectedDayOffset) {
+        val isToday = selectedDayOffset == 0
+        fun row(prior: DailyMetric?, metric: CalibrationVital) =
+            calibrationVitalRow(displayMetric, prior, metric, carryOverTodayKey, isToday)
+        val calibrated = row(lastSpo2Day, CalibrationVital.SPO2)
+        val estimateDay = if (calibrated == null) {
+            listOfNotNull(displayMetric?.day, lastScoredRecoveryDay?.day).firstOrNull { key ->
+                (isToday && key in Baselines.cutoffKey(carryOverTodayKey)..carryOverTodayKey ||
+                    !isToday && key == displayMetric?.day) &&
+                    spo2CandidateByDay[key]?.let { it.isFinite() && it > 0 && it <= 100 } == true
+            }
+        } else null
+        CalibrationVitals(row(lastHrvDay, CalibrationVital.HRV), row(lastRestingHrDay, CalibrationVital.RESTING_HR),
+            row(lastRespDay, CalibrationVital.RESPIRATORY), calibrated,
+            row(lastSkinTempDay, CalibrationVital.SKIN_TEMPERATURE), estimateDay?.let { spo2CandidateByDay[it] }, estimateDay)
+    }
+    val calibrationProgress = remember(chargeBaselines) { calibrationMetricProgress(chargeBaselines) }
+    val progressiveHrv = calibrationProgress.firstOrNull()?.state
+    val showProgressiveNotice = selectedDayOffset == 0 && progressiveHrv != null &&
+        progressiveHrv.status != BaselineStatus.TRUSTED && !calibratingDismissed
+
     // Carry-over Charge for TODAY, the prior scored row's recovery + its "Last night · <date>" caption.
     // Derived from lastScoredRecoveryDay so Charge and every other recovery tile carry the SAME prior day.
     val carriedChargeCaption = lastScoredRecoveryDay?.let { carriedCaption(it.day, carryOverTodayKey).localized() }
@@ -1550,7 +1574,7 @@ fun TodayScreen(
             // #827: NeedsStrap ALWAYS shows (a today-blocking state, not a recurring nag), except behind
             // the #1505 note above, which names the SAME blank's actual cause rather than restating it.
             } else if (selectedDayOffset == 0 && scoreState is ScoreState.NeedsStrap) {
-                ScoreStateNote(scoreState)
+                ScoreStateNote(scoreState, progress = if (showProgressiveNotice) calibrationProgress else emptyList())
             }
             // The carried "Latest sleep · <date>" / "Last night · <date>" note. iOS has NOTHING in this slot,
             // and the maintainer flagged it as breaking the compact liquid look sitting permanently above the
@@ -1564,7 +1588,7 @@ fun TodayScreen(
                 val carriedTitle = scoreStateTitle(scoreState)
                 val carriedDetail = scoreStateDetail(scoreState)
                 Box(modifier = Modifier.fillMaxWidth()) {
-                    ScoreStateNote(scoreState)
+                    ScoreStateNote(scoreState, progress = if (showProgressiveNotice) calibrationProgress else emptyList())
                     if (updateStore != null) {
                         TodayCardDismissButton(
                             modifier = Modifier.align(Alignment.TopEnd),
@@ -1585,6 +1609,7 @@ fun TodayScreen(
                 Box(modifier = Modifier.fillMaxWidth()) {
                     ScoreStateNote(
                         scoreState,
+                        progress = calibrationProgress,
                         restartCause = ScoreState.calibrationRestartCause(
                             ScoreState.recalibrationDay(
                                 NoopPrefs.of(context).getLong(Baselines.hrvBaselineEpochKey, 0L),
@@ -1626,6 +1651,23 @@ fun TodayScreen(
                     }
                 }
             }
+            }
+        }
+
+        // Reuse the existing calibration notice slot once the first provisional Charge is available.
+        if (displayMetric?.recovery != null && showProgressiveNotice) item {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                ScoreStateNote(scoreState, progress = calibrationProgress)
+                if (updateStore != null) {
+                    TodayCardDismissButton(
+                        modifier = Modifier.align(Alignment.TopEnd),
+                        onClick = {
+                            dismissTodayCard(CARD_CALIBRATING,
+                                context.getString(R.string.today_update_building_baseline_title),
+                                context.getString(R.string.today_update_building_baseline_message))
+                        },
+                    )
+                }
             }
         }
 
@@ -1815,11 +1857,7 @@ fun TodayScreen(
                                     w = window,
                                     recoveryCalibration = recoveryCalibration,
                                     lastScoredCharge = lastScoredCharge,
-                                    carriedDay = lastScoredRecoveryDay,
-                                    spo2CarryDay = lastSpo2Day,
-                                    respCarryDay = lastRespDay,
-                                    spo2CandidateByDay = spo2CandidateByDay,
-                                    skinTempCarryDay = lastSkinTempDay,
+                                    calibrationVitals = calibrationVitals,
                                     unitSystem = unitSystem,
                                     effortScale = effortScale,
                                     effortForDay = effortForDay,   // #1001: same figure as the hero ring
@@ -1873,8 +1911,8 @@ fun TodayScreen(
                         }
                         // The three hero vitals, HRV / Resting HR / Respiratory. Carried day (#543).
                         TodaySection.RECOVERY_VITALS -> Box(modifier = Modifier.fillMaxWidth().staggeredAppear(stagger)) {
-                            HeroMetricRows(day = displayMetric, carriedDay = lastScoredRecoveryDay,
-                                           vitalsDay = lastVitalsDay, onOpenMetric = onOpenMetric)
+                            HeroMetricRows(day = displayMetric, vitalsDay = lastVitalsDay,
+                                           readings = calibrationVitals, onOpenMetric = onOpenMetric)
                         }
                         // YOUR CARDS, the user-customisable dashboard (WHOOP "My Dashboard"). Hydration is
                         // hidden when its tracking is OFF (the editor still offers it, so the choice
@@ -1886,12 +1924,7 @@ fun TodayScreen(
                             stepsAverage30 = stepsAverage30,
                             day = stepResolvedDisplayMetric,
                             carriedDay = lastScoredRecoveryDay,
-                            vitalsDay = lastVitalsDay,
-                            spo2Day = lastSpo2Day,
-                            skinTempDay = lastSkinTempDay,
-                            hrvDay = lastHrvDay,
-                            rhrDay = lastRestingHrDay,
-                            respDay = lastRespDay,
+                            readings = calibrationVitals,
                             stress = stressToday,
                             fitnessAge = fitnessAgeToday,
                             vo2max = vo2maxToday,
@@ -1908,7 +1941,6 @@ fun TodayScreen(
                             onOpenCoupled = onOpenCoupled,
                             onOpenCoach = onOpenCoach,
                             onCustomise = { showDashboardEditor = true },
-                            spo2CandidateByDay = spo2CandidateByDay,
                         )
                         TodaySection.MENSTRUAL_CYCLE -> MenstrualCycleHomeCard(
                             enabled = cycleEnabled,
@@ -3826,28 +3858,20 @@ internal fun showsHrOnlyNote(
 @Suppress("UNUSED_PARAMETER")
 private fun HeroMetricRows(
     day: DailyMetric?,
-    carriedDay: DailyMetric? = null,
     vitalsDay: DailyMetric? = null,
+    readings: CalibrationVitals,
     // #706/#684: the same `vital_detail/<key>` trends the HRV / Resting HR / Respiratory dashboard cards
     // open. These three rows show the SAME metrics and had no way through, so the summary card was the one
     // place on Today where a metric was a dead end. Keys come from `dashboardCardMetricKey`, so the two
     // surfaces cannot drift onto different destinations for the same vital.
     onOpenMetric: (String) -> Unit = {},
 ) {
-    // Per-field, today-first: today's own value wins; the vitals carry only fills a field today lacks.
-    val hrv = day?.avgHrv ?: vitalsDay?.avgHrv
-    val rhr = day?.restingHr ?: vitalsDay?.restingHr
-    val resp = day?.respRateBpm ?: vitalsDay?.respRateBpm
-    // The caption reflects the row the shown vitals actually came from: if today supplied ANY of them the
-    // values are today's own, so don't stamp them as a prior "Last night · <date>"; only when EVERY shown
-    // vital is carried do we stamp the carry's date (relabelled "Latest sleep · <date>" when weeks-old).
+    val hrv = readings.hrv?.avgHrv
+    val rhr = readings.restingHR?.restingHr
+    val resp = readings.resp?.respRateBpm
     val carriedFromVitals = day?.avgHrv == null && day?.restingHr == null && day?.respRateBpm == null &&
-        (hrv != null || rhr != null || resp != null) && vitalsDay != null
-    // #1801: why the two blanks below are blank. Read from the SAME row the shown vitals came from —
-    // `carriedFromVitals` already decides that for the date caption, so reusing it keeps the note and the
-    // values describing one night. `day?.sleepHrOnly ?: vitalsDay?.sleepHrOnly` would instead fall through
-    // on a pre-v36 row whose flag is merely unknown, and explain a different night's numbers.
-    // Gated on something actually being blank, so a night that recovered its vitals stays quiet.
+        (hrv != null || rhr != null || resp != null) && vitalsDay != null &&
+        listOfNotNull(readings.hrv, readings.restingHR, readings.resp).all { it.day == vitalsDay.day }
     val hrOnlyNight = showsHrOnlyNote(day, vitalsDay, carriedFromVitals, hrv, rhr)
     // iOS `recoveryVitalsSection`: a frosted card with a "RECOVERY VITALS" header + a "last night · <date>"
     // on the right, then three `vitalRow`s (26dp mini LIQUID RING + label + value). NoopCard supplies the
@@ -3859,18 +3883,13 @@ private fun HeroMetricRows(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Overline(uiString(R.string.today_section_recovery_vitals), modifier = Modifier.weight(1f))
-                // iOS `lastNightLine` — today's own "Last night · <date>" unless the shown vitals are a carry.
-                Text(
-                    if (carriedFromVitals) carriedCaption(vitalsDay!!.day).localized() else heroVitalsLastNightLine(),
-                    style = NoopType.caption,
-                    color = Palette.textTertiary,
-                )
             }
             HeroVitalRow(
                 label = uiString(R.string.l10n_today_screen_heart_rate_variability_a137586d),
                 value = hrv?.let { "${it.roundToInt()} ms" } ?: NO_DATA,
                 tint = Palette.metricCyan,
                 fraction = hrv?.let { (it / 120.0).coerceIn(0.0, 1.0) },
+                caption = calibrationRecordedCaption(readings.hrv?.day),
                 metricKey = dashboardCardMetricKey(DashboardCard.HRV),
                 onOpenMetric = onOpenMetric,
             )
@@ -3879,6 +3898,7 @@ private fun HeroMetricRows(
                 value = rhr?.let { "$it bpm" } ?: NO_DATA,
                 tint = Palette.metricRose,
                 fraction = rhr?.let { (it / 100.0).coerceIn(0.0, 1.0) },
+                caption = calibrationRecordedCaption(readings.restingHR?.day),
                 metricKey = dashboardCardMetricKey(DashboardCard.RESTING_HR),
                 onOpenMetric = onOpenMetric,
             )
@@ -3887,6 +3907,7 @@ private fun HeroMetricRows(
                 value = resp?.let { String.format(Locale.getDefault(), "%.1f rpm", it) } ?: NO_DATA,
                 tint = Palette.accent,
                 fraction = resp?.let { (it / 24.0).coerceIn(0.0, 1.0) },
+                caption = calibrationRecordedCaption(readings.resp?.day),
                 metricKey = dashboardCardMetricKey(DashboardCard.RESPIRATORY),
                 onOpenMetric = onOpenMetric,
             )
@@ -3901,13 +3922,6 @@ private fun HeroMetricRows(
     }
 }
 
-/** iOS `lastNightLine` — "Last night · <date>" where <date> is yesterday in "d MMM" form. */
-@Composable
-private fun heroVitalsLastNightLine(): String {
-    val d = LocalDate.now().minusDays(1)
-    return uiString(R.string.today_last_night_date, d.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())))
-}
-
 /** One iOS `vitalRow`: a 26dp mini liquid RING filled to [fraction] in [tint], the label (subhead,
  *  secondary), a spacer, and the value (number 15, primary). Replaces the old flat-Material-icon row. */
 @Composable
@@ -3916,6 +3930,7 @@ private fun HeroVitalRow(
     value: String,
     tint: Color,
     fraction: Double?,
+    caption: String,
     // The metric-detail key this row opens, from `dashboardCardMetricKey` so the row and its dashboard-card
     // twin cannot drift onto different trends for the same vital. NULL means the row simply does not
     // navigate: it loses the tap AND the chevron together, which is the honest degradation. An earlier
@@ -3931,7 +3946,7 @@ private fun HeroVitalRow(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
-            .semantics { contentDescription = uiString(R.string.l10n_today_screen_label_value_b781d590, label, displayValue) },
+            .semantics { contentDescription = uiString(R.string.l10n_today_screen_label_value_b781d590, label, displayValue) + ". " + caption },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
@@ -3954,7 +3969,10 @@ private fun HeroVitalRow(
                 modifier = Modifier.size(26.dp),
             )
         }
-        Text(label, style = NoopType.subhead, color = Palette.textSecondary, modifier = Modifier.weight(1f))
+        Column(Modifier.weight(1f)) {
+            Text(label, style = NoopType.subhead, color = Palette.textSecondary)
+            Text(caption, style = NoopType.caption, color = Palette.textTertiary)
+        }
         Text(
             displayValue,
             style = NoopType.number(15f),
@@ -4231,12 +4249,7 @@ private fun YourCardsSection(
     stepsAverage30: Pair<Double?, Int>,
     day: DailyMetric?,
     carriedDay: DailyMetric?,
-    vitalsDay: DailyMetric?,
-    spo2Day: DailyMetric?,
-    skinTempDay: DailyMetric?,
-    hrvDay: DailyMetric?,
-    rhrDay: DailyMetric?,
-    respDay: DailyMetric?,
+    readings: CalibrationVitals,
     stress: Double?,
     fitnessAge: Double?,
     vo2max: Double?,
@@ -4253,7 +4266,6 @@ private fun YourCardsSection(
     onOpenCoupled: () -> Unit,
     onOpenCoach: (String?) -> Unit,
     onCustomise: () -> Unit,
-    spo2CandidateByDay: Map<String, Double> = emptyMap(),
 ) {
     // #1331 parity: honor the °C/°F preference on the Skin Temp card, the way Health / Compare (and the
     // Swift twin) do. The classic dashboard hardcoded Celsius here alone, so a °F user saw °C on this
@@ -4293,12 +4305,7 @@ private fun YourCardsSection(
                         stepsAverage30 = stepsAverage30.first,
                         day = day,
                         carriedDay = carriedDay,
-                        vitalsDay = vitalsDay,
-                        spo2Day = spo2Day,
-                        skinTempDay = skinTempDay,
-                        hrvDay = hrvDay,
-                        rhrDay = rhrDay,
-                        respDay = respDay,
+                        readings = readings,
                         fahrenheit = fahrenheit,
                         // #1846: the user's lead-with choice. Read at the call site, not defaulted inside —
                         // a defaulted parameter no caller passes is a setting that silently does nothing.
@@ -4312,7 +4319,6 @@ private fun YourCardsSection(
                         caloriesForDay = caloriesForDay,
                         hydrationTotalMl = hydrationTotalMl,
                         hydrationGoalMl = hydrationGoalMl,
-                        spo2CandidateByDay = spo2CandidateByDay,
                     ),
                     // The mini liquid ring's fill — the SAME per-card fraction iOS `liquidCard` uses.
                     fraction = dashboardCardFraction(
@@ -4320,8 +4326,7 @@ private fun YourCardsSection(
                         stepsAverage30 = stepsAverage30.first,
                         day = day,
                         carriedDay = carriedDay,
-                        vitalsDay = vitalsDay,
-                        respDay = respDay,
+                        readings = readings,
                         stress = stress,
                         fitnessAge = fitnessAge,
                         vo2max = vo2max,
@@ -4335,7 +4340,16 @@ private fun YourCardsSection(
                     // "last night" with no provenance. iOS TodayView.sleepSourceSubtitle twin.
                     subtitleOverride = if (card == DashboardCard.STEPS_AVERAGE_30)
                         uiString(R.string.steps_average_coverage, stepsAverage30.second)
-                    else sleepSourceSubtitle(card, day),
+                    else when (card) {
+                        DashboardCard.HRV -> calibrationRecordedCaption(readings.hrv?.day)
+                        DashboardCard.RESTING_HR -> calibrationRecordedCaption(readings.restingHR?.day)
+                        DashboardCard.RESPIRATORY -> calibrationRecordedCaption(readings.resp?.day)
+                        DashboardCard.SKIN_TEMP -> calibrationRecordedCaption(readings.skin?.day)
+                        DashboardCard.BLOOD_OXYGEN -> if (readings.spo2Estimate != null)
+                            uiString(R.string.fr006_estimate_date, lastChargeDateLabel(readings.spo2EstimateDay.orEmpty()))
+                        else calibrationRecordedCaption(readings.spo2?.day, missingRes = R.string.fr006_no_calibrated_reading)
+                        else -> sleepSourceSubtitle(card, day)
+                    },
                     // #706/#684: every card now opens its OWN detail, matching iOS. The Stress card -> Stress;
                     // the overnight vitals (HRV / Resting HR / Respiratory / SpO₂ / Skin Temp) + Fitness age /
                     // Vitality / Steps / Calories -> each metric's focused trend (vital_detail/<key>, the iOS
@@ -4464,8 +4478,7 @@ private fun dashboardCardFraction(
     stepsAverage30: Double?,
     day: DailyMetric?,
     carriedDay: DailyMetric?,
-    vitalsDay: DailyMetric?,
-    respDay: DailyMetric?,
+    readings: CalibrationVitals,
     stress: Double?,
     fitnessAge: Double?,
     vo2max: Double?,
@@ -4480,13 +4493,13 @@ private fun dashboardCardFraction(
         DashboardCard.FITNESS_AGE -> if (fitnessAge != null) 0.5 else null
         DashboardCard.VO2MAX -> if (vo2max != null) 0.5 else null
         DashboardCard.VITALITY -> over(vitality, 100.0)
-        DashboardCard.HRV -> over(day?.avgHrv ?: vitalsDay?.avgHrv, 120.0)
-        DashboardCard.RESTING_HR -> over((day?.restingHr ?: vitalsDay?.restingHr)?.toDouble(), 100.0)
+        DashboardCard.HRV -> over(readings.hrv?.avgHrv, 120.0)
+        DashboardCard.RESTING_HR -> over(readings.restingHR?.restingHr?.toDouble(), 100.0)
         // PER-FIELD carry: today → the STALENESS-BOUNDED prior night (`respDay` = lastRespRow). The
         // unbounded `vitalsDay?.respRateBpm` is dropped on purpose — it picks the newest row with ANY
         // vital regardless of age and printed one CSV import's 15.6 as today's rate for a fortnight
         // (#1331). Byte-twin of the Swift `lastRespDay` card.
-        DashboardCard.RESPIRATORY -> over(day?.respRateBpm ?: respDay?.respRateBpm, 24.0)
+        DashboardCard.RESPIRATORY -> over(readings.resp?.respRateBpm, 24.0)
         DashboardCard.STEPS -> {
             val steps = (day?.steps ?: importedStepsForDay ?: estimatedStepsForDay)?.toDouble()
             over(steps, 10000.0)
@@ -4519,12 +4532,7 @@ private fun dashboardCardValue(
     stepsAverage30: Double?,
     day: DailyMetric?,
     carriedDay: DailyMetric?,
-    vitalsDay: DailyMetric?,
-    spo2Day: DailyMetric?,
-    skinTempDay: DailyMetric?,
-    hrvDay: DailyMetric?,
-    rhrDay: DailyMetric?,
-    respDay: DailyMetric?,
+    readings: CalibrationVitals,
     stress: Double?,
     fitnessAge: Double?,
     vo2max: Double?,
@@ -4534,7 +4542,6 @@ private fun dashboardCardValue(
     caloriesForDay: Double?,
     hydrationTotalMl: Double,
     hydrationGoalMl: Int,
-    spo2CandidateByDay: Map<String, Double> = emptyMap(),
     fahrenheit: Boolean = false,
     skinTempPreferred: com.noop.analytics.SkinTempDisplay.Kind =
         com.noop.analytics.SkinTempDisplay.Kind.ABSOLUTE,
@@ -4556,24 +4563,17 @@ private fun dashboardCardValue(
         // Deliberately NOT the recovery-scored carry: the comment on `lastVitalsDay` is explicit that
         // vitals must not fall back to an older recovery-scored day.
         DashboardCard.HRV ->
-            withUnit((day?.avgHrv ?: hrvDay?.avgHrv)?.let { it.roundToInt().toString() } ?: NO_DATA)
+            withUnit(readings.hrv?.avgHrv?.let { it.roundToInt().toString() } ?: NO_DATA)
         DashboardCard.RESTING_HR ->
-            withUnit((day?.restingHr ?: rhrDay?.restingHr)?.toString() ?: NO_DATA)
+            withUnit(readings.restingHR?.restingHr?.toString() ?: NO_DATA)
         DashboardCard.RESPIRATORY ->
             // PER-FIELD carry: today → the STALENESS-BOUNDED `respDay` (lastRespRow). The unbounded
             // `vitalsDay?.respRateBpm` is dropped on purpose (see the gauge site + Swift `lastRespDay`):
             // it had no age bound and showed a fortnight-old imported 15.6 as today's rate (#1331). A gap
             // past the window now reads NO_DATA — the truthful answer when nobody measured.
-            withUnit((day?.respRateBpm ?: respDay?.respRateBpm)?.let { String.format(Locale.getDefault(), "%.1f", it) } ?: NO_DATA)
+            withUnit(readings.resp?.respRateBpm?.let { String.format(Locale.getDefault(), "%.1f", it) } ?: NO_DATA)
         DashboardCard.BLOOD_OXYGEN ->
-            // PER-FIELD carry: the whole-row carries (vd) land on rows whose spo2Pct is null (the engine
-            // writes spo2Pct = null on computed rows), so fall through to the last row that HAS one.
-            // #103/queue-11a: when no calibrated spo2Pct exists, fall back to the spo2_candidate strap
-            // estimate (WHOOP @82 or Oura ceiling@100, from metricSeries) when the experimental display
-            // toggle is ON. Labelled "estimate" in the Health vitals screen; here it just fills the card
-            // so it's not blank.
-            (vd?.spo2Pct ?: spo2Day?.spo2Pct)?.let { String.format(Locale.getDefault(), "%.0f%%", it) }
-                ?: (vd?.day ?: day?.day)?.let { spo2CandidateByDay[it] }?.let { String.format(Locale.getDefault(), "%.0f%%", it) }
+            (readings.spo2?.spo2Pct ?: readings.spo2Estimate)?.let { String.format(Locale.getDefault(), "%.0f%%", it) }
                 ?: NO_DATA
             DashboardCard.SKIN_TEMP -> {
                 // #1844: LEAD WITH THE ABSOLUTE when the night measured one, the rule the Health tile has
@@ -4585,7 +4585,7 @@ private fun dashboardCardValue(
                 // twin already made in a comment and that now actually holds on both platforms. It also puts
                 // today's own reading FIRST: `vd` is `carriedDay ?: day`, so a live carry hid a temperature
                 // measured today, which `todaysOwnReadingWinsOverEitherCarry` has asserted all along.
-                resolveSkinTempReading(day, carriedDay, skinTempDay, skinTempPreferred)
+                resolveSkinTempReading(readings.skin, null, null, skinTempPreferred)
                     ?.let { com.noop.analytics.SkinTempDisplay.formatReading(it, fahrenheit = fahrenheit) }
                     ?: NO_DATA
             }
@@ -5476,6 +5476,12 @@ internal fun ChargeBreakdownSheet(
                 // Contributors + Readiness below still give an honest read, never a blank sheet.
                 RecoveryDriversSection(chargeBaselines = chargeBaselines, displayDay = displayDay, carriedDay = carriedDay)
                 RecoveryContributorsSection(day = displayDay, carriedDay = carriedDay)
+                if (showReadiness && chargeBaselines != null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+                        SectionHeader(uiString(R.string.fr006_baseline_title))
+                        NoopCard { ProgressiveCalibrationDetails(calibrationMetricProgress(chargeBaselines)) }
+                    }
+                }
                 // S4: the SEPARATE Readiness block now lives here behind the Charge-ring tap (today-only,
                 // matching the old inline gate). A one-word read (Push / Maintain / Rest) stays on the hero.
                 if (showReadiness) ReadinessSection(days, carriedDay = carriedDay)
@@ -5873,13 +5879,55 @@ private fun scoreStateDetail(state: ScoreState): String = when (state) {
     ScoreState.NeedsStrap -> uiString(R.string.score_state_detail_needs_strap)
 }
 
-/** The honest score-state note shown in the Today flow when there is no own number to render, the
- *  state title + one what-to-do line, no fabricated value. [ScoreState.Scored] renders nothing (the
- *  tiles carry the real number). The whole card is the spec's "never a bare blank". Mirrors the iOS
- *  ScoreStateNote. */
 @Composable
-private fun ScoreStateNote(state: ScoreState, restartCause: String? = null) {
-    if (state is ScoreState.Scored) return
+private fun calibrationRecordedCaption(day: String?, missingRes: Int = R.string.fr006_no_valid_reading): String =
+    if (day == null) uiString(missingRes) else uiString(R.string.fr006_recorded_date, lastChargeDateLabel(day))
+
+@Composable
+private fun ProgressiveCalibrationDetails(progress: List<CalibrationMetricProgress>) {
+    if (progress.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+        Text(uiString(R.string.fr006_baseline_message), style = NoopType.footnote, color = Palette.textSecondary)
+        progress.forEach { item ->
+            val label = when (item.metric) {
+                CalibrationVital.HRV -> uiString(R.string.today_driver_hrv)
+                CalibrationVital.RESTING_HR -> uiString(R.string.today_driver_resting_hr)
+                CalibrationVital.RESPIRATORY -> uiString(R.string.today_driver_respiratory)
+                else -> return@forEach
+            }
+            val status = uiString(when (item.state.status) {
+                BaselineStatus.CALIBRATING -> R.string.fr006_status_collecting
+                BaselineStatus.PROVISIONAL -> R.string.fr006_status_preliminary
+                BaselineStatus.TRUSTED -> R.string.fr006_status_established
+                BaselineStatus.STALE -> R.string.fr006_status_stale
+            })
+            val count = item.nextTarget?.let { uiString(R.string.fr006_valid_target, item.state.nValid, it) }
+                ?: uiString(R.string.fr006_valid_count, item.state.nValid)
+            Text(label, style = NoopType.subhead, color = Palette.textPrimary)
+            Text(listOf(status, count).joinToString(" · "), style = NoopType.caption, color = Palette.textSecondary)
+            item.nextTarget?.let { target ->
+                LiquidTube(frac = (item.state.nValid.toDouble() / target).coerceIn(0.0, 1.0),
+                    tint = Palette.accent, height = Metrics.space8, animated = false, modifier = Modifier.fillMaxWidth())
+            }
+            if (item.state.usable && item.state.baseline.isFinite()) {
+                val value = when (item.metric) {
+                    CalibrationVital.HRV -> uiString(R.string.today_driver_value_ms, item.state.baseline.roundToInt())
+                    CalibrationVital.RESTING_HR -> uiString(R.string.today_driver_value_bpm, item.state.baseline.roundToInt())
+                    else -> uiString(R.string.today_driver_value_br_min, String.format(Locale.getDefault(), "%.1f", item.state.baseline))
+                }
+                Text(uiString(R.string.fr006_baseline_value, value), style = NoopType.caption, color = Palette.textTertiary)
+            }
+            if (item.importSeedingWindow) {
+                Text(uiString(R.string.fr006_import_seeding, item.ownValidNights), style = NoopType.caption, color = Palette.textTertiary)
+            }
+        }
+    }
+}
+
+// Retain the existing notice and add actual metric-specific calibration progress when supplied.
+@Composable
+private fun ScoreStateNote(state: ScoreState, restartCause: String? = null, progress: List<CalibrationMetricProgress> = emptyList()) {
+    if (state is ScoreState.Scored && progress.isEmpty()) return
     val icon = when (state) {
         is ScoreState.Calibrating -> Icons.Filled.Tune
         is ScoreState.CarriedLastNight -> Icons.Filled.History
@@ -5892,8 +5940,8 @@ private fun ScoreStateNote(state: ScoreState, restartCause: String? = null) {
     }
     // Resolved before the Row: `semantics { }` is not a composable scope, so uiString/uiPlural cannot be
     // called inside it, and reading them once keeps the card and its a11y label on one string.
-    val title = scoreStateTitle(state)
-    val detail = scoreStateDetail(state)
+    val title = if (state is ScoreState.Scored) uiString(R.string.fr006_baseline_title) else scoreStateTitle(state)
+    val detail = if (state is ScoreState.Scored) uiString(R.string.fr006_scores_available) else scoreStateDetail(state)
     val noteA11y = uiString(R.string.l10n_today_screen_state_title_state_detail_f5380609, title, detail)
     NoopCard {
         Row(
@@ -5920,6 +5968,7 @@ private fun ScoreStateNote(state: ScoreState, restartCause: String? = null) {
                 restartCause?.let {
                     Text(it, style = NoopType.footnote, color = Palette.textTertiary)
                 }
+                ProgressiveCalibrationDetails(progress)
             }
         }
     }
@@ -5998,25 +6047,7 @@ private fun MetricGrid(
     w: Window,
     recoveryCalibration: Int? = null,
     lastScoredCharge: LastCharge? = null,
-    carriedDay: DailyMetric? = null,
-    // PER-FIELD SpO₂ carry (see lastSpo2Row): carriedDay is recovery-gated and lands on rows whose
-    // spo2Pct is null (computed rows never carry one), so the Blood Oxygen tile falls through to the
-    // last row that actually has a reading. Mirrors iOS TodayView.lastSpo2Day (carriedVital's per-field fallback).
-    spo2CarryDay: DailyMetric? = null,
-    // PER-FIELD respiratory carry (#1331): same reason as spo2CarryDay — respiratory needs a longer
-    // clean sleep R-R segment than HRV, so carriedDay can land on a night with HRV but no breaths/min.
-    respCarryDay: DailyMetric? = null,
-    // #1599: the same candidate map the tile's sparkline is built from, so the number and the line under
-    // it draw on one source rather than two. They are not guaranteed EQUAL — the value carries from
-    // outside the window and the line cannot — but neither can now show data the other has no access to,
-    // which is what made this tile render a number above a blank panel.
-    spo2CandidateByDay: Map<String, Double> = emptyMap(),
-    // PER-FIELD skin-temp carry (ryanbr review, PR #1589): same reason as spo2CarryDay/respCarryDay —
-    // carriedDay (lastScoredRecoveryDay) is a whole-row carry that lands on rows with null
-    // skinTempDevC, so the Key Metrics tile falls through to the last row that actually has a
-    // reading. Mirrors the "Your Cards" DashboardCard.SKIN_TEMP path's skinTempDay fallback and iOS
-    // TodayView's lastSkinTempDay chain.
-    skinTempCarryDay: DailyMetric? = null,
+    calibrationVitals: CalibrationVitals,
     unitSystem: UnitSystem = UnitSystem.METRIC,
     effortScale: EffortScale = EffortScale.HUNDRED,
     // #1001: the day's resolved Effort (live-preferring for today, floored at the stored row). Threaded
@@ -6132,24 +6163,26 @@ private fun MetricGrid(
             },
         ),
         KeyMetric.HRV to run {
-            val v = d?.avgHrv ?: carriedDay?.avgHrv
+            val v = calibrationVitals.hrv?.avgHrv
             KeyTileData(
                 label = "HRV",
                 value = v?.let { "${it.roundToInt()}" } ?: NO_DATA,
                 unit = if (v != null) "ms" else "",
                 tint = Palette.metricCyan,
                 frac = v?.let { (it / 120.0).coerceIn(0.0, 1.0) },
+                caption = calibrationRecordedCaption(calibrationVitals.hrv?.day),
                 spark = w.hrv,
             )
         },
         KeyMetric.RESTING_HR to run {
-            val v = d?.restingHr ?: carriedDay?.restingHr
+            val v = calibrationVitals.restingHR?.restingHr
             KeyTileData(
                 label = uiString(R.string.l10n_today_screen_rest_hr_04005617),
                 value = v?.toString() ?: NO_DATA,
                 unit = if (v != null) "bpm" else "",
                 tint = Palette.metricRose,
                 frac = v?.let { (it / 100.0).coerceIn(0.0, 1.0) },
+                caption = calibrationRecordedCaption(calibrationVitals.restingHR?.day),
                 spark = w.rhr,
             )
         },
@@ -6160,8 +6193,8 @@ private fun MetricGrid(
             //
             // For the strap-only install this issue is about there are no calibrated readings at all, so
             // both carries are null and every surface resolves to the candidate regardless.
-            val calibrated = d?.spo2Pct ?: carriedDay?.spo2Pct ?: spo2CarryDay?.spo2Pct
-            val candidateToday = d?.day?.let { spo2CandidateByDay[it] }
+            val calibrated = calibrationVitals.spo2?.spo2Pct
+            val candidateToday = calibrationVitals.spo2Estimate
             val onCandidate = spo2UsingCandidate(calibrated, candidateToday)
             val v = calibrated ?: candidateToday
             KeyTileData(
@@ -6172,18 +6205,20 @@ private fun MetricGrid(
                 frac = v?.let { (it / 100.0).coerceIn(0.0, 1.0) },
                 // Say WHOSE number this is. The Apple tile has carried this caption all along; Android
                 // showed an unlabelled figure, which is the harder of the two to argue with.
-                caption = if (onCandidate) uiString(R.string.spo2_strap_estimate_caption) else null,
+                caption = if (onCandidate) uiString(R.string.fr006_estimate_date, lastChargeDateLabel(calibrationVitals.spo2EstimateDay.orEmpty()))
+                    else calibrationRecordedCaption(calibrationVitals.spo2?.day, missingRes = R.string.fr006_no_calibrated_reading),
                 spark = spo2SparkSeries(w.spo2, w.spo2Candidate),
             )
         },
         KeyMetric.RESPIRATORY to run {
-            val v = d?.respRateBpm ?: carriedDay?.respRateBpm ?: respCarryDay?.respRateBpm
+            val v = calibrationVitals.resp?.respRateBpm
             KeyTileData(
                 label = uiString(R.string.l10n_today_screen_respiratory_1cd8c175),
                 value = v?.let { String.format(Locale.getDefault(), "%.1f", it) } ?: NO_DATA,
                 unit = if (v != null) "rpm" else "",
                 tint = Palette.accent,
                 frac = v?.let { (it / 24.0).coerceIn(0.0, 1.0) },
+                caption = calibrationRecordedCaption(calibrationVitals.resp?.day),
                 spark = w.resp,
             )
         },
@@ -6236,7 +6271,7 @@ private fun MetricGrid(
             // `SkinTempDisplay` formatter the DashboardCard.SKIN_TEMP branch uses so a deviation reads
             // "+0.1 Δ°C" identically on both surfaces (#622: bimodal absolute-vs-deviation field).
             val reading = resolveSkinTempReading(
-                d, carriedDay, skinTempCarryDay,
+                calibrationVitals.skin, null, null,
                 com.noop.ui.UnitPrefs.skinTempPreferred(LocalContext.current),
             )
             val fahrenheit = UnitPrefs.temperature(LocalContext.current) == TemperatureUnit.FAHRENHEIT
@@ -6248,6 +6283,7 @@ private fun MetricGrid(
                 unit = "",
                 tint = Palette.metricAmber,
                 frac = null,
+                caption = calibrationRecordedCaption(calibrationVitals.skin?.day),
                 spark = w.skinTemp,
             )
         },
@@ -6290,7 +6326,7 @@ private fun MetricGrid(
             // graph-less tile (Steps/Weight/Calories) sharing a row with graphed neighbours must not
             // shrink its card. Compact rows keep the plain layout, byte-identical to before.
             Row(
-                modifier = if (detailed) Modifier.height(IntrinsicSize.Max) else Modifier,
+                modifier = Modifier.height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 rowTiles.forEach { (metric, tile) ->
@@ -6300,7 +6336,7 @@ private fun MetricGrid(
                         detailed = detailed,
                         windowDays = windowDays,
                         onClick = tapFor(metric),
-                        modifier = Modifier.weight(1f).then(if (detailed) Modifier.fillMaxHeight() else Modifier),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                 }
                 repeat(3 - rowTiles.size) { Spacer(Modifier.weight(1f)) }
@@ -6413,7 +6449,7 @@ private fun LiquidKeyTile(
             .clip(RoundedCornerShape(16.dp))
             .frostedCardSurface(cornerRadius = 16.dp)
             .padding(horizontal = 12.dp, vertical = 11.dp)
-            .semantics { contentDescription = uiString(R.string.l10n_today_screen_data_label_data_value_data_unit_27f6fd6b, data.label, displayValue, data.unit).trim() },
+            .semantics { contentDescription = listOfNotNull(uiString(R.string.l10n_today_screen_data_label_data_value_data_unit_27f6fd6b, data.label, displayValue, data.unit).trim(), data.caption).joinToString(". ") },
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         // iOS ktile parity: a small metric glyph before the overline label, tinted to the tile colour at
@@ -6469,7 +6505,7 @@ private fun LiquidKeyTile(
         }
         // Detailed rows are height-equalised (fillMaxHeight): pin the bar + graph to the bottom edge so a
         // graph-less tile's bar lines up with its neighbours' bars rather than floating mid-card.
-        if (detailed) Spacer(Modifier.weight(1f))
+        Spacer(Modifier.weight(1f))
         LiquidTube(
             frac = data.frac ?: 0.0,
             tint = data.tint,

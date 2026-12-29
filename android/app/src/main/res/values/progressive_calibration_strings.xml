@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fr006_no_valid_reading">No valid reading</string>
+    <string name="fr006_no_calibrated_reading">No calibrated reading</string>
+    <string name="fr006_recorded_date">Recorded %1$s</string>
+    <string name="fr006_estimate_date">Estimate · %1$s</string>
+    <string name="fr006_baseline_title">Building your personal baseline</string>
+    <string name="fr006_baseline_message">Valid measurements are available as recorded. Personalized insights become more reliable as your data and trends develop.</string>
+    <string name="fr006_status_collecting">Collecting</string>
+    <string name="fr006_status_preliminary">Preliminary</string>
+    <string name="fr006_status_established">Established</string>
+    <string name="fr006_status_stale">Outdated</string>
+    <string name="fr006_valid_target">%1$d of %2$d valid nights</string>
+    <string name="fr006_valid_count">Valid nights: %1$d</string>
+    <string name="fr006_baseline_value">Personal baseline: %1$s</string>
+    <string name="fr006_import_seeding">Import seeding window active · NOOP-computed valid nights: %1$d</string>
+    <string name="fr006_scores_available">Recorded scores remain available while your local baseline develops or refreshes.</string>
+</resources>

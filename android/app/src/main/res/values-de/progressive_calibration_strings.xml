@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fr006_no_valid_reading">Kein gültiger Messwert</string>
+    <string name="fr006_no_calibrated_reading">Kein kalibrierter Messwert</string>
+    <string name="fr006_recorded_date">Gemessen am %1$s</string>
+    <string name="fr006_estimate_date">Schätzung · %1$s</string>
+    <string name="fr006_baseline_title">Persönliche Basiswerte werden aufgebaut</string>
+    <string name="fr006_baseline_message">Gültige Messwerte sind direkt verfügbar. Mit mehr Daten und Trends werden persönliche Erkenntnisse zuverlässiger.</string>
+    <string name="fr006_status_collecting">Datensammlung</string>
+    <string name="fr006_status_preliminary">Vorläufig</string>
+    <string name="fr006_status_established">Etabliert</string>
+    <string name="fr006_status_stale">Veraltet</string>
+    <string name="fr006_valid_target">%1$d von %2$d gültigen Nächten</string>
+    <string name="fr006_valid_count">Gültige Nächte: %1$d</string>
+    <string name="fr006_baseline_value">Persönlicher Basiswert: %1$s</string>
+    <string name="fr006_import_seeding">Import-Starthilfe aktiv · gültige von NOOP berechnete Nächte: %1$d</string>
+    <string name="fr006_scores_available">Aufgezeichnete Werte bleiben verfügbar, während die lokale Basis wächst oder aktualisiert wird.</string>
+</resources>

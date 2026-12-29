@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fr006_no_valid_reading">Nessuna lettura valida</string>
+    <string name="fr006_no_calibrated_reading">Nessuna lettura calibrata</string>
+    <string name="fr006_recorded_date">Registrato il %1$s</string>
+    <string name="fr006_estimate_date">Stima · %1$s</string>
+    <string name="fr006_baseline_title">Creazione della tua base personale</string>
+    <string name="fr006_baseline_message">Le misurazioni valide sono disponibili appena registrate. Le informazioni personalizzate diventano più affidabili con più dati e tendenze.</string>
+    <string name="fr006_status_collecting">Raccolta</string>
+    <string name="fr006_status_preliminary">Preliminare</string>
+    <string name="fr006_status_established">Consolidata</string>
+    <string name="fr006_status_stale">Obsoleta</string>
+    <string name="fr006_valid_target">%1$d di %2$d notti valide</string>
+    <string name="fr006_valid_count">Notti valide: %1$d</string>
+    <string name="fr006_baseline_value">Base personale: %1$s</string>
+    <string name="fr006_import_seeding">Finestra di dati importati attiva · notti valide calcolate da NOOP: %1$d</string>
+    <string name="fr006_scores_available">I punteggi registrati restano disponibili durante la creazione o il rinnovo della base locale.</string>
+</resources>

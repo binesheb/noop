@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fr006_no_valid_reading">无有效读数</string>
+    <string name="fr006_no_calibrated_reading">无已校准读数</string>
+    <string name="fr006_recorded_date">记录于 %1$s</string>
+    <string name="fr006_estimate_date">估计值 · %1$s</string>
+    <string name="fr006_baseline_title">正在建立个人基线</string>
+    <string name="fr006_baseline_message">有效测量在记录后即可查看。随着数据和趋势累积，个性化分析将更可靠。</string>
+    <string name="fr006_status_collecting">收集中</string>
+    <string name="fr006_status_preliminary">初步</string>
+    <string name="fr006_status_established">已建立</string>
+    <string name="fr006_status_stale">已过期</string>
+    <string name="fr006_valid_target">%1$d / %2$d 个有效夜晚</string>
+    <string name="fr006_valid_count">有效夜晚：%1$d</string>
+    <string name="fr006_baseline_value">个人基线：%1$s</string>
+    <string name="fr006_import_seeding">导入数据初始化窗口有效 · NOOP 计算的有效夜晚：%1$d</string>
+    <string name="fr006_scores_available">在本地基线建立或更新期间，已记录的评分仍然可用。</string>
+</resources>

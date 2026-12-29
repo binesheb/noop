@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fr006_no_valid_reading">Нет допустимого измерения</string>
+    <string name="fr006_no_calibrated_reading">Нет калиброванного измерения</string>
+    <string name="fr006_recorded_date">Записано %1$s</string>
+    <string name="fr006_estimate_date">Оценка · %1$s</string>
+    <string name="fr006_baseline_title">Формирование личной базовой линии</string>
+    <string name="fr006_baseline_message">Допустимые измерения доступны сразу после записи. Персональные выводы становятся надёжнее по мере накопления данных и тенденций.</string>
+    <string name="fr006_status_collecting">Сбор данных</string>
+    <string name="fr006_status_preliminary">Предварительная</string>
+    <string name="fr006_status_established">Установлена</string>
+    <string name="fr006_status_stale">Устарела</string>
+    <string name="fr006_valid_target">%1$d из %2$d допустимых ночей</string>
+    <string name="fr006_valid_count">Допустимых ночей: %1$d</string>
+    <string name="fr006_baseline_value">Личная базовая линия: %1$s</string>
+    <string name="fr006_import_seeding">Активно окно импорта · допустимые ночи, рассчитанные NOOP: %1$d</string>
+    <string name="fr006_scores_available">Записанные оценки остаются доступны при формировании или обновлении локальной базовой линии.</string>
+</resources>

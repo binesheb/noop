@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fr006_no_valid_reading">Brak prawidłowego odczytu</string>
+    <string name="fr006_no_calibrated_reading">Brak skalibrowanego odczytu</string>
+    <string name="fr006_recorded_date">Zapisano %1$s</string>
+    <string name="fr006_estimate_date">Szacunek · %1$s</string>
+    <string name="fr006_baseline_title">Budowanie osobistej wartości bazowej</string>
+    <string name="fr006_baseline_message">Prawidłowe pomiary są dostępne po zapisaniu. Wraz z danymi i trendami spersonalizowane informacje stają się bardziej wiarygodne.</string>
+    <string name="fr006_status_collecting">Zbieranie</string>
+    <string name="fr006_status_preliminary">Wstępna</string>
+    <string name="fr006_status_established">Ustalona</string>
+    <string name="fr006_status_stale">Nieaktualna</string>
+    <string name="fr006_valid_target">%1$d z %2$d prawidłowych nocy</string>
+    <string name="fr006_valid_count">Prawidłowe noce: %1$d</string>
+    <string name="fr006_baseline_value">Osobista wartość bazowa: %1$s</string>
+    <string name="fr006_import_seeding">Aktywne okno importu · prawidłowe noce obliczone przez NOOP: %1$d</string>
+    <string name="fr006_scores_available">Zapisane wyniki są dostępne podczas tworzenia lub odświeżania lokalnej wartości bazowej.</string>
+</resources>
