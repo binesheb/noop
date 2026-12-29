@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="background_activity_workouts">Поиск тренировок…</string>
+    <string name="background_activity_metrics">Обновление показателей здоровья…</string>
+    <string name="background_activity_discovery_failed">Не удалось завершить поиск тренировок.</string>
+</resources>

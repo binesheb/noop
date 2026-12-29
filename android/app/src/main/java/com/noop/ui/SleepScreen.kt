@@ -139,9 +139,9 @@ internal fun resolveSleepFreshness(
 }
 
 @Composable
-private fun SleepFreshnessNote(status: SleepFreshnessStatus, chunks: Int) {
+private fun SleepFreshnessNote(status: SleepFreshnessStatus) {
     when (status) {
-        SleepFreshnessStatus.SYNCING -> SyncingHistoryNote(chunks)
+        SleepFreshnessStatus.SYNCING -> SyncingHistoryNote()
         SleepFreshnessStatus.CALCULATING -> DataPendingNote(
             title = stringResource(R.string.sleep_status_calculating_title),
             body = stringResource(R.string.sleep_status_calculating_body),
@@ -204,21 +204,9 @@ fun SleepScreen(
     // BodyClockCard, so the two surfaces cannot disagree about the estimate.
     val v5Signals by vm.v5Signals.collectAsStateWithLifecycle()
 
-    // PERF (#scroll-jank): the BLE live state ticks ~1Hz. This screen reads `live` ONLY for the
-    // "syncing history" note (backfilling + the chunk count), so reading the whole `live` object at
-    // body scope recomposed the entire Sleep screen on every HR tick. Collapse it to the two fields the
-    // note needs via a structural-equality snapshot: a 72→73 bpm tick produces an EQUAL snapshot and
-    // the body is NOT recomposed; it only recomposes when the backfilling state / chunk count actually
-    // changes. Mirrors the shipped Today liveSnap fix. Appearance-preserving.
+    // The app shell owns transfer counts and progress animation. Observe just the freshness
+    // fields needed for local missing-night explanations, not every high-frequency HR update.
     val live by vm.live.collectAsStateWithLifecycle()
-    val backfillNote by remember {
-        derivedStateOf {
-            val s = live
-            if (s.backfilling) s.syncChunksThisSession else null
-        }
-    }
-    // Like backfillNote, collapse the 1 Hz BLE state to only fields that can change the missing-night
-    // banner. Live HR ticks then remain equality-identical and do not recompose this heavy screen.
     val freshnessLive by remember {
         derivedStateOf {
             SleepFreshnessLiveSnapshot(
@@ -697,7 +685,7 @@ fun SleepScreen(
             }
         }
         sleepFreshness?.let { status ->
-            item { SleepFreshnessNote(status, backfillNote ?: 0) }
+            item { SleepFreshnessNote(status) }
         }
         // #940: the empty state is ONLY for a truly empty history. A newest day that merely fails
         // to merge (the phantom-edit shape) keeps the hero (night != null) and the full-history

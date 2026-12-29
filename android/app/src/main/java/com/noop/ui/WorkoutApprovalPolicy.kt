@@ -62,9 +62,17 @@ internal object WorkoutReviewSession {
     }
 }
 
-internal enum class DiscoveryStage { PREPARING, ANALYSING, CHECKING_SAVED, IDENTIFYING, COMPLETE, ERROR }
-internal data class DiscoveryProgress(
-    val stage: DiscoveryStage = DiscoveryStage.COMPLETE,
-    val newCount: Int = 0,
-    val visible: Boolean = false,
-)
+internal enum class DiscoveryStage {
+    PREPARING, ANALYSING, CHECKING_SAVED, IDENTIFYING, COMPLETE, ERROR;
+
+    val isRunning: Boolean get() = this != COMPLETE && this != ERROR
+}
+
+internal data class DiscoveryProgress(val stage: DiscoveryStage = DiscoveryStage.COMPLETE) {
+    // Late callbacks from a disabled/cancelled scan must not resurrect its progress.
+    fun advance(next: DiscoveryStage): DiscoveryProgress =
+        if (stage.isRunning) copy(stage = next) else this
+
+    fun dismissError(): DiscoveryProgress =
+        if (stage == DiscoveryStage.ERROR) DiscoveryProgress() else this
+}

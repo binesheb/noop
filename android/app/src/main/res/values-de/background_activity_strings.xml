@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="background_activity_workouts">Trainingserkennung läuft…</string>
+    <string name="background_activity_metrics">Gesundheitswerte werden aktualisiert…</string>
+    <string name="background_activity_discovery_failed">Trainingserkennung konnte nicht abgeschlossen werden.</string>
+</resources>

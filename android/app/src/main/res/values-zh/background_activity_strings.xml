@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="background_activity_workouts">正在识别训练…</string>
+    <string name="background_activity_metrics">正在更新健康指标…</string>
+    <string name="background_activity_discovery_failed">未能完成训练识别。</string>
+</resources>

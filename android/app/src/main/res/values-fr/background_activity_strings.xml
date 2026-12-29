@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="background_activity_workouts">Détection des entraînements en cours…</string>
+    <string name="background_activity_metrics">Mise à jour des indicateurs de santé…</string>
+    <string name="background_activity_discovery_failed">La détection des entraînements n’a pas pu aboutir.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="background_activity_workouts">Rilevamento degli allenamenti in corso…</string>
+    <string name="background_activity_metrics">Aggiornamento delle metriche di salute…</string>
+    <string name="background_activity_discovery_failed">Impossibile completare il rilevamento degli allenamenti.</string>
+</resources>

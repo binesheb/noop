@@ -1665,15 +1665,11 @@ fun NoopRoot() {
     // Existing, onboarded user: render the app, and if they've updated since last launch
     // (stored version behind current), show "What's New" once over the top.
     val updater: com.noop.update.UpdateController = viewModel()
-    androidx.compose.runtime.CompositionLocalProvider(LocalUpdateController provides updater) {
-        AppRoot(viewModel = appViewModel)
-    }
     // Changelog retains priority; update work starts only after terms/onboarding and the sheet.
     LaunchedEffect(lastSeenChangelog) {
         if (lastSeenChangelog == AppChangelog.CURRENT_VERSION) updater.automatic()
     }
     val approvals = (context.applicationContext as NoopApplication).workoutApprovals
-    val discovery by approvals.discovery.collectAsState()
     var resumed by remember { mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) }
     DisposableEffect(lifecycleOwner, approvals) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
@@ -1682,7 +1678,6 @@ fun NoopRoot() {
                 androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> {
                     resumed = false
                     approvals.foregroundReady = false
-                    approvals.dismissDiscovery()
                 }
                 else -> Unit
             }
@@ -1691,7 +1686,6 @@ fun NoopRoot() {
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
             approvals.foregroundReady = false
-            approvals.dismissDiscovery()
         }
     }
     val changelogCurrent = lastSeenChangelog == AppChangelog.CURRENT_VERSION
@@ -1700,12 +1694,14 @@ fun NoopRoot() {
         approvals.foregroundReady = resumed && changelogCurrent
         approvals.updaterBusy = updateActive || !changelogCurrent
         if (resumed) approvals.hideOverlay()
-        if (updateActive || approvals.editing || !changelogCurrent) approvals.dismissDiscovery()
+    }
+    androidx.compose.runtime.CompositionLocalProvider(LocalUpdateController provides updater) {
+        AppRoot(
+            viewModel = appViewModel,
+            backgroundActivityVisible = resumed && changelogCurrent && !updateActive && !approvals.editing,
+        )
     }
     if (changelogCurrent && !approvals.editing) AndroidUpdateDialog(updater)
-    if (resumed && changelogCurrent && !updateActive && !approvals.editing && discovery.visible) {
-        WorkoutDiscoveryDialog(discovery, approvals)
-    }
 
     if (lastSeenChangelog != AppChangelog.CURRENT_VERSION) {
         Dialog(

@@ -11,6 +11,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -87,6 +88,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -523,7 +525,10 @@ object BottomBarStyleStore {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppRoot(viewModel: AppViewModel = viewModel()) {
+fun AppRoot(
+    viewModel: AppViewModel = viewModel(),
+    backgroundActivityVisible: Boolean = true,
+) {
     val nav = rememberNavController()
 
     val backStack by nav.currentBackStackEntryAsState()
@@ -627,7 +632,11 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                     bottom = if (!BottomBarStyleStore.overlay || useRail) inner.calculateBottomPadding() else 0.dp,
                 ),
             ) {
-                GlobalSyncProgressHost(viewModel = viewModel, modifier = Modifier.fillMaxWidth())
+                GlobalSyncProgressHost(
+                    viewModel = viewModel,
+                    visible = backgroundActivityVisible,
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 NavHost(
                     navController = nav,
                     startDestination = Destination.Today.route,
@@ -1020,94 +1029,128 @@ internal fun SideNavigationRail(
 @Composable
 private fun GlobalSyncProgressHost(
     viewModel: AppViewModel,
+    visible: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    // Observe only sync fields. LiveState also carries high-frequency HR/R-R updates; keeping
-    // this collector inside its own leaf prevents those emissions from recomposing the NavHost.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val approvals = remember(context.applicationContext) {
+        (context.applicationContext as com.noop.NoopApplication).workoutApprovals
+    }
+    // Keep high-frequency HR/R-R emissions out of the shell. The BLE state already exposes
+    // actual history analysis, and the approval worker owns its independent discovery stage.
     val syncProgressFlow = remember(viewModel) {
         viewModel.live.map { live ->
             GlobalSyncProgressState.resolve(
                 live.backfilling, live.syncChunksThisSession,
                 live.pagesBehindAtConnect, live.historyPendingSync,
-            )
+            ) to live.analyzingHistory
         }.distinctUntilChanged()
     }
-    val state by syncProgressFlow.collectAsState(initial = GlobalSyncProgressState.Hidden)
-    var displayedState by remember { mutableStateOf<GlobalSyncProgressState>(GlobalSyncProgressState.Hidden) }
-    LaunchedEffect(state) {
-        if (state != GlobalSyncProgressState.Hidden) {
-            displayedState = state
-            if (state == GlobalSyncProgressState.Pending) {
-                delay(4_500)
-                if (state == GlobalSyncProgressState.Pending) displayedState = GlobalSyncProgressState.Hidden
-            }
-        } else {
-            delay(1_800)
-            displayedState = GlobalSyncProgressState.Hidden
+    if (!visible) return
+    val sync by syncProgressFlow.collectAsState(
+        initial = viewModel.live.value.let { live ->
+            GlobalSyncProgressState.resolve(
+                live.backfilling, live.syncChunksThisSession,
+                live.pagesBehindAtConnect, live.historyPendingSync,
+            ) to live.analyzingHistory
+        },
+    )
+    val discovery by approvals.discovery.collectAsState()
+    val state = BackgroundActivityState.resolve(sync.first, sync.second, discovery, visible)
+    var pendingVisible by remember { mutableStateOf(false) }
+    LaunchedEffect(state.showPending) {
+        pendingVisible = state.showPending
+        if (state.showPending) {
+            delay(4_500)
+            pendingVisible = false
         }
     }
-    GlobalSyncProgressIndicator(state = displayedState, modifier = modifier)
+    if (!state.active && !state.discoveryFailed && !(state.showPending && pendingVisible)) return
+    val reduceMotion = rememberReduceMotion()
+    Surface(modifier = modifier, color = Palette.surfaceBase, tonalElevation = 0.dp) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Metrics.space12, vertical = Metrics.space4),
+            verticalArrangement = Arrangement.spacedBy(Metrics.space4),
+        ) {
+            if (state.active) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(Metrics.space2),
+                    ) {
+                        (state.sync as? GlobalSyncProgressState.Syncing)?.let { transfer ->
+                            Text(syncActivityLabel(transfer), style = NoopType.caption, color = Palette.textSecondary)
+                        }
+                        if (state.analyzingHistory) {
+                            Text(stringResource(R.string.background_activity_metrics), style = NoopType.caption, color = Palette.textSecondary)
+                        }
+                        state.discoveryStage?.let { stage ->
+                            val detail = when (stage) {
+                                DiscoveryStage.PREPARING -> R.string.workout_discovery_preparing
+                                DiscoveryStage.ANALYSING -> R.string.workout_discovery_analysing
+                                DiscoveryStage.CHECKING_SAVED -> R.string.workout_discovery_checking
+                                DiscoveryStage.IDENTIFYING -> R.string.workout_discovery_identifying
+                                else -> null
+                            }
+                            Text(stringResource(R.string.background_activity_workouts), style = NoopType.caption,
+                                color = Palette.textSecondary)
+                            detail?.let {
+                                Text(stringResource(it), style = NoopType.caption, color = Palette.textSecondary)
+                            }
+                        }
+                    }
+                    // One quiet indeterminate signal: none of these sources has a reliable total.
+                    // Reduced motion retains the text and static indeterminate semantics.
+                    if (reduceMotion) {
+                        Box(Modifier.width(Metrics.sparkWidthWide).height(Metrics.space2)
+                            .background(Palette.textTertiary).progressSemantics())
+                    } else {
+                        LinearProgressIndicator(
+                            modifier = Modifier.width(Metrics.sparkWidthWide).height(Metrics.space2),
+                            color = Palette.textSecondary,
+                            trackColor = Palette.textTertiary.copy(alpha = 0.25f),
+                        )
+                    }
+                }
+            } else if (state.showPending && pendingVisible) {
+                Text(stringResource(R.string.l10n_today_screen_pending_sync_cbe01f9e),
+                    style = NoopType.caption, color = Palette.textSecondary)
+                Text(stringResource(R.string.l10n_sleep_screen_may_be_incomplete_7230dc27),
+                    style = NoopType.caption, color = Palette.textSecondary)
+            }
+            if (state.discoveryFailed) {
+                Text(stringResource(R.string.background_activity_discovery_failed),
+                    style = NoopType.caption, color = Palette.statusCritical)
+                Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space8)) {
+                    TextButton(onClick = approvals::retryDiscovery) {
+                        Text(stringResource(R.string.l10n_add_device_wizard_try_again_042c862e))
+                    }
+                    TextButton(onClick = approvals::dismissDiscoveryError) {
+                        Text(stringResource(R.string.l10n_components_close_bbfa773e))
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
-private fun GlobalSyncProgressIndicator(
-    state: GlobalSyncProgressState,
-    modifier: Modifier = Modifier,
-) {
-    if (state == GlobalSyncProgressState.Hidden) return
-    val pendingLabel = stringResource(R.string.l10n_today_screen_pending_sync_cbe01f9e)
-    val incompleteLabel = stringResource(R.string.l10n_sleep_screen_may_be_incomplete_7230dc27)
-    val syncLabel = when (state) {
-        is GlobalSyncProgressState.Syncing -> {
-            val chunks = state.chunks
-            val pages = state.pagesBehindAtConnect
-            val chunksText = if (chunks > 0) {
-                pluralStringResource(R.plurals.sync_chip_chunks_count, chunks, chunks)
-            } else null
-            val pagesText = pages?.let {
-                pluralStringResource(R.plurals.sync_chip_pages_behind_count, it, it)
-            }
-            when {
-                chunksText != null && pagesText != null ->
-                    stringResource(R.string.l10n_today_screen_sync_chip_syncing_pages_desc_ad763b39, chunksText, pagesText)
-                chunksText != null ->
-                    stringResource(R.string.l10n_today_screen_sync_chip_syncing_desc_92daf60c, chunksText)
-                else -> stringResource(R.string.fgs_title_syncing)
-            }
-        }
-        GlobalSyncProgressState.Pending -> pendingLabel
-        GlobalSyncProgressState.Hidden -> ""
+private fun syncActivityLabel(state: GlobalSyncProgressState.Syncing): String {
+    val chunksText = state.chunks.takeIf { it > 0 }?.let {
+        pluralStringResource(R.plurals.sync_chip_chunks_count, it, it)
     }
-    Surface(
-        modifier = modifier,
-        color = Palette.surfaceBase,
-        tonalElevation = 0.dp,
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
-                .semantics { contentDescription = syncLabel },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            when (state) {
-                is GlobalSyncProgressState.Syncing -> {
-                    Text(syncLabel, style = NoopType.caption, color = Palette.textPrimary,
-                        maxLines = 1, modifier = Modifier.weight(1f))
-                    // Indeterminate by design: the strap exposes no reliable total record count.
-                    LinearProgressIndicator(
-                        modifier = Modifier.width(52.dp).height(3.dp),
-                        color = Palette.accent,
-                        trackColor = Palette.textTertiary.copy(alpha = 0.25f),
-                    )
-                }
-                GlobalSyncProgressState.Pending -> {
-                    Text(pendingLabel, style = NoopType.caption, color = Palette.textPrimary)
-                    Text(incompleteLabel, style = NoopType.caption, color = Palette.textSecondary,
-                        maxLines = 1)
-                }
-                GlobalSyncProgressState.Hidden -> Unit
-            }
-        }
+    val pagesText = state.pagesBehindAtConnect?.let {
+        pluralStringResource(R.plurals.sync_chip_pages_behind_count, it, it)
+    }
+    return when {
+        chunksText != null && pagesText != null ->
+            stringResource(R.string.l10n_today_screen_sync_chip_syncing_pages_desc_ad763b39, chunksText, pagesText)
+        chunksText != null ->
+            stringResource(R.string.l10n_today_screen_sync_chip_syncing_desc_92daf60c, chunksText)
+        else -> stringResource(R.string.fgs_title_syncing)
     }
 }
 

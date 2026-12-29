@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="background_activity_workouts">Workout discovery in progress…</string>
+    <string name="background_activity_metrics">Updating health metrics…</string>
+    <string name="background_activity_discovery_failed">Workout discovery could not finish.</string>
+</resources>
