@@ -5,6 +5,23 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WorkoutApprovalPolicyTest {
+    @Test fun workoutDiscoveryOnlyShowsInlineWhileRunningAndEligible() {
+        val running = listOf(
+            DiscoveryStage.PREPARING, DiscoveryStage.ANALYSING,
+            DiscoveryStage.CHECKING_SAVED, DiscoveryStage.IDENTIFYING,
+        )
+        for (stage in DiscoveryStage.entries) {
+            val visible = DiscoveryProgress(stage = stage, visible = true)
+            val expected = if (stage in running) WorkoutDiscoveryPresentation.INLINE
+                else WorkoutDiscoveryPresentation.TERMINAL
+            assertEquals(expected, WorkoutDiscoveryPresentation.resolve(visible, canPresent = true))
+            assertEquals(WorkoutDiscoveryPresentation.HIDDEN,
+                WorkoutDiscoveryPresentation.resolve(visible, canPresent = false))
+            assertEquals(WorkoutDiscoveryPresentation.HIDDEN,
+                WorkoutDiscoveryPresentation.resolve(visible.copy(visible = false), canPresent = true))
+        }
+    }
+
     private fun candidate(start: Long, end: Long) =
         AutoWorkoutDetector.DetectedWorkout(start, end, 120, 150, ((end - start) / 60).toInt())
 

@@ -1665,9 +1665,6 @@ fun NoopRoot() {
     // Existing, onboarded user: render the app, and if they've updated since last launch
     // (stored version behind current), show "What's New" once over the top.
     val updater: com.noop.update.UpdateController = viewModel()
-    androidx.compose.runtime.CompositionLocalProvider(LocalUpdateController provides updater) {
-        AppRoot(viewModel = appViewModel)
-    }
     // Changelog retains priority; update work starts only after terms/onboarding and the sheet.
     LaunchedEffect(lastSeenChangelog) {
         if (lastSeenChangelog == AppChangelog.CURRENT_VERSION) updater.automatic()
@@ -1702,8 +1699,18 @@ fun NoopRoot() {
         if (resumed) approvals.hideOverlay()
         if (updateActive || approvals.editing || !changelogCurrent) approvals.dismissDiscovery()
     }
+    val presentation = WorkoutDiscoveryPresentation.resolve(
+        discovery, resumed && changelogCurrent && !updateActive && !approvals.editing,
+    )
+    androidx.compose.runtime.CompositionLocalProvider(LocalUpdateController provides updater) {
+        AppRoot(viewModel = appViewModel, workoutDiscoveryProgress = {
+            if (presentation == WorkoutDiscoveryPresentation.INLINE) {
+                QuietWorkoutDiscoveryProgress(discovery)
+            }
+        })
+    }
     if (changelogCurrent && !approvals.editing) AndroidUpdateDialog(updater)
-    if (resumed && changelogCurrent && !updateActive && !approvals.editing && discovery.visible) {
+    if (presentation == WorkoutDiscoveryPresentation.TERMINAL) {
         WorkoutDiscoveryDialog(discovery, approvals)
     }
 

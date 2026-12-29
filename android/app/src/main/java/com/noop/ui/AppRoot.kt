@@ -523,7 +523,10 @@ object BottomBarStyleStore {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppRoot(viewModel: AppViewModel = viewModel()) {
+fun AppRoot(
+    viewModel: AppViewModel = viewModel(),
+    workoutDiscoveryProgress: @Composable () -> Unit = {},
+) {
     val nav = rememberNavController()
 
     val backStack by nav.currentBackStackEntryAsState()
@@ -628,6 +631,7 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 ),
             ) {
                 GlobalSyncProgressHost(viewModel = viewModel, modifier = Modifier.fillMaxWidth())
+                workoutDiscoveryProgress()
                 NavHost(
                     navController = nav,
                     startDestination = Destination.Today.route,
@@ -1107,6 +1111,47 @@ private fun GlobalSyncProgressIndicator(
                 }
                 GlobalSyncProgressState.Hidden -> Unit
             }
+        }
+    }
+}
+
+internal enum class WorkoutDiscoveryPresentation {
+    HIDDEN, INLINE, TERMINAL;
+
+    companion object {
+        fun resolve(progress: DiscoveryProgress, canPresent: Boolean): WorkoutDiscoveryPresentation = when {
+            !canPresent || !progress.visible -> HIDDEN
+            progress.stage == DiscoveryStage.COMPLETE || progress.stage == DiscoveryStage.ERROR -> TERMINAL
+            else -> INLINE
+        }
+    }
+}
+
+@Composable
+internal fun QuietWorkoutDiscoveryProgress(progress: DiscoveryProgress) {
+    val label = when (progress.stage) {
+        DiscoveryStage.PREPARING -> stringResource(R.string.workout_discovery_preparing)
+        DiscoveryStage.ANALYSING -> stringResource(R.string.workout_discovery_analysing)
+        DiscoveryStage.CHECKING_SAVED -> stringResource(R.string.workout_discovery_checking)
+        DiscoveryStage.IDENTIFYING -> stringResource(R.string.workout_discovery_identifying)
+        DiscoveryStage.COMPLETE, DiscoveryStage.ERROR -> return
+    }
+    Surface(color = Palette.surfaceBase, tonalElevation = 0.dp) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                listOf(stringResource(R.string.workout_discovery_title), label).joinToString(" · "),
+                style = NoopType.caption, color = Palette.textSecondary,
+                maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+            )
+            LinearProgressIndicator(
+                modifier = Modifier.width(52.dp).height(3.dp),
+                color = Palette.accent,
+                trackColor = Palette.textTertiary.copy(alpha = 0.25f),
+            )
         }
     }
 }
