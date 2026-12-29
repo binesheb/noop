@@ -122,7 +122,7 @@ class WorkoutApprovalActivity : ComponentActivity() {
                         Column(verticalArrangement = Arrangement.spacedBy(Metrics.space8)) {
                             Text(stringResource(R.string.workout_review_position, currentIndex + 1, sessionIds.size),
                                 style = NoopType.footnote, color = Palette.textSecondary)
-                            Text(if (current.sport == "Workout") stringResource(R.string.workout_review_unknown) else current.sport,
+                            Text(if (current.sport == GENERIC_APPROVAL_SPORT) stringResource(R.string.workout_review_unknown) else current.sport,
                                 style = NoopType.headline, color = Palette.textPrimary)
                             Text(approvalSummary(this@WorkoutApprovalActivity, current), color = Palette.textSecondary)
                             Text(stringResource(R.string.workout_review_hr_only), color = Palette.textSecondary)

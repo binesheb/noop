@@ -3,13 +3,15 @@ package com.noop.ui
 import com.noop.analytics.AutoWorkoutDetector
 
 // Android presentation state only; neither a workout row nor part of cross-platform backups.
+internal const val GENERIC_APPROVAL_SPORT = "Workout"
+
 internal enum class ApprovalStatus { PENDING, APPROVED, REJECTED, ALREADY_RECORDED }
 
 internal data class WorkoutApproval(
     val deviceId: String,
     val candidate: AutoWorkoutDetector.DetectedWorkout,
     val status: ApprovalStatus = ApprovalStatus.PENDING,
-    val sport: String = "Workout",
+    val sport: String = GENERIC_APPROVAL_SPORT,
     val startSec: Long = candidate.startSec,
     val endSec: Long = candidate.endSec,
     val decidedSec: Long? = null,

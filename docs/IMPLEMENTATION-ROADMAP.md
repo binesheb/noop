@@ -326,3 +326,5 @@ Owner reports "Installed successfully" for the published Android v12.1.11 stagin
 ### FR-004 candidate — 2026-12-29
 
 Owner-approved single Android presentation change [#72](https://github.com/binesheb/noop/issues/72), base `5acd353a56a013623c1e8451dd61983d63e69003`, target v12.1.12. Source changes implement real scan-stage progress and one-at-a-time review with session deferral and modal priority, keeping NOOP-WA-001 storage/detection and Apple behavior unchanged. Existing overlap and journal tests remain; session tests cover distinct candidates, deferral, concurrent prior decisions, empty session and new candidates. Android CI, release verification and physical-device scenarios are pending; no release authorization beyond FR-004.
+
+Initial candidate `3e4e1df9c022ba4995ea344c4116d84bc14a6f62`: Source Hygiene passed; [i18n check](https://github.com/binesheb/noop/actions/runs/52513256720) found the generic stored sport identifier rendered in a UI conditional as a hardcoded literal. It is now expressed through a named non-UI constant without changing storage or display behavior. Recheck exact new head; no release published.
