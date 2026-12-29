@@ -40,4 +40,28 @@ class WorkoutApprovalPolicyTest {
         val pending = WorkoutApprovalPolicy.enqueue(emptyList(), "strap", listOf(candidate(100, 900)))
         assertEquals(pending, WorkoutApprovalPolicy.decide(pending, "missing", ApprovalStatus.APPROVED, "Workout", 100, 900, 1000))
     }
+
+    @Test fun reviewSessionAdvancesAndDeferredRecordsRemainPending() {
+        val entries = WorkoutApprovalPolicy.enqueue(emptyList(), "strap",
+            listOf(candidate(100, 900), candidate(1000, 1900), candidate(2000, 2900)))
+        val ids = WorkoutReviewSession.pendingIds(entries)
+        assertEquals(3, ids.size)
+        assertEquals(0, WorkoutReviewSession.nextIndex(ids, 0, entries))
+        // Later only changes the session cursor.
+        assertEquals(1, WorkoutReviewSession.nextIndex(ids, 1, entries))
+        val decided = WorkoutApprovalPolicy.decide(entries, ids[1], ApprovalStatus.REJECTED, "Workout", 1000, 1900, 3000)
+        assertEquals(2, WorkoutReviewSession.nextIndex(ids, 1, decided))
+        assertEquals(3, WorkoutReviewSession.nextIndex(ids, 3, decided))
+        assertEquals(listOf(ids[0], ids[2]), WorkoutReviewSession.pendingIds(decided))
+    }
+
+    @Test fun reviewSnapshotSkipsRacingDecisionsAndDoesNotLoopIntoNewCandidates() {
+        val initial = WorkoutApprovalPolicy.enqueue(emptyList(), "strap", listOf(candidate(100, 900)))
+        val ids = WorkoutReviewSession.pendingIds(initial)
+        val decided = WorkoutApprovalPolicy.decide(initial, ids.single(), ApprovalStatus.APPROVED, "Workout", 100, 900, 3000)
+        val newer = WorkoutApprovalPolicy.enqueue(decided, "strap", listOf(candidate(4000, 5000)))
+        assertEquals(ids.size, WorkoutReviewSession.nextIndex(ids, 0, newer))
+        assertEquals(1, WorkoutReviewSession.pendingIds(newer).size)
+        assertEquals(0, WorkoutReviewSession.nextIndex(emptyList(), 0, emptyList()))
+    }
 }

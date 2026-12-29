@@ -20,6 +20,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -1669,7 +1672,40 @@ fun NoopRoot() {
     LaunchedEffect(lastSeenChangelog) {
         if (lastSeenChangelog == AppChangelog.CURRENT_VERSION) updater.automatic()
     }
-    if (lastSeenChangelog == AppChangelog.CURRENT_VERSION) AndroidUpdateDialog(updater)
+    val approvals = (context.applicationContext as NoopApplication).workoutApprovals
+    val discovery by approvals.discovery.collectAsState()
+    var resumed by remember { mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) }
+    DisposableEffect(lifecycleOwner, approvals) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> resumed = true
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> {
+                    resumed = false
+                    approvals.foregroundReady = false
+                    approvals.dismissDiscovery()
+                }
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            approvals.foregroundReady = false
+            approvals.dismissDiscovery()
+        }
+    }
+    val changelogCurrent = lastSeenChangelog == AppChangelog.CURRENT_VERSION
+    val updateActive = updater.state != com.noop.update.UpdateController.State.Idle
+    SideEffect {
+        approvals.foregroundReady = resumed && changelogCurrent
+        approvals.updaterBusy = updateActive || !changelogCurrent
+        if (resumed) approvals.hideOverlay()
+        if (updateActive || approvals.editing || !changelogCurrent) approvals.dismissDiscovery()
+    }
+    if (changelogCurrent && !approvals.editing) AndroidUpdateDialog(updater)
+    if (resumed && changelogCurrent && !updateActive && !approvals.editing && discovery.visible) {
+        WorkoutDiscoveryDialog(discovery, approvals)
+    }
 
     if (lastSeenChangelog != AppChangelog.CURRENT_VERSION) {
         Dialog(

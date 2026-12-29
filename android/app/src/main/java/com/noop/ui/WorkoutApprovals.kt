@@ -37,6 +37,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -54,6 +58,13 @@ internal class WorkoutApprovals(private val app: NoopApplication) {
     private val loaded = runCatching { read() }
     private val _entries = MutableStateFlow(loaded.getOrDefault(emptyList()))
     val entries = _entries.asStateFlow()
+    private val _discovery = MutableStateFlow(DiscoveryProgress())
+    val discovery = _discovery.asStateFlow()
+    // Main-thread presentation gates shared with the updater and the manual/review editors.
+    var foregroundReady = false
+    var updaterBusy = false
+    var editing by mutableStateOf(false)
+    var reviewOpen = false
     private var overlay: View? = null
     private var overlayId: String? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -89,25 +100,56 @@ internal class WorkoutApprovals(private val app: NoopApplication) {
         _entries.value = next
     }
 
+    fun dismissDiscovery() {
+        _discovery.update { it.copy(visible = false) }
+    }
+
+    fun retryDiscovery() {
+        scope.launch { try { scan() } catch (cancel: CancellationException) { throw cancel } catch (_: Exception) { /* state reports failure */ } }
+    }
+
     suspend fun scan() = mutex.withLock {
-        if (!NoopPrefs.autoDetectWorkouts(app) || loaded.isFailure) return@withLock
-        val fresh = withContext(Dispatchers.IO) {
-            val id = app.deviceRegistry.activeDeviceId() ?: app.activeDeviceId
-            val days = app.repository.daysMerged(id)
-            id to autoDetectCandidates(app, id, days)
-        }
         if (!NoopPrefs.autoDetectWorkouts(app)) return@withLock
-        val old = _entries.value
-        val next = WorkoutApprovalPolicy.enqueue(old, fresh.first, fresh.second)
-        if (next == old) return@withLock
-        withContext(Dispatchers.IO) { persist(next) }
         withContext(Dispatchers.Main.immediate) {
-            val newest = next.firstOrNull { it.status == ApprovalStatus.PENDING && it !in old }
-            if (NoopPrefs.autoDetectWorkouts(app) && newest != null) {
-                // Keep the notification as a recovery path if the transient overlay disappears.
-                notifyPending()
-                showOverlay(newest)
+            _discovery.value = DiscoveryProgress(DiscoveryStage.PREPARING,
+                visible = foregroundReady && !updaterBusy && !editing && !reviewOpen &&
+                    app.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == false &&
+                    app.getSystemService(PowerManager::class.java)?.isInteractive == true)
+        }
+        try {
+            check(loaded.isSuccess) { "Unreadable approval journal" }
+            val fresh = withContext(Dispatchers.IO) {
+                val id = app.deviceRegistry.activeDeviceId() ?: app.activeDeviceId
+                val days = app.repository.daysMerged(id)
+                id to autoDetectCandidates(app, id, days) { stage ->
+                    _discovery.update { it.copy(stage = stage) }
+                }
             }
+            if (!NoopPrefs.autoDetectWorkouts(app)) {
+                dismissDiscovery()
+                return@withLock
+            }
+            val old = _entries.value
+            val next = WorkoutApprovalPolicy.enqueue(old, fresh.first, fresh.second)
+            if (next != old) withContext(Dispatchers.IO) { persist(next) }
+            val newCount = next.count { it.status == ApprovalStatus.PENDING && it !in old }
+            _discovery.update { it.copy(stage = DiscoveryStage.COMPLETE, newCount = newCount) }
+            withContext(Dispatchers.Main.immediate) {
+                if (NoopPrefs.autoDetectWorkouts(app) && newCount > 0) {
+                    notifyPending()
+                    // Keep the existing opt-in non-modal overlay for unlocked background use.
+                    // Foreground discovery and a visible editor/updater take priority.
+                    if (!foregroundReady && !updaterBusy && !editing && !reviewOpen) {
+                        next.firstOrNull { it.status == ApprovalStatus.PENDING && it !in old }?.let { showOverlay(it) }
+                    }
+                }
+            }
+        } catch (cancel: CancellationException) {
+            dismissDiscovery()
+            throw cancel
+        } catch (failure: Exception) {
+            _discovery.update { it.copy(stage = DiscoveryStage.ERROR) }
+            throw failure
         }
     }
 
@@ -147,6 +189,7 @@ internal class WorkoutApprovals(private val app: NoopApplication) {
     }
 
     fun stopAlerts() {
+        dismissDiscovery()
         hideOverlay()
         runCatching { NotificationManagerCompat.from(app).cancel(NOTIFICATION_ID) }
     }

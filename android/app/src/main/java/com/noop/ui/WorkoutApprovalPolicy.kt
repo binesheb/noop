@@ -47,3 +47,22 @@ internal object WorkoutApprovalPolicy {
         else it.copy(status = status, sport = sport, startSec = start, endSec = end, decidedSec = now)
     }
 }
+
+
+// UI-only snapshot: Later advances this session without changing the durable journal.
+internal object WorkoutReviewSession {
+    fun pendingIds(entries: List<WorkoutApproval>): List<String> =
+        entries.filter { it.status == ApprovalStatus.PENDING }.sortedByDescending { it.startSec }.map { it.id }
+
+    fun nextIndex(ids: List<String>, from: Int, entries: List<WorkoutApproval>): Int {
+        val pending = entries.filter { it.status == ApprovalStatus.PENDING }.map { it.id }.toSet()
+        return (from.coerceAtLeast(0) until ids.size).firstOrNull { ids[it] in pending } ?: ids.size
+    }
+}
+
+internal enum class DiscoveryStage { PREPARING, ANALYSING, CHECKING_SAVED, IDENTIFYING, COMPLETE, ERROR }
+internal data class DiscoveryProgress(
+    val stage: DiscoveryStage = DiscoveryStage.COMPLETE,
+    val newCount: Int = 0,
+    val visible: Boolean = false,
+)

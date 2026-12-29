@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workout_review_position">第 %1$d 项训练，共 %2$d 项</string>
+    <string name="workout_review_unknown">训练类型未知</string>
+    <string name="workout_review_hr_only">仅依据已记录的心率，未推断运动类型。</string>
+    <string name="workout_review_finished">审核结束。推迟或新发现的训练仍待处理。</string>
+    <string name="workout_discovery_title">发现训练</string>
+    <string name="workout_discovery_preparing">正在准备记录…</string>
+    <string name="workout_discovery_analysing">正在分析可用的心率样本…</string>
+    <string name="workout_discovery_checking">正在检查现有训练…</string>
+    <string name="workout_discovery_identifying">正在识别已完成的训练…</string>
+    <string name="workout_discovery_complete">新发现的训练：%1$d</string>
+</resources>

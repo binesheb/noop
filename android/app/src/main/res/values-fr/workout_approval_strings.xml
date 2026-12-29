@@ -21,4 +21,14 @@
     <string name="workout_approval_start">Début (AAAA-MM-JJ HH:MM)</string>
     <string name="workout_approval_end">Fin (AAAA-MM-JJ HH:MM)</string>
     <string name="workout_approval_setting_detail">Détecte une fréquence cardiaque élevée après la synchronisation et demande une validation. Rien ne sera enregistré sans validation. La désactivation arrête les nouvelles suggestions et alertes ; les validations et décisions existantes restent sur ce téléphone.</string>
+    <string name="workout_review_position">Séance %1$d sur %2$d</string>
+    <string name="workout_review_unknown">Type de séance inconnu</string>
+    <string name="workout_review_hr_only">Fréquence cardiaque enregistrée uniquement ; aucun sport déduit.</string>
+    <string name="workout_review_finished">Examen terminé. Les séances reportées ou nouvelles restent en attente.</string>
+    <string name="workout_discovery_title">Détecter les séances</string>
+    <string name="workout_discovery_preparing">Préparation des relevés…</string>
+    <string name="workout_discovery_analysing">Analyse des mesures de fréquence cardiaque disponibles…</string>
+    <string name="workout_discovery_checking">Vérification des séances existantes…</string>
+    <string name="workout_discovery_identifying">Identification des séances terminées…</string>
+    <string name="workout_discovery_complete">Nouvelles séances proposées : %1$d</string>
 </resources>

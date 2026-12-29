@@ -10,7 +10,7 @@
 | 01 | FR-001 Today ordering | P1 | Approved | Released v12.1.7; owner device confirmed | None |
 | 02 | FR-002 Sleep ordering | P1 | Approved | Released v12.1.8; owner device confirmed | 01 |
 | 03 | FR-003 / NOOP-UPD-001 Android updater | P1 | Approved | Android v12.1.11 released, download verified and owner installation confirmed; subsequent native upgrade test pending | 02 |
-| 04 | FR-004 / NOOP-WA-001 extension | P1 | Approved | Existing approval engine implemented previously; new discovery modal and sequential review pending | 03 |
+| 04 | FR-004 / NOOP-WA-001 extension | P1 | Approved | Candidate source implementation tracked by #72; CI and release pending | 03 |
 | 05 | FR-005 Large backup import | P0 | Approved | Released v12.1.9; owner confirmed restore succeeded | Completed size-only repair; merge is separate |
 | 05B | FR-005B Shared restoration progress (#65) | P1 | Approved | Shared merge progress delivered in #69; remaining stand-alone scope not verified | 05 |
 | 08M | FR-021 / NOOP-BAK-MERGE-001 Intelligent Backup Merge (#67) | P0 | Approved | [Android v12.1.10 published](https://github.com/binesheb/noop/releases/tag/v12.1.10). Download verified. Owner hardware check pending | 05; before 03/04 |
@@ -60,7 +60,7 @@ Owner-approved FR-003 at base `0443a525faf16a146e75e7fef0e43872df903b59`, issue 
 
 ## 4. FR-004 — workout discovery and individual review
 
-Reuse existing NOOP-WA-001 detector, persistent queue and decision journal. Existing implementation evidence is in engineering roadmap; new presentation is not yet delivered. No changes to detection thresholds, BLE, scoring or schema merely for UI.
+Reuse existing NOOP-WA-001 detector, persistent queue and decision journal. Existing implementation evidence is in engineering roadmap; FR-004 candidate source and tests tracked in #72. CI, signing and device verification pending. No changes to detection thresholds, BLE, scoring or schema merely for UI.
 
 - [ ] Trace offload, refresh, background scheduling, default-off toggle, HR-only detection and queue; retain existing completion gate and deduplication.
 - [ ] Shared modal with actual available processing stages: preparing records, analysing available samples, identifying candidates, checking existing workouts, complete. Do not claim movement/sport inference if unavailable.

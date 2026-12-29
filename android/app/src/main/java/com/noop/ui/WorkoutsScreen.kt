@@ -174,6 +174,11 @@ fun WorkoutsScreen(vm: AppViewModel) {
 
     // The manual add/edit dialog target: Some(null) = add, Some(row) = edit, null = closed.
     var dialog by remember { mutableStateOf<DialogTarget?>(null) }
+    val modalApprovals = (LocalContext.current.applicationContext as com.noop.NoopApplication).workoutApprovals
+    androidx.compose.runtime.DisposableEffect(dialog != null, modalApprovals) {
+        modalApprovals.editing = dialog != null
+        onDispose { modalApprovals.editing = false }
+    }
 
     // #64: filters beyond the time range — sport (null = all), source class (null = all), free-text
     // search over the displayed sport. The pure WorkoutFilter applies them AFTER the window cut.

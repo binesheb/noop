@@ -21,4 +21,14 @@
     <string name="workout_approval_start">Beginn (JJJJ-MM-TT HH:MM)</string>
     <string name="workout_approval_end">Ende (JJJJ-MM-TT HH:MM)</string>
     <string name="workout_approval_setting_detail">Erkennt nach der Synchronisierung eine erhöhte Herzfrequenz und bittet um Bestätigung. Ohne Freigabe wird nichts erfasst. Das Deaktivieren stoppt neue Vorschläge und Hinweise; vorhandene Freigaben und Entscheidungen bleiben auf diesem Telefon.</string>
+    <string name="workout_review_position">Training %1$d von %2$d</string>
+    <string name="workout_review_unknown">Trainingsart unbekannt</string>
+    <string name="workout_review_hr_only">Nur anhand der aufgezeichneten Herzfrequenz; keine Sportart abgeleitet.</string>
+    <string name="workout_review_finished">Prüfung abgeschlossen. Zurückgestellte oder neue Trainings bleiben offen.</string>
+    <string name="workout_discovery_title">Trainings erkennen</string>
+    <string name="workout_discovery_preparing">Aufzeichnungen werden vorbereitet…</string>
+    <string name="workout_discovery_analysing">Verfügbare Herzfrequenzdaten werden analysiert…</string>
+    <string name="workout_discovery_checking">Vorhandene Trainings werden geprüft…</string>
+    <string name="workout_discovery_identifying">Abgeschlossene Kandidaten werden ermittelt…</string>
+    <string name="workout_discovery_complete">Neue Trainingsvorschläge: %1$d</string>
 </resources>

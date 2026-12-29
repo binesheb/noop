@@ -21,4 +21,14 @@
     <string name="workout_approval_start">Start (YYYY-MM-DD HH:MM)</string>
     <string name="workout_approval_end">End (YYYY-MM-DD HH:MM)</string>
     <string name="workout_approval_setting_detail">Detect recent elevated heart rate after sync and request approval. Nothing is recorded until approved. Disabling stops new suggestions and alerts; existing approvals and decisions remain on this phone.</string>
+    <string name="workout_review_position">Workout %1$d of %2$d</string>
+    <string name="workout_review_unknown">Workout type unknown</string>
+    <string name="workout_review_hr_only">Based on recorded heart rate only; no sport inferred.</string>
+    <string name="workout_review_finished">Review complete. Deferred or newly detected workouts stay pending.</string>
+    <string name="workout_discovery_title">Discover workouts</string>
+    <string name="workout_discovery_preparing">Preparing records…</string>
+    <string name="workout_discovery_analysing">Analysing available heart-rate samples…</string>
+    <string name="workout_discovery_checking">Checking existing workouts…</string>
+    <string name="workout_discovery_identifying">Identifying completed candidates…</string>
+    <string name="workout_discovery_complete">New workout candidates: %1$d</string>
 </resources>

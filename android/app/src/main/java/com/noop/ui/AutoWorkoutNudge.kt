@@ -80,6 +80,7 @@ internal suspend fun autoDetectCandidates(
     app: com.noop.NoopApplication,
     deviceId: String,
     days: List<DailyMetric>,
+    onStage: (DiscoveryStage) -> Unit = {},
 ): List<AutoWorkoutDetector.DetectedWorkout> {
     val context = app
     val nowSec = System.currentTimeMillis() / 1000
@@ -90,6 +91,7 @@ internal suspend fun autoDetectCandidates(
     // banks its raw under its OWN fresh id ("whoop-<uuid>", #908), so a read pinned to "my-whoop" finds
     // NOTHING and auto-detect goes silent — even though sleep/charge (which read the union) keep working.
     // Mirrors iOS Repository.autoDetectCandidate(), which reads the hrSamples(from:to:) union.
+    onStage(DiscoveryStage.ANALYSING)
     val hr = repo.hrSamplesUnion(deviceId, fromSec, nowSec, limit = 200_000)
     if (hr.size < 2) return emptyList()
 
@@ -101,6 +103,7 @@ internal suspend fun autoDetectCandidates(
     // archived WHOOP ids plus all computed siblings; the explicit sources mirror Swift `workoutRows()` and
     // add Android's Health Connect lane. Reusing the product's cross-source collapse prevents mirrored
     // imports from inflating shadow labels while retaining every genuinely distinct activity.
+    onStage(DiscoveryStage.CHECKING_SAVED)
     val savedRows = mergeAutoDetectSavedRows(
         whoopRows = repo.workoutsUnion(deviceId, fromSec, nowSec),
         computedRows = repo.detectedWorkoutsUnion(deviceId, fromSec, nowSec),
@@ -115,6 +118,7 @@ internal suspend fun autoDetectCandidates(
     // candidates detect(...) does (it reuses detect verbatim) plus the inputs / thresholds / per-window why
     // trace, routed to the .workouts-tagged strap log. Zero-cost when off: one SharedPreferences bool read,
     // and detectTrace is only called on that branch, so the default path runs the untraced detect.
+    onStage(DiscoveryStage.IDENTIFYING)
     val candidates = if (com.noop.testcentre.TestCentre.from(context)
             .active(com.noop.testcentre.TestDomain.WORKOUTS)
     ) {

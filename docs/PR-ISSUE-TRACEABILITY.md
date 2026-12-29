@@ -156,3 +156,8 @@ Exact candidate `86afc554ce6f062cae883c1b839e2dcdfb21949c`: [Android build and J
 ### FR-003 owner installation confirmation — 2026-12-29
 
 Owner reports "Installed successfully" for the published Android v12.1.11 staging APK. Physical installation is owner-confirmed; actual in-app download/installer handoff from v12.1.11 to a later compatible release, data/settings retention and permission, cancellation and lifecycle scenarios remain unconfirmed. Keep #54 open for these tests. This is an evidence-only checkpoint; no application code, version, or release changes. FR-004 remains a separate approval and implementation.
+
+
+### FR-004 — approved single change (2026-12-29)
+
+[#72](https://github.com/binesheb/noop/issues/72) tracks approved Android workout discovery and individual review, exact base `5acd353a56a013623c1e8451dd61983d63e69003`, intended v12.1.12. Direct-main candidate per owner governance; no additional PR branch or unrelated issue disposition. Source and PRD updated together; CI and signed release pending. Keep #72 open for verification and #54 open for real native upgrade evidence. FR-006 and all later items remain unchanged.

@@ -321,3 +321,8 @@ Exact candidate `86afc554ce6f062cae883c1b839e2dcdfb21949c`: [Android build and J
 ### FR-003 owner installation confirmation — 2026-12-29
 
 Owner reports "Installed successfully" for the published Android v12.1.11 staging APK. Physical installation is owner-confirmed; actual in-app download/installer handoff from v12.1.11 to a later compatible release, data/settings retention and permission, cancellation and lifecycle scenarios remain unconfirmed. Keep #54 open for these tests. This is an evidence-only checkpoint; no application code, version, or release changes. FR-004 remains a separate approval and implementation.
+
+
+### FR-004 candidate — 2026-12-29
+
+Owner-approved single Android presentation change [#72](https://github.com/binesheb/noop/issues/72), base `5acd353a56a013623c1e8451dd61983d63e69003`, target v12.1.12. Source changes implement real scan-stage progress and one-at-a-time review with session deferral and modal priority, keeping NOOP-WA-001 storage/detection and Apple behavior unchanged. Existing overlap and journal tests remain; session tests cover distinct candidates, deferral, concurrent prior decisions, empty session and new candidates. Android CI, release verification and physical-device scenarios are pending; no release authorization beyond FR-004.

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workout_review_position">Allenamento %1$d di %2$d</string>
+    <string name="workout_review_unknown">Tipo di allenamento sconosciuto</string>
+    <string name="workout_review_hr_only">Solo frequenza cardiaca registrata; nessuno sport dedotto.</string>
+    <string name="workout_review_finished">Revisione completata. Gli allenamenti rinviati o nuovi restano in sospeso.</string>
+    <string name="workout_discovery_title">Rileva allenamenti</string>
+    <string name="workout_discovery_preparing">Preparazione dei dati…</string>
+    <string name="workout_discovery_analysing">Analisi dei campioni di frequenza cardiaca disponibili…</string>
+    <string name="workout_discovery_checking">Controllo degli allenamenti esistenti…</string>
+    <string name="workout_discovery_identifying">Identificazione degli allenamenti completati…</string>
+    <string name="workout_discovery_complete">Nuovi allenamenti proposti: %1$d</string>
+</resources>

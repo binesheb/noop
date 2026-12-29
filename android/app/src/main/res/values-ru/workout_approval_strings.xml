@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="workout_review_position">Тренировка %1$d из %2$d</string>
+    <string name="workout_review_unknown">Тип тренировки неизвестен</string>
+    <string name="workout_review_hr_only">Только записанный пульс; вид спорта не определён.</string>
+    <string name="workout_review_finished">Проверка завершена. Отложенные или новые тренировки остаются в очереди.</string>
+    <string name="workout_discovery_title">Поиск тренировок</string>
+    <string name="workout_discovery_preparing">Подготовка записей…</string>
+    <string name="workout_discovery_analysing">Анализ доступных данных пульса…</string>
+    <string name="workout_discovery_checking">Проверка существующих тренировок…</string>
+    <string name="workout_discovery_identifying">Поиск завершённых тренировок…</string>
+    <string name="workout_discovery_complete">Новые варианты тренировок: %1$d</string>
+</resources>
