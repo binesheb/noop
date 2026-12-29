@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.1.11"
+    const val CURRENT_VERSION = "12.1.12"
 
     data class Release(
         val version: String,
@@ -37,6 +37,15 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.1.12",
+            title = uiString(R.string.l10n_app_changelog_review_workouts_individually_d33cd25a),
+            date = "December 2026",
+            items = listOf(
+                "**Workout discovery on Android.** See actual scan stages and the number of new suggestions when scanning finishes.",
+                "**Review one workout at a time.** Approve, edit, reject or defer each suggestion. Deferred workouts remain pending for later review.",
+            ),
+        ),
         Release(
             version = "12.1.11",
             title = uiString(R.string.l10n_app_changelog_update_inside_noop_94c741b2),

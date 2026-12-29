@@ -2883,4 +2883,5 @@
     <string name="backup_merge_preview_note">La vista previa de una copia de seguridad no modifica los datos actuales.</string>
     <string name="l10n_app_changelog_merge_backup_history_0f12c36e">Combinar el historial de copias de seguridad</string>
     <string name="l10n_app_changelog_update_inside_noop_94c741b2">Actualizar desde NOOP</string>
+    <string name="l10n_app_changelog_review_workouts_individually_d33cd25a">Revisar entrenamientos uno a uno</string>
 </resources>

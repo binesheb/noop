@@ -2896,4 +2896,5 @@
     <string name="backup_merge_preview_note">Die Vorschau einer Sicherung ändert keine aktuellen Daten.</string>
     <string name="l10n_app_changelog_merge_backup_history_0f12c36e">Sicherungsverlauf zusammenführen</string>
     <string name="l10n_app_changelog_update_inside_noop_94c741b2">NOOP direkt aktualisieren</string>
+    <string name="l10n_app_changelog_review_workouts_individually_d33cd25a">Trainings einzeln prüfen</string>
 </resources>

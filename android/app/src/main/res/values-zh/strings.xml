@@ -2853,4 +2853,5 @@
     <string name="backup_merge_preview_note">预览备份不会更改当前数据。</string>
     <string name="l10n_app_changelog_merge_backup_history_0f12c36e">合并备份历史记录</string>
     <string name="l10n_app_changelog_update_inside_noop_94c741b2">在 NOOP 内更新</string>
+    <string name="l10n_app_changelog_review_workouts_individually_d33cd25a">逐个审核训练</string>
 </resources>

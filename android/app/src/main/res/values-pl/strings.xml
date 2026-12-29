@@ -2899,4 +2899,5 @@
     <string name="backup_merge_preview_note">Podgląd kopii zapasowej nie zmienia bieżących danych.</string>
     <string name="l10n_app_changelog_merge_backup_history_0f12c36e">Scal historię z kopii zapasowej</string>
     <string name="l10n_app_changelog_update_inside_noop_94c741b2">Aktualizuj w NOOP</string>
+    <string name="l10n_app_changelog_review_workouts_individually_d33cd25a">Przeglądaj treningi pojedynczo</string>
 </resources>
