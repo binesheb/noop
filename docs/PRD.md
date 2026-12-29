@@ -34,7 +34,7 @@ A user should be able to tell what happened, why it matters and what they can do
 3. Approve, edited approve, reject and Later behave as above; repeated or racing actions do not create duplicate workouts.
 4. Source and repository tests cover queue policy and transactional overlap prevention; Android debug build and unit tests pass; a physical phone verifies overlay, notification and background timing.
 
-## NOOP-UPD-001 — Native Android in-app updater (approved; implementation pending)
+## NOOP-UPD-001 — Native Android in-app updater (FR-003; approved and source implementation, verification pending)
 
 - Check official fork release metadata on eligible app startup, respecting automatic-update preference and onboarding/terms gates. Network failure must not block startup.
 - Show installed and latest compatible stable versions, release notes, Download update and Remind me later. Never offer an incompatible platform asset or force installation.
@@ -42,6 +42,8 @@ A user should be able to tell what happened, why it matters and what they can do
 - Download the compatible APK inside the Android app (not a browser redirect); show measured bytes/progress/speed and approximate ETA when supported, allow retry/cancel, validate published SHA-256, package identity, newer versionCode, SDK and signing certificate before handing to the native Android installer. Explain unknown-source permission; no silent install or uninstall. Preserve existing user data, settings, pairing and package identity. No telemetry or health-data upload. Android-only increment after the backup merge; assess iOS/macOS parity separately.
 
 ### Acceptance and traceability
+
+Owner approved the isolated Android increment 2026-12-29 against exact main `0443a525faf16a146e75e7fef0e43872df903b59`; target v12.1.11 subject to CI and immutable publication. The existing fork staging package is the only eligible in-app install target; debug/demo/production packages cannot consume this staging asset. Signer rotation is not accepted in this increment. Startup uses validated connectivity and the existing daily request guard; reminder date is separate. Manual download requires explicit approval; permission and installer never auto-launch on startup. Release and real-device verification remain distinct. No other UX or Apple behavior is in scope.
 
 Follow [issue #54](https://github.com/binesheb/noop/issues/54) for implementation and test gates; see [independent maintenance](INDEPENDENT_MAINTENANCE.md), [privacy](PRIVACY_SECURITY.md) and [implementation roadmap](IMPLEMENTATION-ROADMAP.md). Do not claim delivery until implementation, platform builds and release evidence are verified.
 

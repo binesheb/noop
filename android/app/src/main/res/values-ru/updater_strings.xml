@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updater_versions">Установлена: %1$s · Доступна: %2$s</string>
+    <string name="updater_checking">Проверка официального выпуска…</string>
+    <string name="updater_offline">Нет подтверждённого подключения к Интернету. Повторите попытку после подключения.</string>
+    <string name="updater_incompatible">Установленный пакет несовместим с опубликованным тестовым обновлением.</string>
+    <string name="updater_progress">Загружено %1$s из %2$s</string>
+    <string name="updater_speed">%1$s/с</string>
+    <string name="updater_eta">Осталось около %1$d с</string>
+    <string name="updater_verifying">Проверка целостности и совместимости APK…</string>
+    <string name="updater_ready">Пакет проверен. Установите через Android. Данные сохранятся; Android запросит подтверждение.</string>
+    <string name="updater_permission">Разрешите установку из NOOP в настройках Android, вернитесь и выберите «Установить». Разрешение можно отклонить или отозвать.</string>
+    <string name="updater_failed">Не удалось проверить или установить обновление. Изменений нет. Проверьте место и подключение, затем повторите попытку.</string>
+    <string name="updater_install">Установить</string>
+    <string name="updater_later">Напомнить позже</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updater_versions">Installiert: %1$s · Verfügbar: %2$s</string>
+    <string name="updater_checking">Offizielle Version wird geprüft…</string>
+    <string name="updater_offline">Keine bestätigte Internetverbindung. Versuchen Sie es erneut, wenn Sie verbunden sind.</string>
+    <string name="updater_incompatible">Dieses installierte Paket ist nicht mit dem veröffentlichten Staging-Update kompatibel.</string>
+    <string name="updater_progress">%1$s von %2$s heruntergeladen</string>
+    <string name="updater_speed">%1$s/s</string>
+    <string name="updater_eta">Noch etwa %1$d Sekunden</string>
+    <string name="updater_verifying">APK-Integrität und Kompatibilität werden geprüft…</string>
+    <string name="updater_ready">Paket geprüft. Installieren Sie über Android. Ihre App-Daten bleiben erhalten; Android bittet um Bestätigung.</string>
+    <string name="updater_permission">Erlauben Sie in den Android-Einstellungen Installationen aus NOOP. Kehren Sie zurück und wählen Sie Installieren. Sie können die Berechtigung verweigern oder widerrufen.</string>
+    <string name="updater_failed">Das Update konnte nicht geprüft oder installiert werden. Es wurden keine Änderungen vorgenommen. Prüfen Sie Speicher und Verbindung und versuchen Sie es erneut.</string>
+    <string name="updater_install">Installieren</string>
+    <string name="updater_later">Später erinnern</string>
+</resources>

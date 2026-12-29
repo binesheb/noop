@@ -123,6 +123,8 @@ object UpdateWatch {
     const val KEY_ENABLED = "updates.autoCheck"
     const val KEY_LAST_CHECKED_AT = "updates.lastCheckedAt"
     const val KEY_LAST_POSTED_VERSION = "updates.lastPostedVersion"
+    private const val KEY_CACHE = "updates.availableApk"
+    private const val KEY_LATER = "updates.remindedOn"
 
     fun isEnabled(context: android.content.Context): Boolean =
         prefs(context).getBoolean(KEY_ENABLED, UpdateAvailability.DEFAULT_ENABLED)
@@ -134,20 +136,35 @@ object UpdateWatch {
     private fun prefs(context: android.content.Context) =
         context.getSharedPreferences(com.noop.ui.NoopPrefs.NAME, android.content.Context.MODE_PRIVATE)
 
-    /**
-     * Run a check if one is due, and post to the inbox if the result is worth saying.
-     *
-     * Every early return is silent BY DESIGN — this runs at launch, and an install with the toggle off
-     * (the default) must produce no line, no request and no trace. The manual button remains the loud
-     * path: it reports "couldn't check", because there a human is waiting on an answer.
-     *
-     * [nowMs] is injected so the caller's clock is the only one, and tests need no real one.
-     */
-    suspend fun runIfDue(
-        context: android.content.Context,
-        currentVersion: String,
-        nowMs: Long = System.currentTimeMillis(),
-    ) {
+    fun due(context: android.content.Context, nowMs: Long = System.currentTimeMillis()): Boolean =
+        UpdateAvailability.shouldCheckNow(isEnabled(context), prefs(context).getLong(KEY_LAST_CHECKED_AT, 0L), nowMs)
+
+    internal fun reminderSuppressed(day: String?, today: String): Boolean = day == today
+
+    fun remindedToday(context: android.content.Context): Boolean =
+        reminderSuppressed(prefs(context).getString(KEY_LATER, null), java.time.LocalDate.now().toString())
+
+    fun remindLater(context: android.content.Context) {
+        prefs(context).edit().putString(KEY_LATER, java.time.LocalDate.now().toString()).apply()
+    }
+
+    private fun cached(context: android.content.Context, current: String): UpdateCheck.Result.Available? = runCatching {
+        val json = org.json.JSONObject(prefs(context).getString(KEY_CACHE, "") ?: "")
+        val version = json.getString("version")
+        val apk = UpdateCheck.Apk(version, json.getString("url"), json.getLong("size"), json.getString("digest"))
+        if (!UpdateCheck.validApk(apk) || !UpdateCheck.isNewer(version, current)) null
+        else UpdateCheck.Result.Available(version, "https://github.com/binesheb/noop/releases/tag/v$version", json.getString("notes"), apk)
+    }.getOrNull()
+
+    internal fun rememberAvailable(context: android.content.Context, available: UpdateCheck.Result.Available?) {
+        val p = prefs(context)
+        if (available == null) { p.edit().remove(KEY_CACHE).apply(); return }
+        val cache = org.json.JSONObject().put("version", available.version).put("url", available.apk.url)
+            .put("size", available.apk.size).put("digest", available.apk.digest).put("notes", available.notes)
+        p.edit().putString(KEY_CACHE, cache.toString()).apply()
+    }
+
+    fun prune(context: android.content.Context, currentVersion: String) {
         val p = prefs(context)
         // Runs before every guard below, including the toggle: a stale announcement must not outlive the
         // feature that posted it (see [UpdateAvailability.shouldPruneAnnouncement]).
@@ -159,24 +176,42 @@ object UpdateWatch {
                 .forEach { store.remove(it.id) }
             p.edit().remove(KEY_LAST_POSTED_VERSION).apply()
         }
-        if (!UpdateAvailability.shouldCheckNow(
-                enabled = isEnabled(context),
-                lastCheckedAtMs = p.getLong(KEY_LAST_CHECKED_AT, 0L),
-                nowMs = nowMs,
-            )
-        ) return
+    }
+
+    /**
+     * Run a check if one is due, and post to the inbox if the result is worth saying.
+     *
+     * Every early return is silent BY DESIGN — this runs at launch, and an install with the toggle off must produce no line, no request and no trace. The manual button remains the loud
+     * path: it reports "couldn't check", because there a human is waiting on an answer.
+     *
+     * [nowMs] is injected so the caller's clock is the only one, and tests need no real one.
+     */
+    suspend fun runIfDue(
+        context: android.content.Context,
+        currentVersion: String,
+        nowMs: Long = System.currentTimeMillis(),
+    ): UpdateCheck.Result? {
+        prune(context, currentVersion)
+        val p = prefs(context)
+        if (!isEnabled(context)) return null
+        if (!due(context, nowMs)) return cached(context, currentVersion)
         // Stamped BEFORE the result is examined, and deliberately: a failed or unparseable read must still
         // consume the day's slot. Stamping only on success would retry every launch for as long as GitHub
         // is unreachable, which is the one shape a background check must never take.
         p.edit().putLong(KEY_LAST_CHECKED_AT, nowMs).apply()
-        val result = runCatching { UpdateCheck.check(currentVersion) }.getOrNull()
-        val available = result as? UpdateCheck.Result.Available ?: return
+        val result = UpdateCheck.check(currentVersion)
+        val available = result as? UpdateCheck.Result.Available
+        if (available == null) {
+            p.edit().remove(KEY_CACHE).apply()
+            return result
+        }
+        rememberAvailable(context, available)
         if (!UpdateAvailability.shouldPost(
                 latest = available.version,
                 current = currentVersion,
                 lastPostedVersion = p.getString(KEY_LAST_POSTED_VERSION, null),
             )
-        ) return
+        ) return available
         p.edit().putString(KEY_LAST_POSTED_VERSION, available.version).apply()
         // Localized HERE, at the platform edge, so the row reads in the user's language; composeMessage
         // only assembles what it is handed. No sideload sentence on Android: an APK has no seven-day
@@ -196,5 +231,6 @@ object UpdateWatch {
                 ),
             )
         )
+        return available
     }
 }

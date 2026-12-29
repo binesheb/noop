@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|
 | 01 | FR-001 Today ordering | P1 | Approved | Released v12.1.7; owner device confirmed | None |
 | 02 | FR-002 Sleep ordering | P1 | Approved | Released v12.1.8; owner device confirmed | 01 |
-| 03 | FR-003 / NOOP-UPD-001 Android updater | P1 | Approved | Source investigation underway; implementation not verified | 02 |
+| 03 | FR-003 / NOOP-UPD-001 Android updater | P1 | Approved | Android implementation submitted for exact-head verification; release pending | 02 |
 | 04 | FR-004 / NOOP-WA-001 extension | P1 | Approved | Existing approval engine implemented previously; new discovery modal and sequential review pending | 03 |
 | 05 | FR-005 Large backup import | P0 | Approved | Released v12.1.9; owner confirmed restore succeeded | Completed size-only repair; merge is separate |
 | 05B | FR-005B Shared restoration progress (#65) | P1 | Approved | Shared merge progress delivered in #69; remaining stand-alone scope not verified | 05 |
@@ -48,6 +48,9 @@ Goal: discover and install compatible fork APKs without leaving the app except f
 - [ ] Verify package identity, newer versionCode, SDK compatibility and installed signing certificate compatibility using Android-supported APIs; reject mismatches. Do not trust filename alone.
 - [ ] Revalidate before handoff; use scoped content URI or PackageInstaller with least privilege. Explain unknown-source permission and denial; never silent install or uninstall.
 - [ ] Preserve database/settings; installer cancellation returns to usable app. No automatic rollback/downgrade.
+
+### Implementation checkpoint — 2026-12-29
+Owner-approved FR-003 at base `0443a525faf16a146e75e7fef0e43872df903b59`, issue #54. Source: existing UpdateCheck/UpdateWatch, activity-scoped controller, shared dialog, private cache download and package trust; separate Android installer/source permission. Added metadata, trust, digest and calendar-date unit tests; local and device verification not yet claimed. Target v12.1.11, release notes only after candidate checks. Same one-change scope; Apple updater unchanged.
 
 ### Tests and closure
 - [ ] Unit tests: semantic version ordering, stable selection, no APK, malformed metadata, timeout, reminder/day rollover, opt-out, concurrent triggers, wrong hash/package/signature/version, interrupted download.

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updater_versions">Installed: %1$s · Available: %2$s</string>
+    <string name="updater_checking">Checking the official release…</string>
+    <string name="updater_offline">No validated internet connection. Try again when connected.</string>
+    <string name="updater_incompatible">This installed package is not compatible with the published staging update.</string>
+    <string name="updater_progress">Downloaded %1$s of %2$s</string>
+    <string name="updater_speed">%1$s/s</string>
+    <string name="updater_eta">About %1$d seconds remaining</string>
+    <string name="updater_verifying">Verifying APK integrity and compatibility…</string>
+    <string name="updater_ready">Package verified. Install using Android. Your existing app data stays in place; Android will ask for confirmation.</string>
+    <string name="updater_permission">Allow installs from NOOP in Android settings, then return and choose Install. You can deny or revoke this permission.</string>
+    <string name="updater_failed">Update could not be verified or installed. No changes were made. Check storage and connection, then try again.</string>
+    <string name="updater_install">Install</string>
+    <string name="updater_later">Remind me later</string>
+</resources>

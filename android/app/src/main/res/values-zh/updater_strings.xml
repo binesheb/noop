@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updater_versions">已安装：%1$s · 可用：%2$s</string>
+    <string name="updater_checking">正在检查官方版本…</string>
+    <string name="updater_offline">没有经过验证的互联网连接。联网后重试。</string>
+    <string name="updater_incompatible">已安装的软件包与发布的测试版更新不兼容。</string>
+    <string name="updater_progress">已下载 %1$s / %2$s</string>
+    <string name="updater_speed">%1$s/秒</string>
+    <string name="updater_eta">预计剩余 %1$d 秒</string>
+    <string name="updater_verifying">正在验证 APK 完整性和兼容性…</string>
+    <string name="updater_ready">软件包已验证。通过 Android 安装。现有应用数据将保留，Android 会要求确认。</string>
+    <string name="updater_permission">在 Android 设置中允许 NOOP 安装应用，返回后选择安装。您可以拒绝或撤销此权限。</string>
+    <string name="updater_failed">无法验证或安装更新。未进行任何更改。检查存储空间和网络连接后重试。</string>
+    <string name="updater_install">安装</string>
+    <string name="updater_later">稍后提醒</string>
+</resources>

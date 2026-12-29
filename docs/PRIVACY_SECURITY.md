@@ -55,7 +55,7 @@ these are features, not a count of individual requests or destinations.
 | --- | --- | --- | --- |
 | AI Coach / macOS, iOS, Android (§1.1a) | Unconfigured initially; requests after provider setup for chat, model refresh or enabled briefs | Provider authentication when required; conversation text; health summaries only with data consent; optional chart attachment on Apple/Gemini | Chosen provider or Custom server |
 | Oura history import / opt-in macOS, iOS build (§1.1b) | Compiled out by default; user starts authorization/import | OAuth credentials, authorization/refresh tokens and history query parameters; no existing NOOP health data | `cloud.ouraring.com`, `api.ouraring.com` |
-| Update check / macOS, iOS, Android (§1.1c) | Automatic check **on by default**, at most daily after onboarding/Terms; manual check on tap | Public release `GET`; no health data or app-added user/account identifier | `api.github.com` |
+| Update check / macOS, iOS, Android (§1.1c) | Automatic check **on by default**, at most daily after onboarding/Terms; manual check on tap | Public release `GET`; Android user-initiated APK `GET`; no health data or app-added user/account identifier | `api.github.com`, `github.com`, GitHub release-object hosts |
 | Self-hosted push / Android (§1.1d) | Experimental, **off by default**; configured export after offload/launch or on tap; explicit connection test | Bearer authentication; capability `GET`; versioned health batches with local installation/device IDs on export | User-owned HTTP(S) endpoint |
 
 **Platform services are a separate boundary.** Apple's workout route view uses `MKMapView`
@@ -159,7 +159,7 @@ If you never build the lane in, your binary cannot call `ouraring.com` — the c
 
 NOOP is sideloaded on every platform — there is no App Store or Play Store to update it — so an install
 that is never told about a release simply runs an old build indefinitely. Two paths address that, and
-both read the **same** public endpoint: `https://api.github.com/repos/ryanbr/noop/releases/latest`.
+both read the **same** public endpoint: `https://api.github.com/repos/binesheb/noop/releases/latest`.
 
 - **"Check for updates"** in Settings → About. Runs only when tapped. It has always existed;
   it was previously undocumented here, which is why this section is new rather than merely amended.
@@ -169,8 +169,8 @@ both read the **same** public endpoint: `https://api.github.com/repos/ryanbr/noo
 
 What is sent: an unauthenticated `GET` of a public URL, with normal HTTP headers but no app-added
 user/account identifier or biometric data. What comes back is a version number and the
-release notes. **It never installs anything** — on iOS no API permits that for a sideloaded app (see
-[docs/IOS.md](IOS.md)); the row tells you a release exists and where to get it.
+release notes. Apple continues to announce releases and relies on its supported platform installation path.
+Android FR-003 additionally offers a shared modal after onboarding/Terms and the What's New sheet; the user must explicitly initiate download. It reads only the declared fork APK over HTTPS, following only approved GitHub release-object hosts. Temporary bytes are confined to the app cache, checked against the published SHA-256, package, newer versionCode, minimum SDK and installed signer set. The app revalidates before granting a read-only scoped FileProvider URI to Android's installer. The new ACCESS_NETWORK_STATE and REQUEST_INSTALL_PACKAGES permissions are used only to establish connectivity and request a user-confirmed update; the user may deny or revoke unknown-source permission. No silent install, uninstall, account, health data or telemetry. The staging build uses the fork test signing certificate, not production signing; trust also depends on the public release metadata. The automatic preference controls metadata requests; downloads are always user-initiated.
 
 The request is a plain HTTPS call, so your IP address is visible to GitHub exactly as it would be if
 you opened the releases page in a browser. If that is not a trade you want, turn the toggle off; the

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updater_versions">Installée : %1$s · Disponible : %2$s</string>
+    <string name="updater_checking">Recherche de la version officielle…</string>
+    <string name="updater_offline">Aucune connexion Internet validée. Réessayez après connexion.</string>
+    <string name="updater_incompatible">Le paquet installé est incompatible avec la mise à jour de test publiée.</string>
+    <string name="updater_progress">%1$s sur %2$s téléchargés</string>
+    <string name="updater_speed">%1$s/s</string>
+    <string name="updater_eta">Encore environ %1$d secondes</string>
+    <string name="updater_verifying">Vérification de l’intégrité et de la compatibilité de l’APK…</string>
+    <string name="updater_ready">Paquet vérifié. Installez via Android. Vos données sont conservées ; Android demandera confirmation.</string>
+    <string name="updater_permission">Autorisez les installations depuis NOOP dans les paramètres Android, puis revenez et choisissez Installer. Vous pouvez refuser ou révoquer cette autorisation.</string>
+    <string name="updater_failed">Impossible de vérifier ou d’installer la mise à jour. Aucun changement effectué. Vérifiez le stockage et la connexion, puis réessayez.</string>
+    <string name="updater_install">Installer</string>
+    <string name="updater_later">Me le rappeler plus tard</string>
+</resources>
