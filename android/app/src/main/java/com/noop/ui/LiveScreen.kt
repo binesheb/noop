@@ -843,7 +843,7 @@ private fun ConsoleHeader(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                StatePill(label, tone = tone, pulsing = live.bonded || live.scanning)
+                StatePill(label, tone = tone, pulsing = live.scanning && !live.connected && !live.bonded && !live.encryptedBond)
                 // Suppress the redundant rose "OFFLINE" badge while fully offline — the pill already
                 // reads "Disconnected" in critical/rose. Keep it for every informative state (FULL BOND
                 // / LIVE HR ONLY / CONNECTING / PAIRED). Gate matches exactly the "OFFLINE" branch.
