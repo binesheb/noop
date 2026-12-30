@@ -1066,7 +1066,7 @@ private fun GlobalSyncProgressHost(
         }
     }
     if (!state.active && !state.discoveryFailed && !(state.showPending && pendingVisible)) return
-    val reduceMotion = rememberReduceMotion()
+    val reduceMotion = rememberPoseStill()
     Surface(modifier = modifier, color = Palette.surfaceBase, tonalElevation = 0.dp) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = Metrics.space12, vertical = Metrics.space4),
