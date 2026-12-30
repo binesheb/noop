@@ -2145,6 +2145,10 @@ class WhoopBleClient(
     private val _state = MutableStateFlow(LiveState())
     val state: StateFlow<LiveState> = _state.asStateFlow()
 
+    // Separate from LiveState and the keep-alive clock: steady BPM still produces fresh evidence.
+    private val liveHrTracker = LiveHrObservationTracker()
+    val liveHrObservation: StateFlow<LiveHrObservation?> = liveHrTracker.observation
+
     private val _groundTruthImuStatus = MutableStateFlow(GroundTruthImuStatus())
     val groundTruthImuStatus: StateFlow<GroundTruthImuStatus> = _groundTruthImuStatus.asStateFlow()
 
@@ -2176,6 +2180,10 @@ class WhoopBleClient(
         set(value) {
             if (!value.equals(_preferredAddress, ignoreCase = true)) pinnedBondRefusals = 0
             _preferredAddress = value
+            val connected = _connectedPeripheralAddress.value
+            if (value != null && connected != null && !value.equals(connected, ignoreCase = true)) {
+                liveHrTracker.clear()
+            }
         }
 
     /** True when [dev] is the strap we're pinned to — or when no pin is set (single-WHOOP default, any
@@ -2338,7 +2346,7 @@ class WhoopBleClient(
     private val adapter: BluetoothAdapter? = bluetoothManager?.adapter
     private val scanner: BluetoothLeScanner? get() = adapter?.bluetoothLeScanner
 
-    private var gatt: BluetoothGatt? = null
+    @Volatile private var gatt: BluetoothGatt? = null
     /** Injectable indirection over [gatt]'s raw GATT calls (see [GattOps]). Rebuilt whenever [gatt] is
      *  (re)assigned in [connectToDevice], cleared in the teardown path alongside `gatt = null`. */
     private var gattOps: GattOps? = null
@@ -3999,6 +4007,7 @@ class WhoopBleClient(
      */
     @SuppressLint("MissingPermission")
     fun disconnect() {
+        liveHrTracker.clear()
         noteLocalTeardown("userDisconnect")   // #1020
         intentionalDisconnect = true
         handler.removeCallbacks(scanTimeoutRunnable)
@@ -4188,6 +4197,7 @@ class WhoopBleClient(
         handler.post {
             // Captured before the clearing below nulls `lastDevice`, which `lastDeviceAddress` reads through.
             val releasedAddress = lastDeviceAddress
+            liveHrTracker.clear()
             intentionalDisconnect = true     // defuse the disconnect→3s-reconnect loop's guard
             handler.removeCallbacks(scanTimeoutRunnable)
             handler.removeCallbacks(scanFallbackRunnable)
@@ -4279,6 +4289,7 @@ class WhoopBleClient(
     fun setWhoopIsActiveDevice(active: Boolean) {
         if (whoopIsActiveDevice == active) return
         whoopIsActiveDevice = active
+        if (!active) liveHrTracker.clear()
         log(
             if (active) "WHOOP is the active device again — scanning and reconnecting are allowed"
             else "WHOOP is no longer the active device — not scanning or connecting until it is again (#1881)"
@@ -7366,6 +7377,7 @@ class WhoopBleClient(
                 device.connectGatt(context, autoConnect, gattCallback)
         }
         gattOps = gatt?.let { gattOpsFactory(it) }
+        gatt?.let { liveHrTracker.begin(it, device.address) }
     }
 
     // ====================================================================================
@@ -7995,7 +8007,7 @@ class WhoopBleClient(
             characteristic: BluetoothGattCharacteristic,
             value: ByteArray,
         ) {
-            onInbound(characteristic.uuid, value)
+            onLiveNotification(g, characteristic.uuid, value)
         }
 
         @Deprecated("Deprecated in API 33; retained for API 26..32 where the value-bearing overload isn't called")
@@ -8005,7 +8017,7 @@ class WhoopBleClient(
         ) {
             @Suppress("DEPRECATION")
             val value = characteristic.value ?: return
-            onInbound(characteristic.uuid, value)
+            onLiveNotification(g, characteristic.uuid, value)
         }
 
         // Result of an explicit readCharacteristic (refreshBattery's 0x2A19 read) — route it like a
@@ -8102,7 +8114,19 @@ class WhoopBleClient(
      *  annotate them with, and an approximate count still answers "did anything arrive at all". */
     @Volatile private var realtimeArmedThisLink = false
 
-    private fun onInbound(uuid: UUID, bytes: ByteArray) {
+    private fun onLiveNotification(g: BluetoothGatt, uuid: UUID, bytes: ByteArray) {
+        // A late callback from a retired GATT must not enter the current link's reassembler.
+        if (g !== gatt) return
+        val token = liveHrTracker.tokenFor(g)
+        onInbound(uuid, bytes, token, SystemClock.elapsedRealtime())
+    }
+
+    private fun onInbound(
+        uuid: UUID,
+        bytes: ByteArray,
+        liveHrToken: LiveHrObservationTracker.LinkToken? = null,
+        receivedElapsedMs: Long = 0L,
+    ) {
         // Count BEFORE any routing below, so the tally covers every inbound frame including ones no branch
         // consumes - the epitaph must answer "did anything arrive at all".
         inboundFrames++
@@ -8111,7 +8135,7 @@ class WhoopBleClient(
         lastDataAtMs = System.currentTimeMillis()   // feeds the keep-alive liveness watchdog
         resubscribedSinceData = false               // data is flowing again — re-arm the one-shot resubscribe
         when {
-            uuid == HEART_RATE_CHAR -> parseStandardHr(bytes)       // 0x2A37
+            uuid == HEART_RATE_CHAR -> parseStandardHr(bytes, liveHrToken, receivedElapsedMs) // 0x2A37
             // 0x2A19 = percent — 5/MG ONLY. On a WHOOP 4.0 this characteristic is a stub (the real value
             // is the GET_BATTERY_LEVEL COMMAND_RESPONSE, u16/10), and it's also SUBSCRIBED, so an
             // unsolicited stub notification could flip the display to a wrong number (#77). NOT always the
@@ -8211,7 +8235,8 @@ class WhoopBleClient(
                     // opposite structure — so a reader porting behaviour either way has to check which
                     // frames reach the handler at all, not assume it matches. That assumption is exactly
                     // how the console mirror shipped dead on iOS: decoded, keyed correctly, never called.
-                    handleFrame(frame, parsed, replayedOffload = offloadFrame)
+                    handleFrame(frame, parsed, replayedOffload = offloadFrame,
+                        liveHrToken = liveHrToken, receivedElapsedMs = receivedElapsedMs)
 
                     // Capture the strap's newest stored record from a GET_DATA_RANGE reply, feeding
                     // the liveness watchdog. The response command byte is family-dependent: @6 on
@@ -8692,7 +8717,13 @@ class WhoopBleClient(
     /** #47: the dispatcher decodes each frame ONCE and threads it here, so a live frame is parsed once
      *  instead of twice (this router path + the live-collector flush). `frame` is still passed for the
      *  byte-level sub-decoders. */
-    private fun handleFrame(frame: ByteArray, parsed: com.noop.protocol.ParsedFrame, replayedOffload: Boolean = false) {
+    private fun handleFrame(
+        frame: ByteArray,
+        parsed: com.noop.protocol.ParsedFrame,
+        replayedOffload: Boolean = false,
+        liveHrToken: LiveHrObservationTracker.LinkToken? = null,
+        receivedElapsedMs: Long = 0L,
+    ) {
         // ONE gate, the verifier's FULL verdict: header checksum, payload CRC32 and structural length
         // together. This used to be two steps — a parse-succeeded flag, then a separate payload-CRC
         // check — and between them sat the class this change closes: a frame whose payload CRC32 is
@@ -8734,7 +8765,7 @@ class WhoopBleClient(
                     // gates on it for exactly that reason), so counting them would let a history sync mask
                     // a dead realtime stream — which is the very shape of the bug this recovers from:
                     // healthy-looking traffic hiding the absence of HR.
-                    if (hr in 30..220 && !replayedOffload) noteLiveHr()
+                    noteLiveHr(hr, liveHrToken, receivedElapsedMs, replayedOffload)
                     if (hr in 30..220 && _state.value.heartRate != hr) _state.update { it.copy(heartRate = hr) }
                 }
                 // The realtime stream usually reports rr_count=0; only update R-R when this frame
@@ -9220,7 +9251,11 @@ class WhoopBleClient(
      *   byte 0 = flags. bit0 = HR is u16 (else u8). bit4 = R-R intervals present (each u16 LE, 1/1024 s).
      * The standard profile is the RELIABLE source for both HR and R-R.
      */
-    private fun parseStandardHr(data: ByteArray) {
+    private fun parseStandardHr(
+        data: ByteArray,
+        liveHrToken: LiveHrObservationTracker.LinkToken? = null,
+        receivedElapsedMs: Long = 0L,
+    ) {
         if (data.isEmpty()) return
         val flags = data[0].toInt() and 0xFF
         val hr16 = (flags and 0x01) != 0
@@ -9271,7 +9306,7 @@ class WhoopBleClient(
             // Skip the redundant it.copy() when HR is unchanged — StateFlow drops an equal state anyway, so
             // this only avoids the per-frame throwaway LiveState allocation (matches FrameRouter). The bonded
             // transition below stays UNCONDITIONAL: it must still fire once even while HR sits steady.
-            noteLiveHr()
+            noteLiveHr(hr, liveHrToken, receivedElapsedMs)
             if (_state.value.heartRate != hr) _state.update { it.copy(heartRate = hr) }
             // EXPERIMENTAL WHOOP 5.0/MG: there is no confirmed-write bond for a 5/MG strap, so once
             // live HR actually streams over the standard profile we treat the link as established —
@@ -9369,9 +9404,21 @@ class WhoopBleClient(
     // ====================================================================================
 
     /** #1865: a live HR sample arrived — restart the stall clock and re-arm the one-shot recovery. */
-    private fun noteLiveHr() {
+    private fun noteLiveHr(
+        hr: Int,
+        token: LiveHrObservationTracker.LinkToken?,
+        receivedElapsedMs: Long,
+        replayedOffload: Boolean = false,
+    ) {
+        if (!isGenuineLiveHr(hr, replayedOffload)) return
         lastLiveHrAtMs = System.currentTimeMillis()
         realtimeReArmedSinceHr = false
+        val address = _connectedPeripheralAddress.value
+        if (whoopIsActiveDevice && !intentionalDisconnect && _state.value.connected &&
+            address != null && (preferredAddress == null || address.equals(preferredAddress, ignoreCase = true))
+        ) {
+            liveHrTracker.record(token, hr, receivedElapsedMs, replayedOffload, address)
+        }
     }
 
     /**
@@ -11731,6 +11778,7 @@ class WhoopBleClient(
 
     @SuppressLint("MissingPermission")
     private fun handleDisconnect(status: Int) {
+        liveHrTracker.clear()
         // ALWAYS-ON, and deliberately before every guard below. A link ending is rare-event evidence,
         // which the house rule keeps out of the Test Centre gate precisely because it is what is missing
         // when someone reports a problem without one enabled. It was missing anyway: the rich epitaph
@@ -12204,6 +12252,7 @@ class WhoopBleClient(
 
     /** Clear per-connection state. Port of the flag resets in didConnect / didDisconnectPeripheral. */
     private fun reset() {
+        liveHrTracker.clear()
         didBond = false
         explicitBondRequestedThisLink = false   // #1635: one createBond attempt per link
         sawBondTransitionThisLink = false
