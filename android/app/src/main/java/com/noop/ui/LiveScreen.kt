@@ -355,7 +355,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
         // Body console — focal live HR VESSEL + live physiology (R-R thread, rolling RMSSD, frame/event).
         item {
         BodyConsole(live = live, bpm = bpm, activeConnection = activeConnection, zone = liveZone, hrMax = profile.hrMax,
-            activeIsOura = activeIsOura, ringPhase = ringPhase)
+            activeIsOura = activeIsOura, ringPhase = ringPhase, viewModel = viewModel, activeIsWhoop = activeIsWhoop)
         }
 
         // Signal Trust rail — one tile per signal that has to be current for the console to be trusted.
@@ -1091,6 +1091,7 @@ private fun lastSyncLabel(live: LiveState): String =
 private fun BodyConsole(
     live: LiveState, bpm: Int?, activeConnection: Boolean, zone: Int, hrMax: Int,
     activeIsOura: Boolean, ringPhase: com.noop.ble.OuraLiveSource.LinkPhase,
+    viewModel: AppViewModel, activeIsWhoop: Boolean,
 ) {
     // The liquid hero CARD: a translucent near-black that floats over the day-of-sky so the HR vessel + the
     // white count-up number stay crisp — the card does the contrast work, not a muted sky. A rounded 26
@@ -1106,7 +1107,7 @@ private fun BodyConsole(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
             HeartReadout(live = live, bpm = bpm, activeConnection = activeConnection, zone = zone, hrMax = hrMax,
-                activeIsOura = activeIsOura, ringPhase = ringPhase)
+                activeIsOura = activeIsOura, ringPhase = ringPhase, viewModel = viewModel, activeIsWhoop = activeIsWhoop)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1122,7 +1123,10 @@ private fun BodyConsole(
 private fun HeartReadout(
     live: LiveState, bpm: Int?, activeConnection: Boolean, zone: Int, hrMax: Int,
     activeIsOura: Boolean, ringPhase: com.noop.ble.OuraLiveSource.LinkPhase,
+    viewModel: AppViewModel, activeIsWhoop: Boolean,
 ) {
+    // Gate only decorative motion; retain the numeric BPM and fill when packets go stale.
+    val animateHr = if (activeIsWhoop) rememberDeviceHeartbeatBpm(viewModel) != null else true
     // Tint by the live HR zone when streaming, the Effort world otherwise — the workouts/live colour world
     // (UNCHANGED from the hand-drawn ring this replaced: same zone→colour math, same value-sampled tint).
     val tint = when {
@@ -1147,12 +1151,12 @@ private fun HeartReadout(
             contentAlignment = Alignment.Center,
         ) {
             // The live HR GAUGE as a liquid VESSEL — fills to bpm/hrMax in the zone tint, sloshing live once
-            // a real HR is streaming (animated only when bpm != null, so an idle console poses static and
-            // doesn't churn an empty canvas). Mirrors the liquid Today HeroScoreVessel idiom.
+            // a real HR is streaming (WHOOP requires a fresh matching packet; other sources retain
+            // their existing behavior). Mirrors the liquid Today HeroScoreVessel idiom.
             LiquidVessel(
                 value = fraction,
                 tint = tint,
-                animated = bpm != null,
+                animated = bpm != null && animateHr,
                 modifier = Modifier.fillMaxSize(),
             )
             // The bpm number rolled up over the vessel — white, tabular, a soft shadow for legibility, and
