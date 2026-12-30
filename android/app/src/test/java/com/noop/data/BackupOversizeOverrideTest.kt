@@ -80,6 +80,44 @@ class BackupOversizeOverrideTest {
     }
 
     @Test
+    fun `compressed and raw staging report actual database output monotonically`() {
+        val db = tmp.newFile("progress.sqlite").apply {
+            writeBytes("SQLite format 3\u0000".toByteArray() + ByteArray(800_123) { 42 })
+        }
+        val archive = tmp.newFile("progress.noopbak")
+        DataBackup.writeBackupZip(db, archive, """{"profile.age":30}""")
+        assertTrue(archive.length() < db.length() / 10)
+        for (source in listOf(db, archive)) {
+            val dest = File(tmp.root, "output.sqlite")
+            val settings = File(tmp.root, "output.json")
+            val copied = mutableListOf<Long>()
+            assertEquals(DataBackup.StageResult.OK, DataBackup.stageBackupSqlite(
+                source.inputStream(), DataBackup.peekHeader(source), dest, settings,
+                storageBudgetBytes = db.length(), databaseCopied = { bytes ->
+                    assertEquals(bytes, dest.length())
+                    copied.add(bytes)
+                },
+            ))
+            assertEquals(0L, copied.first())
+            assertEquals(dest.length(), copied.last())
+            assertEquals(db.length(), copied.last())
+            assertTrue(copied.size >= 4)
+            assertTrue(copied.zipWithNext().all { (old, new) -> old < new })
+            assertTrue(db.readBytes().contentEquals(dest.readBytes()))
+        }
+        val rejected = File(tmp.root, "rejected.sqlite")
+        val copied = mutableListOf<Long>()
+        assertEquals(DataBackup.StageResult.INSUFFICIENT_SPACE, DataBackup.stageBackupSqlite(
+            archive.inputStream(), DataBackup.peekHeader(archive), rejected,
+            storageBudgetBytes = 300_000L, databaseCopied = { copied.add(it) },
+        ))
+        assertFalse(rejected.exists())
+        assertTrue(copied.size >= 2)
+        assertTrue(copied.all { it <= 300_000L })
+        assertTrue(archive.exists())
+    }
+
+    @Test
     fun `confirmed ZIP retry still honors storage budget and can retry with space`() {
         val db = fakeSqlite()
         val backup = tmp.newFile("large.noopbak")

@@ -409,6 +409,7 @@ object DataBackup {
             val storageBudget = restoreStagingBudget(freeBytes(), dbFile.length(), walFile.length())
             if (storageBudget == 0L) return ImportResult.Failed(RESTORE_SPACE_MESSAGE)
             try {
+                var databaseCopyStarted = false
                 val input = resolver.openInputStream(uri)?.let { stream ->
                     object : java.io.FilterInputStream(stream) {
                         private var bytes = 0L
@@ -417,14 +418,18 @@ object DataBackup {
                             val n = super.read(buffer, offset, length)
                             if (n > 0) {
                                 bytes += n
-                                if (bytes / 262144L != (bytes - n) / 262144L) progress(bytes, -1L)
+                                if (!databaseCopyStarted && bytes / 262144L != (bytes - n) / 262144L) progress(bytes, -1L)
                             }
                             return n
                         }
                     }
                 }
                 when (stageBackupSqlite(input, header, tempSqlite, tempSettings,
-                                        allowOversize = allowOversize, storageBudgetBytes = storageBudget)) {
+                                        allowOversize = allowOversize, storageBudgetBytes = storageBudget,
+                                        databaseCopied = { copied ->
+                                            databaseCopyStarted = true
+                                            progress(copied, -4L)
+                                        })) {
                     StageResult.OK -> Unit
                     StageResult.CANNOT_OPEN -> return ImportResult.Failed("Could not open the chosen file.")
                     StageResult.NO_DB_IN_ZIP -> {
@@ -670,6 +675,8 @@ object DataBackup {
         allowOversize: Boolean = false,
         /** Bound the staged file independently of the user-confirmed policy override. */
         storageBudgetBytes: Long = Long.MAX_VALUE,
+        /** Bytes actually written to the staged database, excluding ZIP headers and settings. */
+        databaseCopied: ((Long) -> Unit)? = null,
     ): StageResult {
         if (input == null) return StageResult.CANNOT_OPEN
         val policyCap = sqliteCap(allowOversize)
@@ -687,7 +694,7 @@ object DataBackup {
                                 !entry.isDirectory && !foundDb &&
                                     entry.name.substringAfterLast('/') == ZIP_ENTRY_NAME -> {
                                     FileOutputStream(dest).use { out ->
-                                        if (!copyBounded(zip, out, dbCap)) {
+                                        if (!copyBounded(zip, out, dbCap, databaseCopied)) {
                                             dest.delete()
                                             settingsDest?.delete()
                                             return sizeFailure
@@ -716,7 +723,7 @@ object DataBackup {
                 }
                 header.startsWith(SQLITE_MAGIC) -> {
                     FileOutputStream(dest).use { out ->
-                        if (!copyBounded(stream, out, dbCap)) {
+                        if (!copyBounded(stream, out, dbCap, databaseCopied)) {
                             dest.delete()
                             return sizeFailure
                         }
@@ -757,15 +764,29 @@ object DataBackup {
         ((free.coerceAtLeast(0L) - RESTORE_FREE_SPACE_RESERVE).coerceAtLeast(0L) -
             db.coerceAtLeast(0L)).coerceAtLeast(0L).let { (it - wal.coerceAtLeast(0L)).coerceAtLeast(0L) }
 
-    private fun copyBounded(input: java.io.InputStream, out: java.io.OutputStream, cap: Long): Boolean {
+    private fun copyBounded(
+        input: java.io.InputStream,
+        out: java.io.OutputStream,
+        cap: Long,
+        onCopied: ((Long) -> Unit)? = null,
+    ): Boolean {
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         var total = 0L
+        var reported = 0L
+        onCopied?.invoke(0L)
         while (true) {
             val read = input.read(buffer)
-            if (read < 0) return true
+            if (read < 0) {
+                if (total != reported) onCopied?.invoke(total)
+                return true
+            }
             if (read.toLong() > cap - total) return false
             out.write(buffer, 0, read)
             total += read
+            if (total - reported >= 262144L) {
+                onCopied?.invoke(total)
+                reported = total
+            }
         }
     }
 

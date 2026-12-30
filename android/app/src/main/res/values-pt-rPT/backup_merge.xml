@@ -16,4 +16,5 @@
     <string name="merge_rows_preview">Pré-visualização: %1$d / %2$d registos verificados</string>
     <string name="merge_rows_preview_finalizing">Pré-visualização: %1$d / %2$d registos verificados · A finalizar…</string>
     <string name="merge_snapshot_bytes">A guardar cópia de segurança · %1$d bytes copiados</string>
+    <string name="merge_database_bytes">Base de dados da cópia · %1$d bytes copiados</string>
 </resources>
