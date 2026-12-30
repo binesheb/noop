@@ -2789,4 +2789,5 @@
     <string name="l10n_app_changelog_calmer_connection_status_43aae44f">Более спокойный индикатор подключения</string>
     <string name="l10n_app_changelog_accurate_live_heart_rate_motion_6c5258b4">Точная анимация пульса в реальном времени</string>
     <string name="l10n_app_changelog_clearer_backup_merge_timing_ebdba3d9">Понятнее время объединения резервных копий</string>
+    <string name="l10n_app_changelog_honest_backup_finalization_7d6ad309">Понятное завершение резервной копии</string>
 </resources>

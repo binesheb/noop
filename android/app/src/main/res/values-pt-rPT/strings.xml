@@ -2886,4 +2886,5 @@
     <string name="l10n_app_changelog_calmer_connection_status_43aae44f">Estado de ligação mais discreto</string>
     <string name="l10n_app_changelog_accurate_live_heart_rate_motion_6c5258b4">Animação precisa da frequência cardíaca em direto</string>
     <string name="l10n_app_changelog_clearer_backup_merge_timing_ebdba3d9">Duração da junção de cópias mais clara</string>
+    <string name="l10n_app_changelog_honest_backup_finalization_7d6ad309">Finalização clara da cópia</string>
 </resources>
