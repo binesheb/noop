@@ -1350,7 +1350,7 @@ private fun HeartRateSection(vm: AppViewModel, hrMax: Int) {
             }
         }
     }
-    val series = hrSeries(hrHistory, live, displayHr)
+    val series = hrHistory.toList()
     val zoneColor = Palette.hrZoneColor(zone)
 
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
