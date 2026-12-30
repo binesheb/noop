@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.1.19"
+    static let currentVersion = "12.1.20"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,14 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.1.20",
+            title: "Calmer connection status",
+            date: "December 2026",
+            items: [
+                "**Android Live console.** The connection badge pulses only when searching. Established connections stay still, while sync progress and the live heartbeat halo remain unchanged.",
+            ]
+        ),
         Release(
             version: "12.1.19",
             title: "Quiet live heartbeat halo",

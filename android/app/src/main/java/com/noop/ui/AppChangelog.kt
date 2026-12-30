@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.1.19"
+    const val CURRENT_VERSION = "12.1.20"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.1.20",
+            title = uiString(R.string.l10n_app_changelog_calmer_connection_status_43aae44f),
+            date = "December 2026",
+            items = listOf(
+                "**Android Live console.** The connection badge pulses only when searching. Established connections stay still, while sync progress and the live heartbeat halo remain unchanged.",
+            ),
+        ),
         Release(
             version = "12.1.19",
             title = uiString(R.string.l10n_app_changelog_quiet_live_heartbeat_halo_65e83177),

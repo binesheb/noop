@@ -2859,4 +2859,5 @@
     <string name="l10n_app_changelog_clearer_live_heart_rate_chart_c7cf4dd9">Grafico della frequenza cardiaca in tempo reale più chiaro</string>
     <string name="l10n_app_changelog_fresh_live_heart_rate_evidence_c39b360c">Dati recenti della frequenza cardiaca in tempo reale</string>
     <string name="l10n_app_changelog_quiet_live_heartbeat_halo_65e83177">Alone discreto del battito in tempo reale</string>
+    <string name="l10n_app_changelog_calmer_connection_status_43aae44f">Stato della connessione più discreto</string>
 </resources>

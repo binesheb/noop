@@ -2883,4 +2883,5 @@
     <string name="l10n_app_changelog_clearer_live_heart_rate_chart_c7cf4dd9">Gráfico de frequência cardíaca em direto mais claro</string>
     <string name="l10n_app_changelog_fresh_live_heart_rate_evidence_c39b360c">Dados recentes de frequência cardíaca em direto</string>
     <string name="l10n_app_changelog_quiet_live_heartbeat_halo_65e83177">Halo discreto de pulso em direto</string>
+    <string name="l10n_app_changelog_calmer_connection_status_43aae44f">Estado de ligação mais discreto</string>
 </resources>

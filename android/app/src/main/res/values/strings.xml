@@ -2920,4 +2920,5 @@
     <string name="l10n_app_changelog_clearer_live_heart_rate_chart_c7cf4dd9">Clearer live heart-rate chart</string>
     <string name="l10n_app_changelog_fresh_live_heart_rate_evidence_c39b360c">Fresh live heart-rate evidence</string>
     <string name="l10n_app_changelog_quiet_live_heartbeat_halo_65e83177">Quiet live heartbeat halo</string>
+    <string name="l10n_app_changelog_calmer_connection_status_43aae44f">Calmer connection status</string>
 </resources>
