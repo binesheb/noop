@@ -12,4 +12,5 @@
     <string name="merge_done">Dodane %1$d · identyczne %2$d · zachowane lokalne %3$d · pominięte %4$d</string>
     <string name="merge_rows_eta">Około %1$s do zakończenia przetwarzania rekordów</string>
     <string name="merge_rows_finalizing">Przetworzono %1$d / %2$d rekordów · Finalizowanie…</string>
+    <string name="merge_elapsed">Upłynęło: %1$s</string>
 </resources>

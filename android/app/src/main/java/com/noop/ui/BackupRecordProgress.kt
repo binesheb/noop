@@ -1,5 +1,9 @@
 package com.noop.ui
 
+/** Monotonic duration of this attempt, excluding time awaiting approval or retry. */
+internal fun backupElapsedSeconds(startMs: Long?, nowMs: Long): Long? =
+    if (startMs == null || startMs < 0L || nowMs < startMs) null else (nowMs - startMs) / 1000L
+
 /**
  * Immutable presentation snapshot of real merge progress. Estimate only the record stage,
  * not ZIP reads, SQLite verification, safety snapshots or commit. All times are monotonic.

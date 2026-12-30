@@ -488,12 +488,14 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
     var progress by remember(uri) { mutableStateOf(BackupRecordProgress()) }
     val cancel = remember(uri) { java.util.concurrent.atomic.AtomicBoolean(false) }
     var stopping by remember(uri) { mutableStateOf(false) }
+    var attemptStartedMs by remember(uri, oversize, approval) { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(uri, oversize, approval) {
         val consent = approval
         val trusted = oversize
         result = null
         progress = BackupRecordProgress()
+        attemptStartedMs = android.os.SystemClock.elapsedRealtime()
         try {
             result = withContext(Dispatchers.IO) {
                 val task = coroutineContext
@@ -515,15 +517,18 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
     val current = result
     val (done, total) = progress
     val recordFraction = progress.recordFraction()
-    var now by remember(uri) { mutableStateOf(android.os.SystemClock.elapsedRealtime()) }
+    var now by remember(uri, oversize, approval) { mutableStateOf(android.os.SystemClock.elapsedRealtime()) }
+    val running = current == null && attemptStartedMs != null
     val estimating = current == null && !stopping && total > 0L && done in 1L until total
-    LaunchedEffect(estimating) {
-        while (estimating) {
+    LaunchedEffect(running, uri, oversize, approval) {
+        while (running) {
             now = android.os.SystemClock.elapsedRealtime()
             kotlinx.coroutines.delay(1000L)
         }
     }
-    val estimate = if (estimating) progress.remainingSeconds(maxOf(now, android.os.SystemClock.elapsedRealtime())) else null
+    val clockMs = maxOf(now, android.os.SystemClock.elapsedRealtime())
+    val elapsed = if (running) backupElapsedSeconds(attemptStartedMs, clockMs) else null
+    val estimate = if (estimating) progress.remainingSeconds(clockMs) else null
     val report = when (current) {
         is DataBackup.ImportResult.MergePreview -> current.report
         is DataBackup.ImportResult.Merged -> current.report
@@ -553,6 +558,10 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
         text = {
             Column {
                 Text(message, style = NoopType.subhead, color = Palette.textSecondary)
+                elapsed?.let { seconds ->
+                    Text(uiString(R.string.merge_elapsed, DateUtils.formatElapsedTime(seconds)),
+                        style = NoopType.footnote, color = Palette.textSecondary)
+                }
                 estimate?.let { seconds ->
                     Text(uiString(R.string.merge_rows_eta, DateUtils.formatElapsedTime(seconds)),
                         style = NoopType.footnote, color = Palette.textSecondary)

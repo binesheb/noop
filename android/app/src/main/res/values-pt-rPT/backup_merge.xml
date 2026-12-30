@@ -12,4 +12,5 @@
     <string name="merge_done">%1$d adicionados · %2$d idênticos · %3$d conflitos com prioridade local · %4$d ignorados</string>
     <string name="merge_rows_eta">Cerca de %1$s restantes para os registos</string>
     <string name="merge_rows_finalizing">%1$d / %2$d registos processados · A finalizar…</string>
+    <string name="merge_elapsed">Tempo decorrido: %1$s</string>
 </resources>

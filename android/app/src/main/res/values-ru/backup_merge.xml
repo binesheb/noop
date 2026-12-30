@@ -12,4 +12,5 @@
     <string name="merge_done">Добавлено %1$d · одинаковых %2$d · сохранено локальных %3$d · пропущено %4$d</string>
     <string name="merge_rows_eta">Около %1$s осталось на обработку записей</string>
     <string name="merge_rows_finalizing">Обработано %1$d / %2$d записей · Завершение…</string>
+    <string name="merge_elapsed">Прошло: %1$s</string>
 </resources>

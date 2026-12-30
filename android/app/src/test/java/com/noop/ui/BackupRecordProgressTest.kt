@@ -7,6 +7,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BackupRecordProgressTest {
+    @Test fun elapsedUsesOnlyValidMonotonicAttemptTime() {
+        assertNull(backupElapsedSeconds(null, 1000L))
+        assertNull(backupElapsedSeconds(-1L, 1000L))
+        assertNull(backupElapsedSeconds(2000L, 1000L))
+        assertEquals(0L, backupElapsedSeconds(1000L, 1999L))
+        assertEquals(1L, backupElapsedSeconds(1000L, 2000L))
+        assertEquals(61L, backupElapsedSeconds(1000L, 62000L))
+        assertEquals(0L, backupElapsedSeconds(62000L, 62000L))
+    }
+
     @Test fun completedRecordStageStaysIndeterminateUntilResult() {
         val first = BackupRecordProgress().observe(0, 40000, 1000)
         assertEquals(0f, first.recordFraction()!!, 0f)
