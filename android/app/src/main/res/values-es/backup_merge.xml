@@ -10,4 +10,5 @@
     <string name="merge_failed">No se pudo combinar. Revisa el espacio y vuelve a intentarlo.</string>
     <string name="merge_plan">%1$d nuevos · %2$d idénticos · %3$d conflictos · %4$d omitidos\n\nSe conservan los datos, ajustes y enlaces actuales. Se omiten puntuaciones calculadas y sesiones abiertas. ¿Combinar los registros nuevos?</string>
     <string name="merge_done">%1$d añadidos · %2$d idénticos · %3$d conflictos con prioridad local · %4$d omitidos</string>
+    <string name="merge_rows_eta">Quedan unos %1$s para los registros</string>
 </resources>

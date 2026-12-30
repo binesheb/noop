@@ -485,7 +485,7 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
     var oversize by remember(uri) { mutableStateOf(false) }
     var approval by remember(uri) { mutableStateOf<DataBackup.ImportResult.MergePreview?>(null) }
     var result by remember(uri) { mutableStateOf<DataBackup.ImportResult?>(null) }
-    var progress by remember(uri) { mutableStateOf(0L to -1L) }
+    var progress by remember(uri) { mutableStateOf(BackupRecordProgress()) }
     val cancel = remember(uri) { java.util.concurrent.atomic.AtomicBoolean(false) }
     var stopping by remember(uri) { mutableStateOf(false) }
 
@@ -493,14 +493,16 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
         val consent = approval
         val trusted = oversize
         result = null
-        progress = 0L to -1L
+        progress = BackupRecordProgress()
         try {
             result = withContext(Dispatchers.IO) {
                 val task = coroutineContext
                 DataBackup.importFrom(context, uri, trusted, consent, checkCancelled = {
                     task.ensureActive()
                     if (cancel.get()) throw java.util.concurrent.CancellationException()
-                }, progress = { done, total -> progress = done to total }).also {
+                }, progress = { done, total ->
+                    progress = progress.observe(done, total, android.os.SystemClock.elapsedRealtime())
+                }).also {
                     if (it is DataBackup.ImportResult.Merged) mergeCompleted.trySend(Unit)
                 }
             }
@@ -512,6 +514,15 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
     }
     val current = result
     val (done, total) = progress
+    var now by remember(uri) { mutableStateOf(android.os.SystemClock.elapsedRealtime()) }
+    val estimating = current == null && !stopping && total > 0L && done in 1L until total
+    LaunchedEffect(estimating) {
+        while (estimating) {
+            now = android.os.SystemClock.elapsedRealtime()
+            kotlinx.coroutines.delay(1000L)
+        }
+    }
+    val estimate = if (estimating) progress.remainingSeconds(maxOf(now, android.os.SystemClock.elapsedRealtime())) else null
     val report = when (current) {
         is DataBackup.ImportResult.MergePreview -> current.report
         is DataBackup.ImportResult.Merged -> current.report
@@ -540,6 +551,10 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
         text = {
             Column {
                 Text(message, style = NoopType.subhead, color = Palette.textSecondary)
+                estimate?.let { seconds ->
+                    Text(uiString(R.string.merge_rows_eta, DateUtils.formatElapsedTime(seconds)),
+                        style = NoopType.footnote, color = Palette.textSecondary)
+                }
                 if (current == null && total > 0) {
                     androidx.compose.material3.LinearProgressIndicator(
                         progress = (done.toFloat() / total).coerceIn(0f, 1f), color = Palette.accent,
