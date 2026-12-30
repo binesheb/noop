@@ -2895,4 +2895,5 @@
     <string name="l10n_app_changelog_clearer_backup_merge_timing_ebdba3d9">Durée de fusion des sauvegardes plus claire</string>
     <string name="l10n_app_changelog_honest_backup_finalization_7d6ad309">Finalisation claire de la sauvegarde</string>
     <string name="l10n_app_changelog_measured_backup_elapsed_time_7eb03bb4">Temps écoulé de la sauvegarde</string>
+    <string name="l10n_app_changelog_accurate_backup_safety_copy_progress_480e04c1">Progression précise de la copie de sécurité</string>
 </resources>

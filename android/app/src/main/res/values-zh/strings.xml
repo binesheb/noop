@@ -2866,4 +2866,5 @@
     <string name="l10n_app_changelog_clearer_backup_merge_timing_ebdba3d9">更清晰的备份合并时间</string>
     <string name="l10n_app_changelog_honest_backup_finalization_7d6ad309">清晰的备份完成状态</string>
     <string name="l10n_app_changelog_measured_backup_elapsed_time_7eb03bb4">备份实际用时</string>
+    <string name="l10n_app_changelog_accurate_backup_safety_copy_progress_480e04c1">准确的安全备份进度</string>
 </resources>

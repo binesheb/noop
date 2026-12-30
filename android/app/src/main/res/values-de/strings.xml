@@ -2909,4 +2909,5 @@
     <string name="l10n_app_changelog_clearer_backup_merge_timing_ebdba3d9">Klarere Dauer der Sicherungszusammenführung</string>
     <string name="l10n_app_changelog_honest_backup_finalization_7d6ad309">Klarer Abschluss der Sicherung</string>
     <string name="l10n_app_changelog_measured_backup_elapsed_time_7eb03bb4">Gemessene Sicherungsdauer</string>
+    <string name="l10n_app_changelog_accurate_backup_safety_copy_progress_480e04c1">Genauer Fortschritt der Sicherheitskopie</string>
 </resources>
