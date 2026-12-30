@@ -2900,4 +2900,5 @@
     <string name="l10n_app_changelog_see_readings_during_calibration_c949d72f">Messwerte während der Kalibrierung sehen</string>
     <string name="l10n_app_changelog_quiet_background_progress_f46ccf71">Dezenter Fortschritt im Hintergrund</string>
     <string name="l10n_app_changelog_accessible_live_heart_rate_39e45254">Barrierefreie Live-Herzfrequenz</string>
+    <string name="l10n_app_changelog_quieter_background_progress_8241b813">Dezenterer Hintergrundfortschritt</string>
 </resources>

@@ -2903,4 +2903,5 @@
     <string name="l10n_app_changelog_see_readings_during_calibration_c949d72f">Wyświetlaj pomiary podczas kalibracji</string>
     <string name="l10n_app_changelog_quiet_background_progress_f46ccf71">Dyskretny postęp w tle</string>
     <string name="l10n_app_changelog_accessible_live_heart_rate_39e45254">Dostępne tętno na żywo</string>
+    <string name="l10n_app_changelog_quieter_background_progress_8241b813">Dyskretniejszy postęp w tle</string>
 </resources>

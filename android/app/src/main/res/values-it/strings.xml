@@ -2855,4 +2855,5 @@
     <string name="l10n_app_changelog_see_readings_during_calibration_c949d72f">Visualizza le misurazioni durante la calibrazione</string>
     <string name="l10n_app_changelog_quiet_background_progress_f46ccf71">Avanzamento discreto in background</string>
     <string name="l10n_app_changelog_accessible_live_heart_rate_39e45254">Frequenza cardiaca in tempo reale accessibile</string>
+    <string name="l10n_app_changelog_quieter_background_progress_8241b813">Avanzamento in background più discreto</string>
 </resources>

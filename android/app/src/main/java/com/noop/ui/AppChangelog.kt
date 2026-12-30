@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.1.15"
+    const val CURRENT_VERSION = "12.1.16"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.1.16",
+            title = uiString(R.string.l10n_app_changelog_quieter_background_progress_8241b813),
+            date = "December 2026",
+            items = listOf(
+                "**Quiet progress.** Background activity uses a static indicator when Quiet Motion, Battery Saver or system reduced motion is enabled. Progress text and underlying work continue normally.",
+            ),
+        ),
         Release(
             version = "12.1.15",
             title = uiString(R.string.l10n_app_changelog_accessible_live_heart_rate_39e45254),
