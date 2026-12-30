@@ -2905,4 +2905,5 @@
     <string name="l10n_app_changelog_fresh_live_heart_rate_evidence_c39b360c">Aktuelle Live-Herzfrequenzdaten</string>
     <string name="l10n_app_changelog_quiet_live_heartbeat_halo_65e83177">Dezenter Live-Pulsring</string>
     <string name="l10n_app_changelog_calmer_connection_status_43aae44f">Ruhigerer Verbindungsstatus</string>
+    <string name="l10n_app_changelog_accurate_live_heart_rate_motion_6c5258b4">Präzise Live-Herzfrequenzanimation</string>
 </resources>
