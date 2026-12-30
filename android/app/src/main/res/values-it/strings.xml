@@ -2853,4 +2853,5 @@
     <string name="l10n_app_changelog_update_inside_noop_94c741b2">Aggiorna da NOOP</string>
     <string name="l10n_app_changelog_review_workouts_individually_d33cd25a">Rivedi gli allenamenti uno alla volta</string>
     <string name="l10n_app_changelog_see_readings_during_calibration_c949d72f">Visualizza le misurazioni durante la calibrazione</string>
+    <string name="l10n_app_changelog_quiet_background_progress_f46ccf71">Avanzamento discreto in background</string>
 </resources>

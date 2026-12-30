@@ -2898,4 +2898,5 @@
     <string name="l10n_app_changelog_update_inside_noop_94c741b2">NOOP direkt aktualisieren</string>
     <string name="l10n_app_changelog_review_workouts_individually_d33cd25a">Trainings einzeln prüfen</string>
     <string name="l10n_app_changelog_see_readings_during_calibration_c949d72f">Messwerte während der Kalibrierung sehen</string>
+    <string name="l10n_app_changelog_quiet_background_progress_f46ccf71">Dezenter Fortschritt im Hintergrund</string>
 </resources>

@@ -2914,4 +2914,5 @@
     <string name="l10n_app_changelog_update_inside_noop_94c741b2">Update inside NOOP</string>
     <string name="l10n_app_changelog_review_workouts_individually_d33cd25a">Review workouts individually</string>
     <string name="l10n_app_changelog_see_readings_during_calibration_c949d72f">See readings during calibration</string>
+    <string name="l10n_app_changelog_quiet_background_progress_f46ccf71">Quiet background progress</string>
 </resources>
