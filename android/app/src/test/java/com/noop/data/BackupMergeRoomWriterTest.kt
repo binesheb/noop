@@ -176,6 +176,44 @@ class BackupMergeRoomWriterTest {
     }
 
     @Test
+    fun safetyCopyProgressStartsImmediatelyBeforeSnapshotOnlyOnApply() {
+        database().withDb { live ->
+            database().withDb { source ->
+                val staged = source.openHelper.writableDatabase
+                staged.execSQL("INSERT INTO hrSample VALUES ('strap',1,71,0),('strap',2,72,0)")
+                val previewEvents = mutableListOf<Pair<Long, Long>>()
+                val plan = BackupMergeRoomWriter.previewObservations(staged, live,
+                    progress = { done, total -> previewEvents.add(done to total) })
+                check(previewEvents.isNotEmpty() && previewEvents.all { it.second >= 0L })
+                val expected = plan.counts.processed + plan.deferred
+
+                val failedEvents = mutableListOf<Pair<Long, Long>>()
+                try {
+                    BackupMergeRoomWriter.previewObservations(staged, live, plan,
+                        snapshot = { throw IllegalStateException("test snapshot failure") },
+                        progress = { done, total -> failedEvents.add(done to total) })
+                    fail("Expected snapshot failure")
+                } catch (e: IllegalStateException) {
+                    assertEquals("test snapshot failure", e.message)
+                }
+                assertEquals(listOf(0L to -3L), failedEvents)
+                live.openHelper.writableDatabase.query("SELECT * FROM hrSample").use {
+                    assertEquals(0, it.count)
+                }
+
+                val applyEvents = mutableListOf<Pair<Long, Long>>()
+                val result = BackupMergeRoomWriter.previewObservations(staged, live, plan,
+                    snapshot = { assertEquals(listOf(0L to -3L), applyEvents) },
+                    progress = { done, total -> applyEvents.add(done to total) })
+                assertEquals(plan, result)
+                assertEquals(0L to -3L, applyEvents.first())
+                assertEquals(0L to expected, applyEvents[1])
+                assertEquals(expected to expected, applyEvents.last())
+            }
+        }
+    }
+
+    @Test
     fun changedLiveRowsForceNewPreviewAndRollback() {
         database().withDb { live ->
             database().withDb { source ->

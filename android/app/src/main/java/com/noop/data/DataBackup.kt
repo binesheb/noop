@@ -566,7 +566,6 @@ object DataBackup {
                         source.execSQL("PRAGMA query_only = ON")
                         val target = live.openHelper.writableDatabase
                         if (approval != null) {
-                            progress(0L, -3L)
                             target.query("PRAGMA wal_checkpoint(TRUNCATE)").use { c ->
                                 check(c.moveToFirst() && c.getInt(0) == 0) { "Storage is busy. Retry after sync." }
                             }

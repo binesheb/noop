@@ -71,7 +71,12 @@ internal class BackupMergeRoomWriter(
                     val target = live.openHelper.writableDatabase
                     require(source !== target)
                     checkCancelled()
-                    if (approved != null) checkNotNull(snapshot).invoke()
+                    if (approved != null) {
+                        // Report the safety-copy stage only after counting and acquiring the writer lock.
+                        val saveSnapshot = checkNotNull(snapshot)
+                        progress(0L, -3L)
+                        saveSnapshot()
+                    }
                     var new = 0L
                     var duplicate = 0L
                     var conflict = 0L
