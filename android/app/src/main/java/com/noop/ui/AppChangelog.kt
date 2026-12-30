@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.1.21"
+    const val CURRENT_VERSION = "12.1.22"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.1.22",
+            title = uiString(R.string.l10n_app_changelog_clearer_backup_merge_timing_ebdba3d9),
+            date = "December 2026",
+            items = listOf(
+                "**Android backup merge.** See an approximate time remaining for processing records when actual progress supports it. The estimate disappears if progress stalls or the record stage ends.",
+            ),
+        ),
         Release(
             version = "12.1.21",
             title = uiString(R.string.l10n_app_changelog_accurate_live_heart_rate_motion_6c5258b4),

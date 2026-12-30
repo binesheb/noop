@@ -2906,4 +2906,5 @@
     <string name="l10n_app_changelog_quiet_live_heartbeat_halo_65e83177">Dezenter Live-Pulsring</string>
     <string name="l10n_app_changelog_calmer_connection_status_43aae44f">Ruhigerer Verbindungsstatus</string>
     <string name="l10n_app_changelog_accurate_live_heart_rate_motion_6c5258b4">Präzise Live-Herzfrequenzanimation</string>
+    <string name="l10n_app_changelog_clearer_backup_merge_timing_ebdba3d9">Klarere Dauer der Sicherungszusammenführung</string>
 </resources>

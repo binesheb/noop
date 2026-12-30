@@ -2892,4 +2892,5 @@
     <string name="l10n_app_changelog_quiet_live_heartbeat_halo_65e83177">Halo discret de pouls en direct</string>
     <string name="l10n_app_changelog_calmer_connection_status_43aae44f">État de connexion plus discret</string>
     <string name="l10n_app_changelog_accurate_live_heart_rate_motion_6c5258b4">Animation précise de la fréquence cardiaque en direct</string>
+    <string name="l10n_app_changelog_clearer_backup_merge_timing_ebdba3d9">Durée de fusion des sauvegardes plus claire</string>
 </resources>
