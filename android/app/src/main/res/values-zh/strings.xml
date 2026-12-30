@@ -2856,4 +2856,5 @@
     <string name="l10n_app_changelog_review_workouts_individually_d33cd25a">逐个审核训练</string>
     <string name="l10n_app_changelog_see_readings_during_calibration_c949d72f">在校准期间查看测量值</string>
     <string name="l10n_app_changelog_quiet_background_progress_f46ccf71">低干扰的后台进度</string>
+    <string name="l10n_app_changelog_accessible_live_heart_rate_39e45254">无障碍实时心率</string>
 </resources>

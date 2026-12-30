@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.1.14"
+    const val CURRENT_VERSION = "12.1.15"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.1.15",
+            title = uiString(R.string.l10n_app_changelog_accessible_live_heart_rate_39e45254),
+            date = "December 2026",
+            items = listOf(
+                "**Android accessibility.** TalkBack can access the current heart-rate value instead of a hidden animated number. The live display and controls remain unchanged.",
+            ),
+        ),
         Release(
             version = "12.1.14",
             title = uiString(R.string.l10n_app_changelog_quiet_background_progress_f46ccf71),

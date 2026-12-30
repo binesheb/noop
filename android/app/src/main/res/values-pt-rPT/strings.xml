@@ -2878,4 +2878,5 @@
     <string name="l10n_app_changelog_review_workouts_individually_d33cd25a">Rever treinos individualmente</string>
     <string name="l10n_app_changelog_see_readings_during_calibration_c949d72f">Ver medições durante a calibração</string>
     <string name="l10n_app_changelog_quiet_background_progress_f46ccf71">Progresso discreto em segundo plano</string>
+    <string name="l10n_app_changelog_accessible_live_heart_rate_39e45254">Frequência cardíaca em direto acessível</string>
 </resources>

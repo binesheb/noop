@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.1.14"
+    static let currentVersion = "12.1.15"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,14 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.1.15",
+            title: "Accessible live heart rate",
+            date: "December 2026",
+            items: [
+                "**Android accessibility.** TalkBack can access the current heart-rate value instead of a hidden animated number. The live display and controls remain unchanged.",
+            ]
+        ),
         Release(
             version: "12.1.14",
             title: "Quiet background progress",
