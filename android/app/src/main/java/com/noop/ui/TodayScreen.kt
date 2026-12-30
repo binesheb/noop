@@ -141,6 +141,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -1429,6 +1430,7 @@ fun TodayScreen(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             val titleBlock: @Composable () -> Unit = { LiquidTodayHeader(
+                viewModel = viewModel,
                 showActions = !adaptive.railActions,
                 dayTitle = dayTitle,
                 humanDate = humanDate,
@@ -2625,13 +2627,20 @@ private fun ProfileDisc(onClick: () -> Unit) {
 }
 
 @Composable
-private fun ActiveBatteryRing(battery: HeaderBatteryDisplay.State, onClick: () -> Unit) {
+private fun ActiveBatteryRing(
+    battery: HeaderBatteryDisplay.State,
+    viewModel: AppViewModel,
+    onClick: () -> Unit,
+) {
+    if (battery == HeaderBatteryDisplay.State.NotActiveDevice) return
+    val heartbeatBpm = rememberDeviceHeartbeatBpm(viewModel)
     when (battery) {
         HeaderBatteryDisplay.State.NotActiveDevice -> Unit
         HeaderBatteryDisplay.State.Offline, HeaderBatteryDisplay.State.Pending ->
-            LiquidBatteryRing(batteryPct = null, isRing = false, onClick = onClick)
+            LiquidBatteryRing(batteryPct = null, isRing = false, heartbeatBpm = heartbeatBpm, onClick = onClick)
         is HeaderBatteryDisplay.State.Charge ->
-            LiquidBatteryRing(batteryPct = battery.pct, isRing = battery.isRing, onClick = onClick)
+            LiquidBatteryRing(batteryPct = battery.pct, isRing = battery.isRing,
+                heartbeatBpm = heartbeatBpm, onClick = onClick)
     }
 }
 
@@ -2675,6 +2684,7 @@ internal fun RailActions(
             )
         }
         ActiveBatteryRing(
+            viewModel = viewModel,
             battery = HeaderBatteryDisplay.resolve(
                 activeIsWhoop = activeIsWhoop, connected = live.connected,
                 strapPct = live.batteryPct, ringPct = ringPct,
@@ -2688,6 +2698,7 @@ internal fun RailActions(
 
 @Composable
 private fun LiquidTodayHeader(
+    viewModel: AppViewModel,
     dayTitle: String,
     humanDate: String,
     selectedDay: LocalDate,
@@ -2816,7 +2827,7 @@ private fun LiquidTodayHeader(
             // about a strap nobody is wearing. A ring that HAS reported its charge is the active device's
             // own reading, and #2208's fix left it undrawn only because the control could not yet tell
             // whose number it held.
-            ActiveBatteryRing(battery = battery, onClick = onOpenDevices)
+            ActiveBatteryRing(battery = battery, viewModel = viewModel, onClick = onOpenDevices)
         }
     }
 }
@@ -2948,11 +2959,17 @@ private fun ChipCapsule(
  *  device in the label — "Strap battery" over a ring's charge would be the #2208 misattribution again, in
  *  the label instead of the number. Tap → Devices. Mirrors the iOS liquid header battery ring. */
 @Composable
-private fun LiquidBatteryRing(batteryPct: Double?, isRing: Boolean, onClick: () -> Unit) {
+private fun LiquidBatteryRing(
+    batteryPct: Double?,
+    isRing: Boolean,
+    heartbeatBpm: Int?,
+    onClick: () -> Unit,
+) {
     val interaction = remember { MutableInteractionSource() }
     val label = batteryPct?.let {
         uiString(if (isRing) R.string.today_ring_battery_percent else R.string.today_strap_battery_percent, it.roundToInt())
     } ?: uiString(R.string.today_strap_battery)
+    val liveStatus = if (heartbeatBpm != null) uiString(R.string.action_live_hr) else null
     Box(
         modifier = Modifier
             .size(HeaderClusterControl)
@@ -2966,7 +2983,10 @@ private fun LiquidBatteryRing(batteryPct: Double?, isRing: Boolean, onClick: () 
                 indication = null,
                 onClick = onClick,
             )
-            .semantics { contentDescription = label },
+            .semantics {
+                contentDescription = label
+                liveStatus?.let { stateDescription = it }
+            },
         contentAlignment = Alignment.Center,
     ) {
         if (batteryPct != null) {
@@ -3013,6 +3033,9 @@ private fun LiquidBatteryRing(batteryPct: Double?, isRing: Boolean, onClick: () 
                 tint = Color.White.copy(alpha = 0.5f),
                 modifier = Modifier.size(15.dp),
             )
+        }
+        if (heartbeatBpm != null) {
+            DeviceHeartbeatHalo(bpm = heartbeatBpm, modifier = Modifier.matchParentSize())
         }
     }
 }
