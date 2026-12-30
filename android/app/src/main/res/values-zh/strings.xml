@@ -2859,4 +2859,5 @@
     <string name="l10n_app_changelog_accessible_live_heart_rate_39e45254">无障碍实时心率</string>
     <string name="l10n_app_changelog_quieter_background_progress_8241b813">更安静的后台进度</string>
     <string name="l10n_app_changelog_clearer_live_heart_rate_chart_c7cf4dd9">更清晰的实时心率图表</string>
+    <string name="l10n_app_changelog_fresh_live_heart_rate_evidence_c39b360c">最新实时心率数据</string>
 </resources>

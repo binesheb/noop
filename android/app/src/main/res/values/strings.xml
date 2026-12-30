@@ -2918,4 +2918,5 @@
     <string name="l10n_app_changelog_accessible_live_heart_rate_39e45254">Accessible live heart rate</string>
     <string name="l10n_app_changelog_quieter_background_progress_8241b813">Quieter background progress</string>
     <string name="l10n_app_changelog_clearer_live_heart_rate_chart_c7cf4dd9">Clearer live heart-rate chart</string>
+    <string name="l10n_app_changelog_fresh_live_heart_rate_evidence_c39b360c">Fresh live heart-rate evidence</string>
 </resources>

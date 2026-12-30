@@ -2889,4 +2889,5 @@
     <string name="l10n_app_changelog_accessible_live_heart_rate_39e45254">Frecuencia cardíaca en directo accesible</string>
     <string name="l10n_app_changelog_quieter_background_progress_8241b813">Progreso en segundo plano más discreto</string>
     <string name="l10n_app_changelog_clearer_live_heart_rate_chart_c7cf4dd9">Gráfico de frecuencia cardíaca en directo más claro</string>
+    <string name="l10n_app_changelog_fresh_live_heart_rate_evidence_c39b360c">Datos recientes de frecuencia cardíaca en directo</string>
 </resources>
