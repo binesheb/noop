@@ -2889,4 +2889,5 @@
     <string name="l10n_app_changelog_quieter_background_progress_8241b813">Progression en arrière-plan plus discrète</string>
     <string name="l10n_app_changelog_clearer_live_heart_rate_chart_c7cf4dd9">Graphique de fréquence cardiaque en direct plus clair</string>
     <string name="l10n_app_changelog_fresh_live_heart_rate_evidence_c39b360c">Données récentes de fréquence cardiaque en direct</string>
+    <string name="l10n_app_changelog_quiet_live_heartbeat_halo_65e83177">Halo discret de pouls en direct</string>
 </resources>
