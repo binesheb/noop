@@ -584,12 +584,20 @@ object DataBackup {
                                     FileInputStream(dbFile).use { input ->
                                         FileOutputStream(pending).use { out ->
                                             val buf = ByteArray(128 * 1024)
+                                            var copied = 0L
+                                            var reported = 0L
                                             while (true) {
                                                 checkCancelled()
                                                 val n = input.read(buf)
                                                 if (n < 0) break
                                                 out.write(buf, 0, n)
+                                                copied += n
+                                                if (copied - reported >= 262144L) {
+                                                    progress(copied, -3L)
+                                                    reported = copied
+                                                }
                                             }
+                                            if (copied != reported) progress(copied, -3L)
                                             out.fd.sync()
                                         }
                                     }

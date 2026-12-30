@@ -297,7 +297,9 @@ class BackupMergeRoomWriterTest {
                     check(plan is DataBackup.ImportResult.MergePreview) { plan.toString() }
                     assertEquals(1L, plan.report.counts.inserted)
                     db.query("SELECT * FROM hrSample").use { assertEquals(1, it.count) }
-                    val applied = DataBackup.importFrom(app, uri, approval = plan)
+                    val snapshotBytes = mutableListOf<Long>()
+                    val applied = DataBackup.importFrom(app, uri, approval = plan,
+                        progress = { done, total -> if (total == -3L) snapshotBytes.add(done) })
                     check(applied is DataBackup.ImportResult.Merged) { applied.toString() }
                     check(live === WhoopDatabase.get(app))
                     assertEquals("metric", prefs.getString(com.noop.ui.NoopPrefs.KEY_UNIT_SYSTEM, null))
@@ -307,6 +309,9 @@ class BackupMergeRoomWriterTest {
                     assertEquals(1L, replay.report.counts.duplicates)
                     db.query("SELECT * FROM hrSample").use { assertEquals(2, it.count) }
                     val snapshot = java.io.File(app.noBackupFilesDir, "before-merge.sqlite")
+                    assertEquals(0L, snapshotBytes.first())
+                    check(snapshotBytes.size >= 2 && snapshotBytes.zipWithNext().all { (before, after) -> after > before })
+                    assertEquals(snapshot.length(), snapshotBytes.last())
                     android.database.sqlite.SQLiteDatabase.openDatabase(snapshot.path, null,
                         android.database.sqlite.SQLiteDatabase.OPEN_READONLY).use { saved ->
                         saved.rawQuery("SELECT bpm FROM hrSample", null).use {

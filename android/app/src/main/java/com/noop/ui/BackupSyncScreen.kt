@@ -539,7 +539,8 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
             stopping -> uiString(R.string.merge_stopping)
             total == -1L -> uiString(R.string.merge_reading, done)
             total == -2L -> uiString(R.string.merge_check)
-            total == -3L -> uiString(R.string.merge_snapshot)
+            total == -3L -> if (done > 0L) uiString(R.string.merge_snapshot_bytes, done)
+                else uiString(R.string.merge_snapshot)
             else -> uiString(backupRecordMessageId(approval != null, progress.recordsProcessed), done, total)
         }
         is DataBackup.ImportResult.TooLarge -> current.message

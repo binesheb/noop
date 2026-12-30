@@ -15,4 +15,5 @@
     <string name="merge_elapsed">已用时 %1$s</string>
     <string name="merge_rows_preview">预览：已检查 %1$d / %2$d 条记录</string>
     <string name="merge_rows_preview_finalizing">预览：已检查 %1$d / %2$d 条记录 · 正在完成…</string>
+    <string name="merge_snapshot_bytes">正在保存安全副本 · 已复制 %1$d 字节</string>
 </resources>

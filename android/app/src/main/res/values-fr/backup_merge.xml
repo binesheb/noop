@@ -15,4 +15,5 @@
     <string name="merge_elapsed">Temps écoulé : %1$s</string>
     <string name="merge_rows_preview">Aperçu : %1$d / %2$d enregistrements vérifiés</string>
     <string name="merge_rows_preview_finalizing">Aperçu : %1$d / %2$d enregistrements vérifiés · Finalisation…</string>
+    <string name="merge_snapshot_bytes">Création de la copie de sécurité · %1$d octets copiés</string>
 </resources>

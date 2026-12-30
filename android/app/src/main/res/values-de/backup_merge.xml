@@ -15,4 +15,5 @@
     <string name="merge_elapsed">Verstrichen: %1$s</string>
     <string name="merge_rows_preview">Vorschau: %1$d / %2$d Datensätze geprüft</string>
     <string name="merge_rows_preview_finalizing">Vorschau: %1$d / %2$d Datensätze geprüft · Abschluss…</string>
+    <string name="merge_snapshot_bytes">Sicherheitskopie wird erstellt · %1$d Bytes kopiert</string>
 </resources>

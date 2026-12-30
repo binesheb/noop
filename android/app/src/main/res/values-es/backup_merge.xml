@@ -15,4 +15,5 @@
     <string name="merge_elapsed">Tiempo transcurrido: %1$s</string>
     <string name="merge_rows_preview">Vista previa: %1$d / %2$d registros comprobados</string>
     <string name="merge_rows_preview_finalizing">Vista previa: %1$d / %2$d registros comprobados · Finalizando…</string>
+    <string name="merge_snapshot_bytes">Guardando copia de seguridad · %1$d bytes copiados</string>
 </resources>
