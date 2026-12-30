@@ -2897,4 +2897,5 @@
     <string name="l10n_app_changelog_measured_backup_elapsed_time_7eb03bb4">Temps écoulé de la sauvegarde</string>
     <string name="l10n_app_changelog_accurate_backup_safety_copy_progress_480e04c1">Progression précise de la copie de sécurité</string>
     <string name="l10n_app_changelog_clear_backup_preview_and_merge_stages_f10d644e">Étapes claires d’aperçu et de fusion</string>
+    <string name="l10n_app_changelog_live_safety_copy_byte_count_f473b68f">Compteur d’octets de la copie en direct</string>
 </resources>

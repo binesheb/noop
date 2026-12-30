@@ -2914,4 +2914,5 @@
     <string name="l10n_app_changelog_measured_backup_elapsed_time_7eb03bb4">Zmierzony czas trwania kopii</string>
     <string name="l10n_app_changelog_accurate_backup_safety_copy_progress_480e04c1">Dokładny postęp kopii bezpieczeństwa</string>
     <string name="l10n_app_changelog_clear_backup_preview_and_merge_stages_f10d644e">Czytelne etapy podglądu i scalania</string>
+    <string name="l10n_app_changelog_live_safety_copy_byte_count_f473b68f">Licznik bajtów kopii na żywo</string>
 </resources>
