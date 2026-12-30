@@ -2889,4 +2889,5 @@
     <string name="l10n_app_changelog_honest_backup_finalization_7d6ad309">Finalização clara da cópia</string>
     <string name="l10n_app_changelog_measured_backup_elapsed_time_7eb03bb4">Tempo decorrido da cópia</string>
     <string name="l10n_app_changelog_accurate_backup_safety_copy_progress_480e04c1">Progresso preciso da cópia de segurança</string>
+    <string name="l10n_app_changelog_clear_backup_preview_and_merge_stages_f10d644e">Etapas claras de pré-visualização e junção</string>
 </resources>
