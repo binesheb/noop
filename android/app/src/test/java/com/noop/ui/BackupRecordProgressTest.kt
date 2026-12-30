@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
@@ -7,6 +8,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BackupRecordProgressTest {
+    @Test fun previewAndApprovedMergeHaveDistinctRecordStageLabels() {
+        assertEquals(R.string.merge_rows_preview, backupRecordMessageId(false, false))
+        assertEquals(R.string.merge_rows_preview_finalizing, backupRecordMessageId(false, true))
+        assertEquals(R.string.merge_rows, backupRecordMessageId(true, false))
+        assertEquals(R.string.merge_rows_finalizing, backupRecordMessageId(true, true))
+    }
+
     @Test fun elapsedUsesOnlyValidMonotonicAttemptTime() {
         assertNull(backupElapsedSeconds(null, 1000L))
         assertNull(backupElapsedSeconds(-1L, 1000L))

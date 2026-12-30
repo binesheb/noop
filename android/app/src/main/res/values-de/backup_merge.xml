@@ -5,12 +5,14 @@
     <string name="merge_reading">Sicherung wird gelesen · %1$d Bytes</string>
     <string name="merge_check">Sicherung wird geprüft…</string>
     <string name="merge_snapshot">Sicherheitskopie wird erstellt…</string>
-    <string name="merge_rows">%1$d / %2$d Datensätze</string>
+    <string name="merge_rows">Zusammenführung: %1$d / %2$d Datensätze verarbeitet</string>
     <string name="merge_stopping">Abbruch…</string>
     <string name="merge_failed">Zusammenführen fehlgeschlagen. Speicher prüfen und erneut versuchen.</string>
     <string name="merge_plan">%1$d neu · %2$d identisch · %3$d Konflikte · %4$d übersprungen\n\nAktuelle Werte, Einstellungen und Kopplungen bleiben erhalten. Berechnete Werte und offene Sitzungen werden übersprungen. Neue Daten hinzufügen?</string>
     <string name="merge_done">%1$d hinzugefügt · %2$d identisch · %3$d lokale Werte beibehalten · %4$d übersprungen</string>
     <string name="merge_rows_eta">Noch etwa %1$s für Datensätze</string>
-    <string name="merge_rows_finalizing">%1$d / %2$d Datensätze verarbeitet · Abschluss…</string>
+    <string name="merge_rows_finalizing">Zusammenführung: %1$d / %2$d Datensätze verarbeitet · Abschluss…</string>
     <string name="merge_elapsed">Verstrichen: %1$s</string>
+    <string name="merge_rows_preview">Vorschau: %1$d / %2$d Datensätze geprüft</string>
+    <string name="merge_rows_preview_finalizing">Vorschau: %1$d / %2$d Datensätze geprüft · Abschluss…</string>
 </resources>

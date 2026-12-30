@@ -1,5 +1,15 @@
 package com.noop.ui
 
+import com.noop.R
+
+/** Keep preview checking distinct from the approved merge and its finalization. */
+internal fun backupRecordMessageId(approved: Boolean, processed: Boolean): Int = when {
+    approved && processed -> R.string.merge_rows_finalizing
+    approved -> R.string.merge_rows
+    processed -> R.string.merge_rows_preview_finalizing
+    else -> R.string.merge_rows_preview
+}
+
 /** Monotonic duration of this attempt, excluding time awaiting approval or retry. */
 internal fun backupElapsedSeconds(startMs: Long?, nowMs: Long): Long? =
     if (startMs == null || startMs < 0L || nowMs < startMs) null else (nowMs - startMs) / 1000L

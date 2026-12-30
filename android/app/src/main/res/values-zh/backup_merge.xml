@@ -5,12 +5,14 @@
     <string name="merge_reading">正在读取备份 · %1$d 字节</string>
     <string name="merge_check">正在检查备份…</string>
     <string name="merge_snapshot">正在保存安全副本…</string>
-    <string name="merge_rows">%1$d / %2$d 条记录</string>
+    <string name="merge_rows">合并：已处理 %1$d / %2$d 条记录</string>
     <string name="merge_stopping">正在取消…</string>
     <string name="merge_failed">无法完成合并。请检查存储空间后重试。</string>
     <string name="merge_plan">新增 %1$d · 相同 %2$d · 冲突 %3$d · 跳过 %4$d\n\n保留当前数值、设置和配对。跳过计算得分和未完成的记录。合并新记录？</string>
     <string name="merge_done">已添加 %1$d · 相同 %2$d · 保留本地值 %3$d · 跳过 %4$d</string>
     <string name="merge_rows_eta">处理记录约剩 %1$s</string>
-    <string name="merge_rows_finalizing">已处理 %1$d / %2$d 条记录 · 正在完成…</string>
+    <string name="merge_rows_finalizing">合并：已处理 %1$d / %2$d 条记录 · 正在完成…</string>
     <string name="merge_elapsed">已用时 %1$s</string>
+    <string name="merge_rows_preview">预览：已检查 %1$d / %2$d 条记录</string>
+    <string name="merge_rows_preview_finalizing">预览：已检查 %1$d / %2$d 条记录 · 正在完成…</string>
 </resources>
