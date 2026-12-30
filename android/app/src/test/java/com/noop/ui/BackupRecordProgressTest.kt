@@ -2,9 +2,35 @@ package com.noop.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BackupRecordProgressTest {
+    @Test fun completedRecordStageStaysIndeterminateUntilResult() {
+        val first = BackupRecordProgress().observe(0, 40000, 1000)
+        assertEquals(0f, first.recordFraction()!!, 0f)
+        assertFalse(first.recordsProcessed)
+        val halfway = first.observe(20000, 40000, 4000)
+        assertEquals(0.5f, halfway.recordFraction()!!, 0f)
+        assertFalse(halfway.recordsProcessed)
+        val end = halfway.observe(40000, 40000, 5000)
+        assertTrue(end.recordsProcessed)
+        assertNull(end.recordFraction())
+        assertNull(end.remainingSeconds(5000))
+        val empty = BackupRecordProgress().observe(0, 0, 1000)
+        assertTrue(empty.recordsProcessed)
+        assertNull(empty.recordFraction())
+        val unknown = BackupRecordProgress().observe(1024, -1, 1000)
+        assertFalse(unknown.recordsProcessed)
+        assertNull(unknown.recordFraction())
+        val over = first.observe(40001, 40000, 5000)
+        assertFalse(over.recordsProcessed)
+        assertNull(over.recordFraction())
+        val almost = BackupRecordProgress().observe(Long.MAX_VALUE - 1, Long.MAX_VALUE, 1000)
+        assertTrue(almost.recordFraction()!! < 1f)
+    }
+
     @Test fun measuredRowRateIsRoundedAndStageScoped() {
         val start = BackupRecordProgress().observe(0, 40000, 1000)
         assertNull(start.observe(512, 40000, 1500).remainingSeconds(1500))

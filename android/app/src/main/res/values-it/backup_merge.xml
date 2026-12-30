@@ -11,4 +11,5 @@
     <string name="merge_plan">%1$d nuovi · %2$d identici · %3$d conflitti · %4$d ignorati\n\nI valori, le impostazioni e gli abbinamenti attuali restano invariati. Punteggi calcolati e sessioni aperte vengono ignorati. Unire i nuovi record?</string>
     <string name="merge_done">%1$d aggiunti · %2$d identici · %3$d conflitti con priorità locale · %4$d ignorati</string>
     <string name="merge_rows_eta">Circa %1$s per i record rimanenti</string>
+    <string name="merge_rows_finalizing">%1$d / %2$d record elaborati · Completamento…</string>
 </resources>

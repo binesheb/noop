@@ -11,4 +11,5 @@
     <string name="merge_plan">%1$d nouveaux · %2$d identiques · %3$d conflits · %4$d ignorés\n\nLes valeurs, réglages et jumelages actuels sont conservés. Les scores calculés et séances en cours sont ignorés. Fusionner les nouvelles données ?</string>
     <string name="merge_done">%1$d ajoutés · %2$d identiques · %3$d conflits avec priorité locale · %4$d ignorés</string>
     <string name="merge_rows_eta">Environ %1$s restantes pour les enregistrements</string>
+    <string name="merge_rows_finalizing">%1$d / %2$d enregistrements traités · Finalisation…</string>
 </resources>

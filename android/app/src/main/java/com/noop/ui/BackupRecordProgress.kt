@@ -11,6 +11,14 @@ internal data class BackupRecordProgress(
     private val startMs: Long = 0L,
     private val lastMs: Long = 0L,
 ) {
+    /** Finishing is still in progress until the actual merge or preview returns. */
+    val recordsProcessed: Boolean get() = total >= 0L && done == total
+
+    fun recordFraction(): Float? {
+        if (total <= 0L || done !in 0L until total) return null
+        return (done.toDouble() / total).toFloat().coerceAtMost(Math.nextDown(1f))
+    }
+
     fun observe(done: Long, total: Long, nowMs: Long): BackupRecordProgress {
         fun reset() = BackupRecordProgress(done, total, done, nowMs, nowMs)
         if (total <= 0L || done !in 0L..total || nowMs < 0L ||

@@ -514,6 +514,7 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
     }
     val current = result
     val (done, total) = progress
+    val recordFraction = progress.recordFraction()
     var now by remember(uri) { mutableStateOf(android.os.SystemClock.elapsedRealtime()) }
     val estimating = current == null && !stopping && total > 0L && done in 1L until total
     LaunchedEffect(estimating) {
@@ -534,6 +535,7 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
             total == -1L -> uiString(R.string.merge_reading, done)
             total == -2L -> uiString(R.string.merge_check)
             total == -3L -> uiString(R.string.merge_snapshot)
+            progress.recordsProcessed -> uiString(R.string.merge_rows_finalizing, done, total)
             else -> uiString(R.string.merge_rows, done, total)
         }
         is DataBackup.ImportResult.TooLarge -> current.message
@@ -555,9 +557,9 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
                     Text(uiString(R.string.merge_rows_eta, DateUtils.formatElapsedTime(seconds)),
                         style = NoopType.footnote, color = Palette.textSecondary)
                 }
-                if (current == null && total > 0) {
+                if (current == null && recordFraction != null) {
                     androidx.compose.material3.LinearProgressIndicator(
-                        progress = (done.toFloat() / total).coerceIn(0f, 1f), color = Palette.accent,
+                        progress = recordFraction, color = Palette.accent,
                     )
                 } else if (current == null) androidx.compose.material3.LinearProgressIndicator(color = Palette.accent)
             }

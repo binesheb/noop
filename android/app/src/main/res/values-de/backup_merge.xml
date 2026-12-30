@@ -11,4 +11,5 @@
     <string name="merge_plan">%1$d neu · %2$d identisch · %3$d Konflikte · %4$d übersprungen\n\nAktuelle Werte, Einstellungen und Kopplungen bleiben erhalten. Berechnete Werte und offene Sitzungen werden übersprungen. Neue Daten hinzufügen?</string>
     <string name="merge_done">%1$d hinzugefügt · %2$d identisch · %3$d lokale Werte beibehalten · %4$d übersprungen</string>
     <string name="merge_rows_eta">Noch etwa %1$s für Datensätze</string>
+    <string name="merge_rows_finalizing">%1$d / %2$d Datensätze verarbeitet · Abschluss…</string>
 </resources>

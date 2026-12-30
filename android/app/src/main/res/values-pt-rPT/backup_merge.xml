@@ -11,4 +11,5 @@
     <string name="merge_plan">%1$d novos · %2$d idênticos · %3$d conflitos · %4$d ignorados\n\nOs valores, definições e emparelhamentos atuais são mantidos. As pontuações calculadas e sessões em curso são ignoradas. Juntar os novos registos?</string>
     <string name="merge_done">%1$d adicionados · %2$d idênticos · %3$d conflitos com prioridade local · %4$d ignorados</string>
     <string name="merge_rows_eta">Cerca de %1$s restantes para os registos</string>
+    <string name="merge_rows_finalizing">%1$d / %2$d registos processados · A finalizar…</string>
 </resources>
