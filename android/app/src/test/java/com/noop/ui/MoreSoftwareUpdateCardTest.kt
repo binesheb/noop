@@ -2,7 +2,9 @@ package com.noop.ui
 
 import android.app.Application
 import android.content.Context
+import android.net.ConnectivityManager
 import com.noop.NoopApplication
+import com.noop.update.UpdateController
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,11 +14,13 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 // Separate sandbox from the SDK 34 Compose backup-state test; exercise both states
@@ -33,15 +37,23 @@ class MoreSoftwareUpdateCardTest {
         NoopApplication::class.java.getDeclaredMethod("attachBaseContext", Context::class.java)
             .apply { isAccessible = true }
             .invoke(app, RuntimeEnvironment.getApplication())
+        val connectivity = app.getSystemService(ConnectivityManager::class.java)!!
+        shadowOf(connectivity).setDefaultNetworkActive(false)
+        assertNull(connectivity.activeNetwork)
+        val controller = UpdateController(app)
         var checks = 0
         var enabled by mutableStateOf(true)
         compose.setContent {
-            MoreSoftwareUpdateCard("12.1.34-staging", enabled) { checks++ }
+            MoreSoftwareUpdateCard("12.1.34-staging", enabled) {
+                checks++
+                controller.manual()
+            }
         }
         compose.onNodeWithText("NOOP 12.1.34-staging").assertExists()
         compose.onNodeWithText("Check for updates").assertIsEnabled().performClick()
         compose.runOnIdle {
             assertEquals(1, checks)
+            assertEquals(UpdateController.State.Offline, controller.state)
             enabled = false
         }
         compose.onNodeWithText("Check for updates").assertIsNotEnabled()
