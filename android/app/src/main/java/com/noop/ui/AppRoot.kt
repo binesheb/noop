@@ -1401,7 +1401,9 @@ internal fun MoreGroupHeader(title: String, expanded: Boolean, preview: String, 
             .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onToggle)
             .semantics {
-                contentDescription = if (!expanded && preview.isNotEmpty()) "$title. $preview" else title
+                contentDescription = if (!expanded && preview.isNotEmpty()) {
+                    listOf(title, preview).joinToString(". ")
+                } else title
                 stateDescription = if (expanded) "Expanded" else "Collapsed"
             },
         verticalAlignment = Alignment.CenterVertically,
