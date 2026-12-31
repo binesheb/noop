@@ -95,6 +95,23 @@ class MoreNavigationContractTest {
     }
 
     @Test
+    fun collapsedGroupPreviewsUseCanonicalLocalizedTitlesWithoutAddingDestinations() {
+        val sourceFile = appRootSource()
+        assumeTrue("AppRoot.kt not reachable", sourceFile != null)
+        val more = sourceFile!!.readText().substringAfter("private fun MoreScreen(")
+            .substringBefore("internal fun MoreSoftwareUpdateCard(")
+        assertTrue(more.contains("preview = if (isOpen) \"\" else group.items.map {"))
+        assertTrue(more.contains("stringResource(it.titleRes)"))
+        assertTrue(more.contains("MoreRow(dest = dest, onClick = { onNavigate(dest.route) })"))
+        assertTrue(more.contains("if (searching) {\n                    Overline("))
+        val header = sourceFile.readText().substringAfter("internal fun MoreGroupHeader(")
+            .substringBefore("private fun MoreRow(")
+        assertTrue(header.contains("if (!expanded && preview.isNotEmpty())"))
+        assertTrue(header.contains("maxLines = 2"))
+        assertTrue(header.contains("overflow = TextOverflow.Ellipsis"))
+    }
+
+    @Test
     fun moreRowsPushWhileBottomTabsRemainTopLevel() {
         val sourceFile = appRootSource()
         assumeTrue("AppRoot.kt not reachable from ${System.getProperty("user.dir")}", sourceFile != null)

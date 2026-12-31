@@ -43,6 +43,25 @@ class MoreSoftwareUpdateCardTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
+    fun collapsedGroupPreviewDisappearsOnExpandAndReturnsOnCollapse() {
+        var expanded by mutableStateOf(false)
+        var toggles = 0
+        val preview = "Devices · Data sources · Backup"
+        compose.setContent {
+            MoreGroupHeader("Data", expanded, preview) {
+                expanded = !expanded
+                toggles++
+            }
+        }
+        compose.onNodeWithText(preview).assertExists()
+        compose.onNodeWithContentDescription("Data. $preview").performClick()
+        compose.onNodeWithText(preview).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Data").performClick()
+        compose.onNodeWithText(preview).assertExists()
+        compose.runOnIdle { assertEquals(2, toggles) }
+    }
+
+    @Test
     fun showsVersionAndInvokesManualCheckOnlyWhenEnabled() {
         // Attach the real localized-resource context without starting production workers.
         val app = NoopApplication()

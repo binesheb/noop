@@ -1247,6 +1247,9 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
                     MoreGroupHeader(
                         title = stringResource(group.headerRes),
                         expanded = isOpen,
+                        preview = if (isOpen) "" else group.items.map {
+                            stringResource(it.titleRes)
+                        }.joinToString(" · "),
                         onToggle = {
                             expanded[group.header] = !isOpen
                             val open = drawerGroups.map { it.header }.filter { expanded[it] == true }.toSet()
@@ -1386,7 +1389,7 @@ internal fun MoreSoftwareUpdateCard(
  *  with a trailing chevron that rotates between open (0deg) and closed (-90deg), mirroring the iOS
  *  collapsible More sections. Tapping toggles the group; the whole row is the tap target. */
 @Composable
-private fun MoreGroupHeader(title: String, expanded: Boolean, onToggle: () -> Unit) {
+internal fun MoreGroupHeader(title: String, expanded: Boolean, preview: String, onToggle: () -> Unit) {
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 0f else -90f,
         animationSpec = tween(durationMillis = 240, easing = NavEasing),
@@ -1398,12 +1401,26 @@ private fun MoreGroupHeader(title: String, expanded: Boolean, onToggle: () -> Un
             .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onToggle)
             .semantics {
-                contentDescription = title
+                contentDescription = if (!expanded && preview.isNotEmpty()) "$title. $preview" else title
                 stateDescription = if (expanded) "Expanded" else "Collapsed"
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Overline(title, modifier = Modifier.weight(1f), color = Palette.textTertiary)
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Overline(title, color = Palette.textTertiary)
+            if (!expanded && preview.isNotEmpty()) {
+                Text(
+                    text = preview,
+                    style = NoopType.footnote,
+                    color = Palette.textSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
         Icon(
             Icons.Filled.ChevronRight,
             contentDescription = null,
