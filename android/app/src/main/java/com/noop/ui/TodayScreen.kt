@@ -5382,10 +5382,10 @@ private fun TodayLayoutEditorDialog(
     onSave: (List<TodaySection>, List<TodaySection>) -> Unit,
 ) {
     val hiddenSet = remember(initialHidden) { initialHidden.toSet() }
-    val shown = remember {
+    val shown = rememberSaveable(saver = TodayEditorSectionListSaver) {
         mutableStateListOf<TodaySection>().apply { addAll(initialOrder.filterNot { it in hiddenSet }) }
     }
-    val hidden = remember {
+    val hidden = rememberSaveable(saver = TodayEditorSectionListSaver) {
         mutableStateListOf<TodaySection>().apply { addAll(initialOrder.filter { it in hiddenSet }) }
     }
 

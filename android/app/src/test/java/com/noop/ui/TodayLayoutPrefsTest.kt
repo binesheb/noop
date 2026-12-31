@@ -1,6 +1,8 @@
 package com.noop.ui
 
 import org.junit.Assert.assertEquals
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.saveable.SaverScope
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertFalse
@@ -198,6 +200,41 @@ class TodayLayoutPrefsTest {
         assertTrue(done.contains("TodayLayoutPrefs.setHidden(context, hidden)"))
         assertTrue(done.contains("layoutEditorDraftRaw = null"))
         assertTrue(raw.contains("onEditAdded(shown.toList() + hidden.toList(), hidden.toList())"))
+    }
+
+    @Test
+    fun actualEditorSaverRestoresExactIndependentOrderWithoutInsertingHiddenCards() {
+        val scope = object : SaverScope {
+            override fun canBeSaved(value: Any): Boolean = value is String
+        }
+        val shown = mutableStateListOf(TodaySection.HEART_RATE, TodaySection.HERO, TodaySection.KEY_METRICS)
+        val hidden = mutableStateListOf(TodaySection.WORKOUTS, TodaySection.JOURNAL)
+        val savedShown = with(TodayEditorSectionListSaver) { scope.save(shown) }!!
+        val savedHidden = with(TodayEditorSectionListSaver) { scope.save(hidden) }!!
+        assertEquals("heartRate,hero,keyMetrics", savedShown)
+        assertEquals("workouts,journal", savedHidden)
+        assertEquals(shown.toList(), TodayEditorSectionListSaver.restore(savedShown)!!.toList())
+        assertEquals(hidden.toList(), TodayEditorSectionListSaver.restore(savedHidden)!!.toList())
+        val empty = mutableStateListOf<TodaySection>()
+        assertEquals("", with(TodayEditorSectionListSaver) { scope.save(empty) })
+        assertTrue(TodayEditorSectionListSaver.restore("")!!.isEmpty())
+    }
+
+    @Test
+    fun bothTodayEditorListsUseTheSaveableSaver() {
+        val dir = File(System.getProperty("user.dir") ?: ".")
+        val source = listOf(
+            File(dir, "src/main/java/com/noop/ui/TodayScreen.kt"),
+            File(dir, "app/src/main/java/com/noop/ui/TodayScreen.kt"),
+            File(dir, "android/app/src/main/java/com/noop/ui/TodayScreen.kt"),
+        ).firstOrNull { it.isFile }
+        assumeTrue("TodayScreen.kt not reachable", source != null)
+        val editor = source!!.readText().substringAfter("private fun TodayLayoutEditorDialog(")
+            .substringBefore("internal fun ChargeBreakdownSheet(")
+        assertTrue(editor.contains("val shown = rememberSaveable(saver = TodayEditorSectionListSaver)"))
+        assertTrue(editor.contains("val hidden = rememberSaveable(saver = TodayEditorSectionListSaver)"))
+        assertFalse(editor.contains("TodayLayoutPrefs.setOrder"))
+        assertFalse(editor.contains("TodayLayoutPrefs.setHidden"))
     }
 
     @Test

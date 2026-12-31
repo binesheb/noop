@@ -2,6 +2,9 @@ package com.noop.ui
 
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import com.noop.R
 
 // MARK: - Reorderable Today sections (#today-layout)
@@ -150,3 +153,13 @@ internal data class TodayLayoutEditorDraft(
         }
     }
 }
+
+
+/** Save the exact independent editor list across activity recreation. Do not use decodeOrder:
+ *  that would reinsert hidden/missing sections into each draft list. A blank list stays blank. */
+internal val TodayEditorSectionListSaver = Saver<SnapshotStateList<TodaySection>, String>(
+    save = { TodayLayoutPrefs.encode(it) },
+    restore = { raw ->
+        mutableStateListOf<TodaySection>().apply { addAll(TodayLayoutPrefs.decodeHidden(raw)) }
+    },
+)
