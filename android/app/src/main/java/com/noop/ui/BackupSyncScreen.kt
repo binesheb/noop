@@ -479,16 +479,31 @@ private fun folderLabel(treeUri: Uri): String {
 /** Shared by the folder picker and the one-off SAF import. No transaction spans user input. */
 internal val mergeCompleted = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
 
+/** Each effect owns its own presentation state; a previous callback cannot update a later attempt. */
+internal class BackupAttemptState {
+    val result = mutableStateOf<DataBackup.ImportResult?>(null)
+    val progress = mutableStateOf(BackupRecordProgress())
+    val cancel = java.util.concurrent.atomic.AtomicBoolean(false)
+    val stopping = mutableStateOf(false)
+    val startedMs = mutableStateOf<Long?>(null)
+}
+
+@Composable
+internal fun rememberBackupAttemptState(
+    uri: Uri, oversize: Boolean, approval: DataBackup.ImportResult.MergePreview?,
+): BackupAttemptState = remember(uri, oversize, approval) { BackupAttemptState() }
+
 @Composable
 internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
     val context = LocalContext.current.applicationContext
     var oversize by remember(uri) { mutableStateOf(false) }
     var approval by remember(uri) { mutableStateOf<DataBackup.ImportResult.MergePreview?>(null) }
-    var result by remember(uri) { mutableStateOf<DataBackup.ImportResult?>(null) }
-    var progress by remember(uri) { mutableStateOf(BackupRecordProgress()) }
-    val cancel = remember(uri) { java.util.concurrent.atomic.AtomicBoolean(false) }
-    var stopping by remember(uri) { mutableStateOf(false) }
-    var attemptStartedMs by remember(uri, oversize, approval) { mutableStateOf<Long?>(null) }
+    val attempt = rememberBackupAttemptState(uri, oversize, approval)
+    var result by attempt.result
+    var progress by attempt.progress
+    val cancel = attempt.cancel
+    var stopping by attempt.stopping
+    var attemptStartedMs by attempt.startedMs
 
     LaunchedEffect(uri, oversize, approval) {
         val consent = approval
