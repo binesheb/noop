@@ -46,6 +46,10 @@ enum class KeyMetric(val raw: String, @StringRes val titleRes: Int) {
             CHARGE, EFFORT, REST, HRV, RESTING_HR,
             BLOOD_OXYGEN, RESPIRATORY, STEPS, WEIGHT, CALORIES,
         )
+
+        /** All supported tiles not selected, including opt-in tiles absent from the default layout. */
+        fun hiddenOptions(shown: List<KeyMetric>): List<KeyMetric> =
+            entries.filter { it !in shown }
     }
 }
 

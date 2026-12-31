@@ -8235,7 +8235,7 @@ private fun trendWindowLabel(days: Int): String = when (days) {
 }
 
 @Composable
-private fun KeyMetricsEditorDialog(
+internal fun KeyMetricsEditorDialog(
     initial: List<KeyMetric>,
     initialDetailed: Boolean = false,
     initialWindowDays: Int = 14,
@@ -8250,7 +8250,7 @@ private fun KeyMetricsEditorDialog(
     val shown = remember { mutableStateListOf<KeyMetric>().apply { addAll(initial) } }
     val hidden = remember {
         mutableStateListOf<KeyMetric>().apply {
-            addAll(KeyMetric.defaultOrder.filter { it !in initial })
+            addAll(KeyMetric.hiddenOptions(initial))
         }
     }
 
@@ -8310,6 +8310,7 @@ private fun KeyMetricsEditorDialog(
                             shown.clear()
                             shown.addAll(KeyMetric.defaultOrder)
                             hidden.clear()
+                            hidden.addAll(KeyMetric.hiddenOptions(shown))
                             detailed = false
                             windowDays = 14
                         },
