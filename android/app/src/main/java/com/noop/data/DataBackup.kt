@@ -368,6 +368,7 @@ object DataBackup {
     internal fun importFrom(
         context: Context, uri: Uri, allowOversize: Boolean = false,
         approval: ImportResult.MergePreview? = null,
+        fingerprintProgress: ((Long, Long) -> Unit)? = null,
         checkCancelled: () -> Unit = {},
         progress: (Long, Long) -> Unit = { _, _ -> },
     ): ImportResult {
@@ -541,15 +542,26 @@ object DataBackup {
                     val hash = java.security.MessageDigest.getInstance("SHA-256")
                     FileInputStream(tempSqlite).use { stream ->
                         val buf = ByteArray(128 * 1024)
+                        val stagedLength = stream.channel.size()
+                        var hashed = 0L
+                        var reported = 0L
+                        fingerprintProgress?.invoke(0L, stagedLength)
                         while (true) {
                             checkCancelled()
                             val n = stream.read(buf)
                             if (n < 0) break
                             hash.update(buf, 0, n)
+                            hashed += n
+                            if (hashed - reported >= 262144L) {
+                                fingerprintProgress?.invoke(hashed, stagedLength)
+                                reported = hashed
+                            }
                         }
+                        if (hashed != reported) fingerprintProgress?.invoke(hashed, stagedLength)
                     }
                     val digest = android.util.Base64.encodeToString(hash.digest(), android.util.Base64.NO_WRAP)
                     require(approval == null || approval.digest == digest) { "The backup changed. Preview it again." }
+                    if (fingerprintProgress != null) progress(0L, -2L)
                     SQLiteDatabase.openDatabase(tempSqlite.path, null, SQLiteDatabase.OPEN_READONLY, PRESERVE_ON_CORRUPTION).use { raw ->
                         require(raw.version in 2..WhoopDatabase.SCHEMA_VERSION) { "Unsupported backup schema version." }
                         raw.rawQuery("SELECT type, name, sql FROM sqlite_master WHERE type IN ('table','trigger','view')", null).use { rows ->

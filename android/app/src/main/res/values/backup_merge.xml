@@ -17,4 +17,6 @@
     <string name="merge_rows_preview_finalizing">Preview: %1$d / %2$d records checked · Finishing…</string>
     <string name="merge_snapshot_bytes">Saving safety copy · %1$d bytes copied</string>
     <string name="merge_database_bytes">Backup database · %1$d bytes copied</string>
+    <string name="merge_fingerprint_total">Calculating backup fingerprint · %1$d / %2$d bytes</string>
+    <string name="merge_fingerprint_bytes">Calculating backup fingerprint · %1$d bytes</string>
 </resources>

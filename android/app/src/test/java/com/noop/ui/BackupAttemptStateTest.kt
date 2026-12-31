@@ -44,6 +44,7 @@ class BackupAttemptStateTest {
             assertNull(state.progress.value.remainingSeconds(4000L))
             assertNull(state.progress.value.recordFraction())
             assertNull(state.startedMs.value)
+            assertNull(state.fingerprint.value)
             assertFalse(state.cancel.get())
             assertFalse(state.stopping.value)
         }
@@ -69,6 +70,7 @@ class BackupAttemptStateTest {
             // A late callback captures the prior attempt, not this one.
             preview.progress.value = preview.progress.value.observe(20000, 40000, 5000)
             assertFresh(retry)
+            retry.fingerprint.value = BackupRecordProgress(done = 256L, total = 1024L)
             retry.result.value = consent
             retry.progress.value = BackupRecordProgress().observe(40000, 40000, 5000)
             approval = consent

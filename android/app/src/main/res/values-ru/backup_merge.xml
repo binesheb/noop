@@ -17,4 +17,6 @@
     <string name="merge_rows_preview_finalizing">Предпросмотр: проверено %1$d / %2$d записей · Завершение…</string>
     <string name="merge_snapshot_bytes">Сохранение резервной копии · скопировано %1$d байт</string>
     <string name="merge_database_bytes">База данных резервной копии · скопировано %1$d байт</string>
+    <string name="merge_fingerprint_total">Вычисление отпечатка резервной копии · %1$d / %2$d байт</string>
+    <string name="merge_fingerprint_bytes">Вычисление отпечатка резервной копии · %1$d байт</string>
 </resources>

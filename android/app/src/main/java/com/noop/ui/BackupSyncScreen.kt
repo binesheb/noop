@@ -483,6 +483,7 @@ internal val mergeCompleted = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.
 internal class BackupAttemptState {
     val result = mutableStateOf<DataBackup.ImportResult?>(null)
     val progress = mutableStateOf(BackupRecordProgress())
+    val fingerprint = mutableStateOf<BackupRecordProgress?>(null)
     val cancel = java.util.concurrent.atomic.AtomicBoolean(false)
     val stopping = mutableStateOf(false)
     val startedMs = mutableStateOf<Long?>(null)
@@ -514,10 +515,13 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
         try {
             result = withContext(Dispatchers.IO) {
                 val task = coroutineContext
-                DataBackup.importFrom(context, uri, trusted, consent, checkCancelled = {
+                DataBackup.importFrom(context, uri, trusted, consent, fingerprintProgress = { done, length ->
+                    attempt.fingerprint.value = BackupRecordProgress(done = done, total = length)
+                }, checkCancelled = {
                     task.ensureActive()
                     if (cancel.get()) throw java.util.concurrent.CancellationException()
                 }, progress = { done, total ->
+                    attempt.fingerprint.value = null
                     progress = progress.observe(done, total, android.os.SystemClock.elapsedRealtime())
                 }).also {
                     if (it is DataBackup.ImportResult.Merged) mergeCompleted.trySend(Unit)
@@ -531,7 +535,8 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
     }
     val current = result
     val (done, total) = progress
-    val recordFraction = progress.recordFraction()
+    val fingerprint = attempt.fingerprint.value
+    val stageFraction = if (fingerprint != null) fingerprint.recordFraction() else progress.recordFraction()
     var now by remember(uri, oversize, approval) { mutableStateOf(android.os.SystemClock.elapsedRealtime()) }
     val running = current == null && attemptStartedMs != null
     val estimating = current == null && !stopping && total > 0L && done in 1L until total
@@ -552,6 +557,9 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
     val message = when (current) {
         null -> when {
             stopping -> uiString(R.string.merge_stopping)
+            fingerprint != null -> if (fingerprint.total > 0L && fingerprint.done in 0L..fingerprint.total)
+                uiString(R.string.merge_fingerprint_total, fingerprint.done, fingerprint.total)
+            else uiString(R.string.merge_fingerprint_bytes, fingerprint.done)
             total == -1L -> uiString(R.string.merge_reading, done)
             total == -2L -> uiString(R.string.merge_check)
             total == -4L -> uiString(R.string.merge_database_bytes, done)
@@ -582,9 +590,9 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
                     Text(uiString(R.string.merge_rows_eta, DateUtils.formatElapsedTime(seconds)),
                         style = NoopType.footnote, color = Palette.textSecondary)
                 }
-                if (current == null && recordFraction != null) {
+                if (current == null && stageFraction != null) {
                     androidx.compose.material3.LinearProgressIndicator(
-                        progress = recordFraction, color = Palette.accent,
+                        progress = stageFraction, color = Palette.accent,
                     )
                 } else if (current == null) androidx.compose.material3.LinearProgressIndicator(color = Palette.accent)
             }

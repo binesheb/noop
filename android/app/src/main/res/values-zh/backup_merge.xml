@@ -17,4 +17,6 @@
     <string name="merge_rows_preview_finalizing">预览：已检查 %1$d / %2$d 条记录 · 正在完成…</string>
     <string name="merge_snapshot_bytes">正在保存安全副本 · 已复制 %1$d 字节</string>
     <string name="merge_database_bytes">备份数据库 · 已复制 %1$d 字节</string>
+    <string name="merge_fingerprint_total">正在计算备份指纹 · %1$d / %2$d 字节</string>
+    <string name="merge_fingerprint_bytes">正在计算备份指纹 · %1$d 字节</string>
 </resources>

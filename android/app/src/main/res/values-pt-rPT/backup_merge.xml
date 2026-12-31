@@ -17,4 +17,6 @@
     <string name="merge_rows_preview_finalizing">Pré-visualização: %1$d / %2$d registos verificados · A finalizar…</string>
     <string name="merge_snapshot_bytes">A guardar cópia de segurança · %1$d bytes copiados</string>
     <string name="merge_database_bytes">Base de dados da cópia · %1$d bytes copiados</string>
+    <string name="merge_fingerprint_total">A calcular a impressão digital da cópia · %1$d / %2$d bytes</string>
+    <string name="merge_fingerprint_bytes">A calcular a impressão digital da cópia · %1$d bytes</string>
 </resources>

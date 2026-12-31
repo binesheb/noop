@@ -17,4 +17,6 @@
     <string name="merge_rows_preview_finalizing">Vorschau: %1$d / %2$d Datensätze geprüft · Abschluss…</string>
     <string name="merge_snapshot_bytes">Sicherheitskopie wird erstellt · %1$d Bytes kopiert</string>
     <string name="merge_database_bytes">Sicherungsdatenbank · %1$d Bytes kopiert</string>
+    <string name="merge_fingerprint_total">Sicherungs-Fingerabdruck wird berechnet · %1$d / %2$d Bytes</string>
+    <string name="merge_fingerprint_bytes">Sicherungs-Fingerabdruck wird berechnet · %1$d Bytes</string>
 </resources>

@@ -17,4 +17,6 @@
     <string name="merge_rows_preview_finalizing">Anteprima: %1$d / %2$d record verificati · Completamento…</string>
     <string name="merge_snapshot_bytes">Salvataggio copia di sicurezza · %1$d byte copiati</string>
     <string name="merge_database_bytes">Database di backup · %1$d byte copiati</string>
+    <string name="merge_fingerprint_total">Calcolo dell’impronta del backup · %1$d / %2$d byte</string>
+    <string name="merge_fingerprint_bytes">Calcolo dell’impronta del backup · %1$d byte</string>
 </resources>

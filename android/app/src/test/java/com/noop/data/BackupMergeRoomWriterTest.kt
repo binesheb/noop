@@ -293,8 +293,16 @@ class BackupMergeRoomWriterTest {
                     val live = WhoopDatabase.get(app)
                     val db = live.openHelper.writableDatabase
                     db.execSQL("INSERT INTO hrSample VALUES ('a',2,72,0)")
-                    val plan = DataBackup.importFrom(app, uri)
+                    val hashed = mutableListOf<Pair<Long, Long>>()
+                    val plan = DataBackup.importFrom(app, uri, fingerprintProgress = { done, total ->
+                        assertEquals(archive.length(), total)
+                        hashed.add(done to total)
+                    })
                     check(plan is DataBackup.ImportResult.MergePreview) { plan.toString() }
+                    assertEquals(0L to archive.length(), hashed.first())
+                    assertEquals(archive.length() to archive.length(), hashed.last())
+                    check(hashed.size >= 2 && hashed.zipWithNext().all { (a, b) -> a.first < b.first })
+                    check(hashed.all { (done, total) -> done in 0L..total })
                     assertEquals(1L, plan.report.counts.inserted)
                     db.query("SELECT * FROM hrSample").use { assertEquals(1, it.count) }
                     val snapshotBytes = mutableListOf<Long>()

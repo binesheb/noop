@@ -17,4 +17,6 @@
     <string name="merge_rows_preview_finalizing">Vista previa: %1$d / %2$d registros comprobados · Finalizando…</string>
     <string name="merge_snapshot_bytes">Guardando copia de seguridad · %1$d bytes copiados</string>
     <string name="merge_database_bytes">Base de datos de la copia · %1$d bytes copiados</string>
+    <string name="merge_fingerprint_total">Calculando huella de la copia · %1$d / %2$d bytes</string>
+    <string name="merge_fingerprint_bytes">Calculando huella de la copia · %1$d bytes</string>
 </resources>

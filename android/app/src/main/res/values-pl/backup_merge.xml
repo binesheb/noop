@@ -17,4 +17,6 @@
     <string name="merge_rows_preview_finalizing">Podgląd: sprawdzono %1$d / %2$d rekordów · Finalizowanie…</string>
     <string name="merge_snapshot_bytes">Zapisywanie kopii bezpieczeństwa · skopiowano %1$d bajtów</string>
     <string name="merge_database_bytes">Baza danych kopii · skopiowano %1$d bajtów</string>
+    <string name="merge_fingerprint_total">Obliczanie odcisku kopii · %1$d / %2$d bajtów</string>
+    <string name="merge_fingerprint_bytes">Obliczanie odcisku kopii · %1$d bajtów</string>
 </resources>
