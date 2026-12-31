@@ -15,6 +15,10 @@ import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.StackedBarChart
 import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.noop.R
@@ -244,4 +248,29 @@ object HostedCardPrefs {
         val arr = JSONArray(s)
         (0 until arr.length()).map { arr.getString(it) }
     }.getOrNull()
+}
+
+
+/** Retain each independent draft list, including an explicit empty selection, on activity recreation. */
+private val HostedCardsEditorListSaver = Saver<SnapshotStateList<HostedCard>, String>(
+    save = { HostedCardPrefs.encode(it) },
+    restore = { raw ->
+        mutableStateListOf<HostedCard>().apply { addAll(HostedCardPrefs.decodeEnabled(raw)) }
+    },
+)
+
+/** Instance state only. The caller's existing Done action remains the only preference write. */
+@Composable
+internal fun rememberHostedCardsEditorLists(
+    initial: List<HostedCard>,
+): Pair<SnapshotStateList<HostedCard>, SnapshotStateList<HostedCard>> {
+    val shown = rememberSaveable(saver = HostedCardsEditorListSaver) {
+        mutableStateListOf<HostedCard>().apply { addAll(initial) }
+    }
+    val hidden = rememberSaveable(saver = HostedCardsEditorListSaver) {
+        mutableStateListOf<HostedCard>().apply {
+            addAll(HostedCard.canonicalOrder.filter { it !in initial })
+        }
+    }
+    return shown to hidden
 }

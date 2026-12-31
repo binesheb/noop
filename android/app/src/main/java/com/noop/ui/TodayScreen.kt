@@ -5144,12 +5144,7 @@ private fun HostedCardsEditorDialog(
     onDismiss: () -> Unit,
     onSave: (List<HostedCard>) -> Unit,
 ) {
-    val shown = remember { mutableStateListOf<HostedCard>().apply { addAll(initial) } }
-    val hidden = remember {
-        mutableStateListOf<HostedCard>().apply {
-            addAll(HostedCard.canonicalOrder.filter { it !in initial })
-        }
-    }
+    val (shown, hidden) = rememberHostedCardsEditorLists(initial)
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(color = Palette.surfaceOverlay, shape = RoundedCornerShape(16.dp)) {
