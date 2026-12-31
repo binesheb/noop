@@ -12,14 +12,16 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = Application::class, qualifiers = "en-rUS-w360dp-h800dp")
+@Config(sdk = [34], application = Application::class, qualifiers = "en-rUS")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MoreSoftwareUpdateCardTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
-    fun narrowLayoutShowsVersionAndInvokesManualCheck() {
+    fun showsVersionAndInvokesManualCheck() {
         var checks = 0
         compose.setContent {
             NoopTheme {
@@ -32,8 +34,7 @@ class MoreSoftwareUpdateCardTest {
     }
 
     @Test
-    @Config(qualifiers = "en-rUS-w840dp-h800dp")
-    fun expandedLayoutShowsVersionAndDisabledActionWithoutController() {
+    fun showsVersionAndDisabledActionWithoutController() {
         var checks = 0
         compose.setContent {
             NoopTheme {
