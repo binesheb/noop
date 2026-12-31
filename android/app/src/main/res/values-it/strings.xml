@@ -2888,4 +2888,5 @@
     <string name="l10n_app_changelog_keep_card_edits_when_rotating_ecb9a6cf">Conserva le modifiche alle schede durante la rotazione</string>
     <string name="l10n_app_changelog_keep_card_arrangement_controls_within_reach_48b11293">Mantieni accessibili i controlli di disposizione</string>
     <string name="l10n_app_changelog_find_software_updates_in_more_search_b386bdc1">Trova gli aggiornamenti nella ricerca di Altro</string>
+    <string name="l10n_app_changelog_see_features_inside_collapsed_menus_aa6e5c9f">Visualizza le funzioni nei menu compressi</string>
 </resources>

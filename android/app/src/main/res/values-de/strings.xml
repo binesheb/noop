@@ -2933,4 +2933,5 @@
     <string name="l10n_app_changelog_keep_card_edits_when_rotating_ecb9a6cf">Kartenänderungen beim Drehen beibehalten</string>
     <string name="l10n_app_changelog_keep_card_arrangement_controls_within_reach_48b11293">Bedienelemente der Kartenanordnung erreichbar halten</string>
     <string name="l10n_app_changelog_find_software_updates_in_more_search_b386bdc1">Softwareupdates in der Suche unter Mehr finden</string>
+    <string name="l10n_app_changelog_see_features_inside_collapsed_menus_aa6e5c9f">Funktionen in eingeklappten Menüs sehen</string>
 </resources>

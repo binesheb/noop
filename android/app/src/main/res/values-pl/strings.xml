@@ -2938,4 +2938,5 @@
     <string name="l10n_app_changelog_keep_card_edits_when_rotating_ecb9a6cf">Zachowaj zmiany kart podczas obracania</string>
     <string name="l10n_app_changelog_keep_card_arrangement_controls_within_reach_48b11293">Zachowaj dostęp do przycisków układu</string>
     <string name="l10n_app_changelog_find_software_updates_in_more_search_b386bdc1">Znajdź aktualizacje w wyszukiwarce Więcej</string>
+    <string name="l10n_app_changelog_see_features_inside_collapsed_menus_aa6e5c9f">Zobacz funkcje w zwiniętych menu</string>
 </resources>

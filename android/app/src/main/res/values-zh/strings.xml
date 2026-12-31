@@ -2889,4 +2889,5 @@
     <string name="l10n_app_changelog_keep_card_edits_when_rotating_ecb9a6cf">旋转屏幕时保留卡片编辑</string>
     <string name="l10n_app_changelog_keep_card_arrangement_controls_within_reach_48b11293">让卡片排列控件易于触及</string>
     <string name="l10n_app_changelog_find_software_updates_in_more_search_b386bdc1">在更多页面的搜索中找到软件更新</string>
+    <string name="l10n_app_changelog_see_features_inside_collapsed_menus_aa6e5c9f">查看折叠菜单中的功能</string>
 </resources>
