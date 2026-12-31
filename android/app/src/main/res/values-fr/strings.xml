@@ -2920,4 +2920,5 @@
     <string name="l10n_app_changelog_keep_card_arrangement_controls_within_reach_48b11293">Gardez les commandes de disposition accessibles</string>
     <string name="l10n_app_changelog_find_software_updates_in_more_search_b386bdc1">Trouvez les mises à jour dans la recherche de Plus</string>
     <string name="l10n_app_changelog_see_features_inside_collapsed_menus_aa6e5c9f">Voir les fonctionnalités dans les menus repliés</string>
+    <string name="l10n_app_changelog_see_how_many_cards_are_shown_833dfd75">Voyez combien de cartes sont affichées ou masquées</string>
 </resources>

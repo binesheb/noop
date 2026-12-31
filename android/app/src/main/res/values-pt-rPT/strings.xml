@@ -2913,4 +2913,5 @@
     <string name="l10n_app_changelog_keep_card_arrangement_controls_within_reach_48b11293">Mantenha os controlos de organização acessíveis</string>
     <string name="l10n_app_changelog_find_software_updates_in_more_search_b386bdc1">Encontre atualizações na pesquisa de Mais</string>
     <string name="l10n_app_changelog_see_features_inside_collapsed_menus_aa6e5c9f">Veja as funcionalidades nos menus recolhidos</string>
+    <string name="l10n_app_changelog_see_how_many_cards_are_shown_833dfd75">Veja quantos cartões estão visíveis ou ocultos</string>
 </resources>

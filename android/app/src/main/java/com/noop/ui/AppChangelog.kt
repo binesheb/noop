@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.4.0"
+    const val CURRENT_VERSION = "12.5.0"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.5.0",
+            title = uiString(R.string.l10n_app_changelog_see_how_many_cards_are_shown_833dfd75),
+            date = "December 2026",
+            items = listOf(
+                "**Android card arrangement.** Shown and Hidden headings now display live counts as you move cards in the editor.",
+            ),
+        ),
         Release(
             version = "12.4.0",
             title = uiString(R.string.l10n_app_changelog_see_features_inside_collapsed_menus_aa6e5c9f),

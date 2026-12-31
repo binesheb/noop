@@ -2950,4 +2950,5 @@
     <string name="l10n_app_changelog_keep_card_arrangement_controls_within_reach_48b11293">Keep card arrangement controls within reach</string>
     <string name="l10n_app_changelog_find_software_updates_in_more_search_b386bdc1">Find software updates in More search</string>
     <string name="l10n_app_changelog_see_features_inside_collapsed_menus_aa6e5c9f">See features inside collapsed menus</string>
+    <string name="l10n_app_changelog_see_how_many_cards_are_shown_833dfd75">See how many cards are shown or hidden</string>
 </resources>
