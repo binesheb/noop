@@ -19,4 +19,5 @@
     <string name="merge_database_bytes">База данных резервной копии · скопировано %1$d байт</string>
     <string name="merge_fingerprint_total">Вычисление отпечатка резервной копии · %1$d / %2$d байт</string>
     <string name="merge_fingerprint_bytes">Вычисление отпечатка резервной копии · %1$d байт</string>
+    <string name="merge_verifying">Проверка объединённой базы · обработано %1$d записей</string>
 </resources>

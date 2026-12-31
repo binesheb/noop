@@ -563,6 +563,7 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
             total == -1L -> uiString(R.string.merge_reading, done)
             total == -2L -> uiString(R.string.merge_check)
             total == -4L -> uiString(R.string.merge_database_bytes, done)
+            total == -5L -> uiString(R.string.merge_verifying, done)
             total == -3L -> if (done > 0L) uiString(R.string.merge_snapshot_bytes, done)
                 else uiString(R.string.merge_snapshot)
             else -> uiString(backupRecordMessageId(approval != null, progress.recordsProcessed), done, total)

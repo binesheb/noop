@@ -98,6 +98,7 @@ internal class BackupMergeRoomWriter(
                     checkCancelled()
                     if (approved == null) throw PreviewRollback(result)
                     check(result == approved) { "The records changed. Preview the backup again." }
+                    progress(total, -5L)
                     target.query("PRAGMA quick_check(1)").use { c ->
                         check(c.moveToFirst() && c.getString(0) == "ok" && !c.moveToNext())
                     }

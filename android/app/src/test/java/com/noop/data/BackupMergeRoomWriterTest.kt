@@ -204,11 +204,18 @@ class BackupMergeRoomWriterTest {
                 val applyEvents = mutableListOf<Pair<Long, Long>>()
                 val result = BackupMergeRoomWriter.previewObservations(staged, live, plan,
                     snapshot = { assertEquals(listOf(0L to -3L), applyEvents) },
-                    progress = { done, total -> applyEvents.add(done to total) })
+                    progress = { done, total ->
+                        if (total == -5L) {
+                            check(live.inTransaction())
+                            assertEquals(expected, done)
+                            assertEquals(expected to expected, applyEvents.last())
+                        }
+                        applyEvents.add(done to total)
+                    })
                 assertEquals(plan, result)
                 assertEquals(0L to -3L, applyEvents.first())
                 assertEquals(0L to expected, applyEvents[1])
-                assertEquals(expected to expected, applyEvents.last())
+                assertEquals(expected to -5L, applyEvents.last())
             }
         }
     }
@@ -222,12 +229,15 @@ class BackupMergeRoomWriterTest {
                 staged.execSQL("INSERT INTO hrSample VALUES ('a',1,71,0),('a',2,72,0)")
                 val preview = BackupMergeRoomWriter.previewObservations(staged, live)
                 target.execSQL("INSERT INTO hrSample VALUES ('a',2,82,0)")
+                val events = mutableListOf<Pair<Long, Long>>()
                 try {
-                    BackupMergeRoomWriter.previewObservations(staged, live, preview, {})
+                    BackupMergeRoomWriter.previewObservations(staged, live, preview, {},
+                        progress = { done, total -> events.add(done to total) })
                     fail("Stale preview must roll back")
                 } catch (e: IllegalStateException) {
                     check(e.message.orEmpty().contains("records changed"))
                 }
+                check(events.none { it.second == -5L })
                 target.query("SELECT bpm FROM hrSample").use {
                     assertEquals(1, it.count)
                     check(it.moveToFirst())

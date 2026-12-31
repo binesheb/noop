@@ -19,4 +19,5 @@
     <string name="merge_database_bytes">Sicherungsdatenbank · %1$d Bytes kopiert</string>
     <string name="merge_fingerprint_total">Sicherungs-Fingerabdruck wird berechnet · %1$d / %2$d Bytes</string>
     <string name="merge_fingerprint_bytes">Sicherungs-Fingerabdruck wird berechnet · %1$d Bytes</string>
+    <string name="merge_verifying">Zusammengeführte Datenbank wird geprüft · %1$d Datensätze verarbeitet</string>
 </resources>

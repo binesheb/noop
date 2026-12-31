@@ -19,4 +19,5 @@
     <string name="merge_database_bytes">备份数据库 · 已复制 %1$d 字节</string>
     <string name="merge_fingerprint_total">正在计算备份指纹 · %1$d / %2$d 字节</string>
     <string name="merge_fingerprint_bytes">正在计算备份指纹 · %1$d 字节</string>
+    <string name="merge_verifying">正在验证合并后的数据库 · 已处理 %1$d 条记录</string>
 </resources>

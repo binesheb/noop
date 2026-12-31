@@ -19,4 +19,5 @@
     <string name="merge_database_bytes">Database di backup · %1$d byte copiati</string>
     <string name="merge_fingerprint_total">Calcolo dell’impronta del backup · %1$d / %2$d byte</string>
     <string name="merge_fingerprint_bytes">Calcolo dell’impronta del backup · %1$d byte</string>
+    <string name="merge_verifying">Verifica del database unito · %1$d record elaborati</string>
 </resources>

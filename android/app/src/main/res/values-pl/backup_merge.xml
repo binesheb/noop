@@ -19,4 +19,5 @@
     <string name="merge_database_bytes">Baza danych kopii · skopiowano %1$d bajtów</string>
     <string name="merge_fingerprint_total">Obliczanie odcisku kopii · %1$d / %2$d bajtów</string>
     <string name="merge_fingerprint_bytes">Obliczanie odcisku kopii · %1$d bajtów</string>
+    <string name="merge_verifying">Weryfikacja scalonej bazy · przetworzono %1$d rekordów</string>
 </resources>
