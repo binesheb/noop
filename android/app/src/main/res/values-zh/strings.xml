@@ -2885,4 +2885,5 @@
         <item quantity="other">%1$d 个匹配功能</item>
     </plurals>
     <string name="l10n_app_changelog_clearer_search_result_feedback_a826eb87">更清晰的搜索结果反馈</string>
+    <string name="l10n_app_changelog_keep_your_today_card_edits_9991085c">保留今日卡片的编辑</string>
 </resources>

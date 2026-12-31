@@ -2929,4 +2929,5 @@
         <item quantity="other">%1$d passende Funktionen</item>
     </plurals>
     <string name="l10n_app_changelog_clearer_search_result_feedback_a826eb87">Klarere Rückmeldung zu Suchergebnissen</string>
+    <string name="l10n_app_changelog_keep_your_today_card_edits_9991085c">Änderungen an Heute-Karten beibehalten</string>
 </resources>
