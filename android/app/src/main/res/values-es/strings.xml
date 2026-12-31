@@ -2905,4 +2905,5 @@
     <string name="l10n_app_changelog_measured_backup_fingerprint_progress_0b3fa791">Progreso medido de la huella de la copia</string>
     <string name="l10n_app_changelog_final_database_integrity_check_stage_8691389c">Comprobación final de integridad</string>
     <string name="l10n_app_changelog_record_count_preparation_progress_4018a673">Progreso de preparación del recuento</string>
+    <string name="l10n_app_changelog_measured_fingerprint_time_estimate_a73d1054">Tiempo estimado para la huella</string>
 </resources>

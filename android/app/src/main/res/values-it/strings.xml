@@ -2873,4 +2873,5 @@
     <string name="l10n_app_changelog_measured_backup_fingerprint_progress_0b3fa791">Avanzamento misurato dell’impronta del backup</string>
     <string name="l10n_app_changelog_final_database_integrity_check_stage_8691389c">Verifica finale dell’integrità</string>
     <string name="l10n_app_changelog_record_count_preparation_progress_4018a673">Avanzamento del conteggio dei record</string>
+    <string name="l10n_app_changelog_measured_fingerprint_time_estimate_a73d1054">Tempo stimato per calcolare l’impronta</string>
 </resources>

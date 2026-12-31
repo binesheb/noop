@@ -2934,4 +2934,5 @@
     <string name="l10n_app_changelog_measured_backup_fingerprint_progress_0b3fa791">Measured backup fingerprint progress</string>
     <string name="l10n_app_changelog_final_database_integrity_check_stage_8691389c">Final database integrity-check stage</string>
     <string name="l10n_app_changelog_record_count_preparation_progress_4018a673">Record-count preparation progress</string>
+    <string name="l10n_app_changelog_measured_fingerprint_time_estimate_a73d1054">Measured fingerprint time estimate</string>
 </resources>

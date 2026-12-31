@@ -2904,4 +2904,5 @@
     <string name="l10n_app_changelog_measured_backup_fingerprint_progress_0b3fa791">Progression mesurée du calcul de l’empreinte</string>
     <string name="l10n_app_changelog_final_database_integrity_check_stage_8691389c">Vérification finale de l’intégrité</string>
     <string name="l10n_app_changelog_record_count_preparation_progress_4018a673">Progression de la préparation du comptage</string>
+    <string name="l10n_app_changelog_measured_fingerprint_time_estimate_a73d1054">Estimation du temps restant pour l’empreinte</string>
 </resources>

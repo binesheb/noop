@@ -2897,4 +2897,5 @@
     <string name="l10n_app_changelog_measured_backup_fingerprint_progress_0b3fa791">Progresso medido da impressão digital da cópia</string>
     <string name="l10n_app_changelog_final_database_integrity_check_stage_8691389c">Verificação final de integridade</string>
     <string name="l10n_app_changelog_record_count_preparation_progress_4018a673">Progresso da preparação da contagem</string>
+    <string name="l10n_app_changelog_measured_fingerprint_time_estimate_a73d1054">Tempo estimado para a impressão digital</string>
 </resources>
