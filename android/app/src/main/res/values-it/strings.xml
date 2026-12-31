@@ -2892,4 +2892,5 @@
     <string name="l10n_app_changelog_see_how_many_cards_are_shown_833dfd75">Scopri quante schede sono mostrate o nascoste</string>
     <string name="l10n_app_changelog_keep_added_cards_edits_when_the_f61cad98">Mantieni le modifiche alle schede ruotando lo schermo</string>
     <string name="l10n_app_changelog_find_skin_temp_in_key_metrics_5fd34c77">Trova la temperatura cutanea nelle metriche principali</string>
+    <string name="l10n_app_changelog_keep_key_metrics_edits_when_the_20c25275">Mantieni le modifiche alle metriche ruotando lo schermo</string>
 </resources>

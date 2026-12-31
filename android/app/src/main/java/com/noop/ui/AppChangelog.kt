@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.5.2"
+    const val CURRENT_VERSION = "12.5.3"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.5.3",
+            title = uiString(R.string.l10n_app_changelog_keep_key_metrics_edits_when_the_20c25275),
+            date = "January 2027",
+            items = listOf(
+                "**Android Key Metrics.** The open editor, tile order, visibility, Today or Trends choice and trend window survive screen rotation until you choose Done or dismiss.",
+            ),
+        ),
         Release(
             version = "12.5.2",
             title = uiString(R.string.l10n_app_changelog_find_skin_temp_in_key_metrics_5fd34c77),

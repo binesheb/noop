@@ -2916,4 +2916,5 @@
     <string name="l10n_app_changelog_see_how_many_cards_are_shown_833dfd75">Veja quantos cartões estão visíveis ou ocultos</string>
     <string name="l10n_app_changelog_keep_added_cards_edits_when_the_f61cad98">Mantenha as alterações dos cartões ao rodar o ecrã</string>
     <string name="l10n_app_changelog_find_skin_temp_in_key_metrics_5fd34c77">Encontre a temperatura da pele nas métricas principais</string>
+    <string name="l10n_app_changelog_keep_key_metrics_edits_when_the_20c25275">Mantenha as alterações às métricas ao rodar o ecrã</string>
 </resources>
