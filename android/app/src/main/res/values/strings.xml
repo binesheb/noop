@@ -2944,4 +2944,5 @@
         <item quantity="one">%1$d matching feature</item>
         <item quantity="other">%1$d matching features</item>
     </plurals>
+    <string name="l10n_app_changelog_clearer_search_result_feedback_a826eb87">Clearer search result feedback</string>
 </resources>

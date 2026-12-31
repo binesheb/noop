@@ -2907,4 +2907,5 @@
         <item quantity="one">%1$d funcionalidade correspondente</item>
         <item quantity="other">%1$d funcionalidades correspondentes</item>
     </plurals>
+    <string name="l10n_app_changelog_clearer_search_result_feedback_a826eb87">Resultados de pesquisa mais claros</string>
 </resources>

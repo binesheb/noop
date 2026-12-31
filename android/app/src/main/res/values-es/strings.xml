@@ -2915,4 +2915,5 @@
         <item quantity="one">%1$d función coincidente</item>
         <item quantity="other">%1$d funciones coincidentes</item>
     </plurals>
+    <string name="l10n_app_changelog_clearer_search_result_feedback_a826eb87">Información más clara sobre los resultados</string>
 </resources>

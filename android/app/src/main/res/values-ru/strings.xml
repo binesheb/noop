@@ -2812,4 +2812,5 @@
         <item quantity="many">%1$d подходящих функций</item>
         <item quantity="other">%1$d подходящих функций</item>
     </plurals>
+    <string name="l10n_app_changelog_clearer_search_result_feedback_a826eb87">Более понятные результаты поиска</string>
 </resources>

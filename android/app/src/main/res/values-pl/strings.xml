@@ -2933,4 +2933,5 @@
         <item quantity="many">%1$d pasujących funkcji</item>
         <item quantity="other">%1$d pasującej funkcji</item>
     </plurals>
+    <string name="l10n_app_changelog_clearer_search_result_feedback_a826eb87">Czytelniejsze wyniki wyszukiwania</string>
 </resources>

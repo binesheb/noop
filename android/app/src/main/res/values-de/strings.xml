@@ -2928,4 +2928,5 @@
         <item quantity="one">%1$d passende Funktion</item>
         <item quantity="other">%1$d passende Funktionen</item>
     </plurals>
+    <string name="l10n_app_changelog_clearer_search_result_feedback_a826eb87">Klarere Rückmeldung zu Suchergebnissen</string>
 </resources>

@@ -2883,4 +2883,5 @@
         <item quantity="one">%1$d funzione corrispondente</item>
         <item quantity="other">%1$d funzioni corrispondenti</item>
     </plurals>
+    <string name="l10n_app_changelog_clearer_search_result_feedback_a826eb87">Risultati di ricerca più chiari</string>
 </resources>
