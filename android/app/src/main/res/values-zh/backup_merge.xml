@@ -22,4 +22,5 @@
     <string name="merge_verifying">正在验证合并后的数据库 · 已处理 %1$d 条记录</string>
     <string name="merge_counting_tables">正在统计记录 · %1$d / %2$d 张表</string>
     <string name="merge_waiting_writer">已统计 %1$d 张表 · 正在等待数据库</string>
+    <string name="merge_fingerprint_eta">指纹计算预计还需 %1$s</string>
 </resources>

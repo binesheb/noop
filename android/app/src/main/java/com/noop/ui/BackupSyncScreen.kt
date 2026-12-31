@@ -517,7 +517,8 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
             result = withContext(Dispatchers.IO) {
                 val task = coroutineContext
                 DataBackup.importFrom(context, uri, trusted, consent, fingerprintProgress = { done, length ->
-                    attempt.fingerprint.value = BackupRecordProgress(done = done, total = length)
+                    attempt.fingerprint.value = (attempt.fingerprint.value ?: BackupRecordProgress())
+                        .observe(done, length, android.os.SystemClock.elapsedRealtime())
                 }, checkCancelled = {
                     task.ensureActive()
                     if (cancel.get()) throw java.util.concurrent.CancellationException()
@@ -540,7 +541,6 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
     val stageFraction = if (fingerprint != null) fingerprint.recordFraction() else progress.recordFraction()
     var now by remember(uri, oversize, approval) { mutableStateOf(android.os.SystemClock.elapsedRealtime()) }
     val running = current == null && attemptStartedMs != null
-    val estimating = current == null && !stopping && total > 0L && done in 1L until total
     LaunchedEffect(running, uri, oversize, approval) {
         while (running) {
             now = android.os.SystemClock.elapsedRealtime()
@@ -549,7 +549,7 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
     }
     val clockMs = maxOf(now, android.os.SystemClock.elapsedRealtime())
     val elapsed = if (running) backupElapsedSeconds(attemptStartedMs, clockMs) else null
-    val estimate = if (estimating) progress.remainingSeconds(clockMs) else null
+    val estimate = backupProgressEstimate(progress, fingerprint, clockMs, active = running && !stopping)
     val report = when (current) {
         is DataBackup.ImportResult.MergePreview -> current.report
         is DataBackup.ImportResult.Merged -> current.report
@@ -591,8 +591,8 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
                     Text(uiString(R.string.merge_elapsed, DateUtils.formatElapsedTime(seconds)),
                         style = NoopType.footnote, color = Palette.textSecondary)
                 }
-                estimate?.let { seconds ->
-                    Text(uiString(R.string.merge_rows_eta, DateUtils.formatElapsedTime(seconds)),
+                estimate?.let { (label, seconds) ->
+                    Text(uiString(label, DateUtils.formatElapsedTime(seconds)),
                         style = NoopType.footnote, color = Palette.textSecondary)
                 }
                 if (current == null && stageFraction != null) {

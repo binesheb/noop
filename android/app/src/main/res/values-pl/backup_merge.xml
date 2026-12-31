@@ -22,4 +22,5 @@
     <string name="merge_verifying">Weryfikacja scalonej bazy · przetworzono %1$d rekordów</string>
     <string name="merge_counting_tables">Zliczanie rekordów · %1$d / %2$d tabel</string>
     <string name="merge_waiting_writer">Zliczono %1$d tabel · Oczekiwanie na bazę danych</string>
+    <string name="merge_fingerprint_eta">Około %1$s do obliczenia odcisku</string>
 </resources>

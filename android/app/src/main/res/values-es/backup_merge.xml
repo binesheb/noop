@@ -22,4 +22,5 @@
     <string name="merge_verifying">Verificando base de datos combinada · %1$d registros procesados</string>
     <string name="merge_counting_tables">Contando registros · %1$d / %2$d tablas</string>
     <string name="merge_waiting_writer">%1$d tablas contadas · Esperando base de datos</string>
+    <string name="merge_fingerprint_eta">Unos %1$s para calcular la huella</string>
 </resources>

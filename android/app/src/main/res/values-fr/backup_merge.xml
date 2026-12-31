@@ -22,4 +22,5 @@
     <string name="merge_verifying">Vérification de la base fusionnée · %1$d enregistrements traités</string>
     <string name="merge_counting_tables">Comptage des enregistrements · %1$d / %2$d tables</string>
     <string name="merge_waiting_writer">%1$d tables comptées · Attente de la base</string>
+    <string name="merge_fingerprint_eta">Environ %1$s pour calculer l’empreinte</string>
 </resources>

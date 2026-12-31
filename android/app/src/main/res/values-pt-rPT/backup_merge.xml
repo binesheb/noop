@@ -22,4 +22,5 @@
     <string name="merge_verifying">A verificar base de dados combinada · %1$d registos processados</string>
     <string name="merge_counting_tables">A contar registos · %1$d / %2$d tabelas</string>
     <string name="merge_waiting_writer">%1$d tabelas contadas · A aguardar base de dados</string>
+    <string name="merge_fingerprint_eta">Cerca de %1$s para calcular a impressão digital</string>
 </resources>

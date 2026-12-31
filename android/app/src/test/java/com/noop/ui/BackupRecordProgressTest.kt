@@ -57,6 +57,23 @@ class BackupRecordProgressTest {
         assertEquals(55L, sample.observe(4000, 40000, 7000).remainingSeconds(7000))
     }
 
+    @Test fun measuredFingerprintEstimateIsStageScopedAndNeverFallsBackToPriorRecords() {
+        val records = BackupRecordProgress().observe(0, 40000, 1000).observe(10000, 40000, 4000)
+        assertEquals(R.string.merge_rows_eta to 10L, backupProgressEstimate(records, null, 4000, true))
+        val start = BackupRecordProgress().observe(0, 4_000_000, 1000)
+        val warmup = start.observe(250_000, 4_000_000, 1500)
+        assertNull(backupProgressEstimate(records, warmup, 1500, true))
+        val hashed = warmup.observe(1_000_000, 4_000_000, 4000)
+        assertEquals(R.string.merge_fingerprint_eta to 10L, backupProgressEstimate(records, hashed, 4000, true))
+        assertNull(backupProgressEstimate(records, hashed, 9000, true))
+        assertNull(backupProgressEstimate(records, hashed, 4000, false))
+        assertNull(backupProgressEstimate(records, hashed.observe(4_000_000, 4_000_000, 5000), 5000, true))
+        assertNull(backupProgressEstimate(records, hashed.observe(4_000_001, 4_000_000, 5000), 5000, true))
+        assertNull(backupProgressEstimate(records, hashed.observe(0, 4_000_000, 5000), 5000, true))
+        assertNull(backupProgressEstimate(records, null, 9000, true))
+        assertNull(backupProgressEstimate(BackupRecordProgress().observe(0, -2L, 5000), null, 5000, true))
+    }
+
     @Test fun duplicateCallbacksCannotRenewStalledEstimate() {
         val sample = BackupRecordProgress().observe(0, 10000, 1000).observe(2000, 10000, 4000)
         assertEquals(15L, sample.remainingSeconds(8999))

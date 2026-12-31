@@ -22,4 +22,5 @@
     <string name="merge_verifying">Проверка объединённой базы · обработано %1$d записей</string>
     <string name="merge_counting_tables">Подсчёт записей · %1$d / %2$d таблиц</string>
     <string name="merge_waiting_writer">Подсчитано %1$d таблиц · Ожидание базы данных</string>
+    <string name="merge_fingerprint_eta">Около %1$s до окончания вычисления отпечатка</string>
 </resources>

@@ -22,4 +22,5 @@
     <string name="merge_verifying">Zusammengeführte Datenbank wird geprüft · %1$d Datensätze verarbeitet</string>
     <string name="merge_counting_tables">Datensätze werden gezählt · %1$d / %2$d Tabellen</string>
     <string name="merge_waiting_writer">%1$d Tabellen gezählt · Warten auf Datenbank</string>
+    <string name="merge_fingerprint_eta">Noch etwa %1$s für den Fingerabdruck</string>
 </resources>

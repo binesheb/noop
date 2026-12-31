@@ -14,9 +14,24 @@ internal fun backupRecordMessageId(approved: Boolean, processed: Boolean): Int =
 internal fun backupElapsedSeconds(startMs: Long?, nowMs: Long): Long? =
     if (startMs == null || startMs < 0L || nowMs < startMs) null else (nowMs - startMs) / 1000L
 
+/** Select only the current measured stage; never reuse a prior record estimate during fingerprinting. */
+internal fun backupProgressEstimate(
+    records: BackupRecordProgress,
+    fingerprint: BackupRecordProgress?,
+    nowMs: Long,
+    active: Boolean,
+): Pair<Int, Long>? {
+    if (!active) return null
+    val stage = fingerprint ?: records
+    val seconds = stage.remainingSeconds(nowMs) ?: return null
+    val label = if (fingerprint != null) R.string.merge_fingerprint_eta else R.string.merge_rows_eta
+    return label to seconds
+}
+
 /**
- * Immutable presentation snapshot of real merge progress. Estimate only the record stage,
- * not ZIP reads, SQLite verification, safety snapshots or commit. All times are monotonic.
+ * Immutable presentation snapshot of measured progress with a real denominator: records or the
+ * fingerprint's local staged-file bytes. Never estimate ZIP reads, SQLite quick_check, a safety
+ * snapshot, or commit. All times are monotonic.
  */
 internal data class BackupRecordProgress(
     val done: Long = 0L,
