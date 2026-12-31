@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.5.1"
+    const val CURRENT_VERSION = "12.5.2"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.5.2",
+            title = uiString(R.string.l10n_app_changelog_find_skin_temp_in_key_metrics_5fd34c77),
+            date = "January 2027",
+            items = listOf(
+                "**Android Key Metrics.** Skin Temp is available again in Hidden cards, including after Reset. Add it only if you want it in your layout.",
+            ),
+        ),
         Release(
             version = "12.5.1",
             title = uiString(R.string.l10n_app_changelog_keep_added_cards_edits_when_the_f61cad98),
