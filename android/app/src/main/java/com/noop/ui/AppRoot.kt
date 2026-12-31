@@ -1168,6 +1168,7 @@ private fun syncActivityLabel(state: GlobalSyncProgressState.Syncing): String {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MoreScreen(onNavigate: (String) -> Unit) {
+    val updater = LocalUpdateController.current
     // S2 parity: each group's open/closed state, seeded from `defaultExpanded` (Insights + Body open,
     // Data + App collapsed). PERSISTED (#860 item 2): the user's open/closed choice must survive leaving
     // and re-entering the More page (and relaunch), not reset to the seed every visit. Backed by
@@ -1195,6 +1196,11 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
         // Sky-behind-cards fills the viewport so the transparent cards reveal the sky the whole way down.
         fullBleedBackground = screenBackdropFullBleed(showDayCycleBackground, skyBehindCards),
     ) {
+        MoreSoftwareUpdateCard(
+            installedVersion = com.noop.BuildConfig.VERSION_NAME,
+            enabled = updater != null,
+            onCheck = { updater?.manual() },
+        )
         // Mirror the iOS More page: each group is a tappable UPPERCASE overline header (with a disclosure
         // chevron) over a single grouped white NoopCard whose rows are tight (accent icon + title +
         // chevron) and separated by inset hairlines (NOT loose NavigationDrawerItems on the bare surface).
@@ -1238,6 +1244,31 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
             left = { left.forEach { group(it.value) } },
             right = { right.forEach { group(it.value) } },
         )
+    }
+}
+
+/** The same activity-scoped manual updater as Settings, surfaced before either menu layout. */
+@Composable
+internal fun MoreSoftwareUpdateCard(
+    installedVersion: String,
+    enabled: Boolean,
+    onCheck: () -> Unit,
+) {
+    NoopCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = stringResource(R.string.l10n_whats_new_sheet_noop_appchangelog_current_version_05dae27c, installedVersion),
+                style = NoopType.footnote,
+                color = Palette.textSecondary,
+            )
+            NoopButton(
+                text = stringResource(R.string.l10n_settings_screen_check_for_updates_736b9062),
+                kind = NoopButtonKind.Secondary,
+                fullWidth = true,
+                enabled = enabled,
+                onClick = onCheck,
+            )
+        }
     }
 }
 

@@ -29,6 +29,21 @@ class MoreNavigationContractTest {
     }
 
     @Test
+    fun updateShortcutPrecedesBothMenuLayoutsAndUsesExistingController() {
+        val sourceFile = appRootSource()
+        assumeTrue("AppRoot.kt not reachable", sourceFile != null)
+        val more = sourceFile!!.readText().substringAfter("private fun MoreScreen(")
+            .substringBefore("internal fun MoreSoftwareUpdateCard(")
+        val card = more.indexOf("MoreSoftwareUpdateCard(")
+        val split = more.indexOf("if (!adaptive.twoPane)")
+        assertTrue(card >= 0 && split > card)
+        assertTrue(more.contains("val updater = LocalUpdateController.current"))
+        assertTrue(more.contains("installedVersion = com.noop.BuildConfig.VERSION_NAME"))
+        assertTrue(more.contains("enabled = updater != null"))
+        assertTrue(more.contains("onCheck = { updater?.manual() }"))
+    }
+
+    @Test
     fun moreRowsPushWhileBottomTabsRemainTopLevel() {
         val sourceFile = appRootSource()
         assumeTrue("AppRoot.kt not reachable from ${System.getProperty("user.dir")}", sourceFile != null)
