@@ -1,6 +1,8 @@
 package com.noop.ui
 
 import android.app.Application
+import android.content.Context
+import com.noop.NoopApplication
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -12,6 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /** Exercise the actual Key Metrics editor: an opt-in tile must never disappear after reset. */
@@ -22,6 +25,11 @@ class KeyMetricsEditorOptionsTest {
 
     @Test
     fun skinTempCanBeSelectedFromDefaultsAndAfterReset() {
+        // Attach the real localized resource context without starting production workers.
+        val app = NoopApplication()
+        NoopApplication::class.java.getDeclaredMethod("attachBaseContext", Context::class.java)
+            .apply { isAccessible = true }
+            .invoke(app, RuntimeEnvironment.getApplication())
         var saved: List<KeyMetric>? = null
         compose.setContent {
             KeyMetricsEditorDialog(
