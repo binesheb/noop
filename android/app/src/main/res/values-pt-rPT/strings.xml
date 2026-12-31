@@ -2893,4 +2893,5 @@
     <string name="l10n_app_changelog_live_safety_copy_byte_count_f473b68f">Contagem de bytes da cópia em direto</string>
     <string name="l10n_app_changelog_actual_database_staging_bytes_1554c734">Bytes reais da base de dados</string>
     <string name="l10n_app_changelog_responsive_compressed_backup_cancellation_87fd64b1">Cancelamento ágil de cópias comprimidas</string>
+    <string name="l10n_app_changelog_fresh_progress_for_each_restore_attempt_c0d7b61c">Novo progresso a cada tentativa de restauro</string>
 </resources>
