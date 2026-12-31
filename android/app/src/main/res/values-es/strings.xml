@@ -2910,4 +2910,5 @@
     <string name="l10n_app_changelog_clearer_health_and_activity_menus_6db64054">Menús de salud y actividad más claros</string>
     <string name="more_search_features">Buscar funciones</string>
     <string name="more_search_no_results">No hay funciones coincidentes</string>
+    <string name="l10n_app_changelog_find_features_with_search_f5ef89f0">Encuentra funciones con la búsqueda</string>
 </resources>

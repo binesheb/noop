@@ -2939,4 +2939,5 @@
     <string name="l10n_app_changelog_clearer_health_and_activity_menus_6db64054">Clearer Health and Activity menus</string>
     <string name="more_search_features">Search features</string>
     <string name="more_search_no_results">No matching features</string>
+    <string name="l10n_app_changelog_find_features_with_search_f5ef89f0">Find features with search</string>
 </resources>
