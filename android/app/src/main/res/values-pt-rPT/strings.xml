@@ -2896,4 +2896,5 @@
     <string name="l10n_app_changelog_fresh_progress_for_each_restore_attempt_c0d7b61c">Novo progresso a cada tentativa de restauro</string>
     <string name="l10n_app_changelog_measured_backup_fingerprint_progress_0b3fa791">Progresso medido da impressão digital da cópia</string>
     <string name="l10n_app_changelog_final_database_integrity_check_stage_8691389c">Verificação final de integridade</string>
+    <string name="l10n_app_changelog_record_count_preparation_progress_4018a673">Progresso da preparação da contagem</string>
 </resources>
