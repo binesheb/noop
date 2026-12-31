@@ -2868,4 +2868,5 @@
     <string name="l10n_app_changelog_clear_backup_preview_and_merge_stages_f10d644e">Fasi chiare di anteprima e unione</string>
     <string name="l10n_app_changelog_live_safety_copy_byte_count_f473b68f">Conteggio dei byte della copia in tempo reale</string>
     <string name="l10n_app_changelog_actual_database_staging_bytes_1554c734">Byte effettivi del database</string>
+    <string name="l10n_app_changelog_responsive_compressed_backup_cancellation_87fd64b1">Annullamento rapido dei backup compressi</string>
 </resources>
