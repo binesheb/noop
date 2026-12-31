@@ -5404,10 +5404,13 @@ private fun TodayLayoutEditorDialog(
                     )
                 }
 
+                // Measure the fixed header and actions first; the list scrolls within the
+                // remaining dialog height instead of squeezing Done off a folded/short screen.
                 EditableVisibilityRows(
                     shown = shown,
                     hidden = hidden,
                     itemTitle = { uiString(it.titleRes) },
+                    modifier = Modifier.weight(1f, fill = false),
                     itemSubtitle = {
                         if (it == TodaySection.LIVE_SESSION) {
                             stringResource(R.string.today_customize_live_session_availability)

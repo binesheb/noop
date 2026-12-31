@@ -238,6 +238,29 @@ class TodayLayoutPrefsTest {
     }
 
     @Test
+    fun todayLayoutEditorReservesHeaderAndFooterOutsideWeightedScrollingList() {
+        val dir = File(System.getProperty("user.dir") ?: ".")
+        val source = listOf(
+            File(dir, "src/main/java/com/noop/ui/TodayScreen.kt"),
+            File(dir, "app/src/main/java/com/noop/ui/TodayScreen.kt"),
+            File(dir, "android/app/src/main/java/com/noop/ui/TodayScreen.kt"),
+        ).firstOrNull { it.isFile }
+        assumeTrue("TodayScreen.kt not reachable", source != null)
+        val raw = source!!.readText()
+        val editor = raw.substringAfter("private fun TodayLayoutEditorDialog(")
+            .substringBefore("internal fun ChargeBreakdownSheet(")
+        val list = editor.indexOf("EditableVisibilityRows(")
+        val weight = editor.indexOf("modifier = Modifier.weight(1f, fill = false)", list)
+        val added = editor.indexOf("onClick = { onEditAdded(", weight)
+        val done = editor.indexOf("onClick = { onSave(", added)
+        assertTrue(list >= 0 && weight > list && added > weight && done > added)
+        val sharedRows = raw.substringAfter("internal fun <T> EditableVisibilityRows(")
+            .substringBefore("private fun DashboardCardsEditorDialog(")
+        assertTrue(sharedRows.contains(".heightIn(max = Metrics.editorListMaxHeight)"))
+        assertTrue(sharedRows.contains(".verticalScroll(rememberScrollState())"))
+    }
+
+    @Test
     fun sectionRawKeysAreStableAndUnique() {
         val raws = TodaySection.entries.map { it.raw }
         assertEquals("raw keys must be unique (they're the persisted identity)", raws.size, raws.toSet().size)
