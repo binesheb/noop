@@ -2906,4 +2906,5 @@
     <string name="l10n_app_changelog_record_count_preparation_progress_4018a673">Progression de la préparation du comptage</string>
     <string name="l10n_app_changelog_measured_fingerprint_time_estimate_a73d1054">Estimation du temps restant pour l’empreinte</string>
     <string name="l10n_app_changelog_find_software_updates_faster_367387ba">Trouvez plus vite les mises à jour</string>
+    <string name="l10n_app_changelog_clearer_health_and_activity_menus_6db64054">Menus Santé et Activité plus clairs</string>
 </resources>

@@ -2877,4 +2877,5 @@
     <string name="l10n_app_changelog_record_count_preparation_progress_4018a673">记录统计准备进度</string>
     <string name="l10n_app_changelog_measured_fingerprint_time_estimate_a73d1054">指纹计算剩余时间估算</string>
     <string name="l10n_app_changelog_find_software_updates_faster_367387ba">更快找到软件更新</string>
+    <string name="l10n_app_changelog_clearer_health_and_activity_menus_6db64054">更清晰的健康和活动菜单</string>
 </resources>
