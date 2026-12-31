@@ -2806,4 +2806,10 @@
     <string name="more_search_features">Поиск функций</string>
     <string name="more_search_no_results">Подходящих функций нет</string>
     <string name="l10n_app_changelog_find_features_with_search_f5ef89f0">Находите функции с помощью поиска</string>
+    <plurals name="more_search_result_count">
+        <item quantity="one">%1$d подходящая функция</item>
+        <item quantity="few">%1$d подходящие функции</item>
+        <item quantity="many">%1$d подходящих функций</item>
+        <item quantity="other">%1$d подходящих функций</item>
+    </plurals>
 </resources>

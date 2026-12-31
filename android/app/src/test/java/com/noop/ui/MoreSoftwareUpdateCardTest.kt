@@ -4,14 +4,19 @@ import android.app.Application
 import android.content.Context
 import android.net.ConnectivityManager
 import com.noop.NoopApplication
+import com.noop.R
 import com.noop.update.UpdateController
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.assertIsEnabled
@@ -57,6 +62,13 @@ class MoreSoftwareUpdateCardTest {
                     controller.manual()
                 }
                 MoreFeatureSearchField(query) { query = it }
+                if (query.isNotBlank()) {
+                    val groups = filterMoreGroups(query, mapOf(
+                        R.string.nav_devices to "Devices",
+                        R.string.today_workouts_activity to "Activity",
+                    ))
+                    MoreSearchFeedback(groups.sumOf { it.items.size })
+                }
             }
         }
         compose.onNodeWithText("NOOP 12.1.34-staging").assertExists()
@@ -74,7 +86,18 @@ class MoreSoftwareUpdateCardTest {
             it(AnnotatedString("devices"))
         }
         compose.runOnIdle { assertEquals("devices", query) }
+        val polite = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+        compose.onNodeWithText("1 matching feature").assert(polite)
+        compose.onNode(hasSetTextAction()).performSemanticsAction(SemanticsActions.SetText) {
+            it(AnnotatedString("activity"))
+        }
+        compose.onNodeWithText("2 matching features").assert(polite)
+        compose.onNode(hasSetTextAction()).performSemanticsAction(SemanticsActions.SetText) {
+            it(AnnotatedString("no-such-feature"))
+        }
+        compose.onNodeWithText("No matching features").assert(polite)
         compose.onNodeWithContentDescription("Clear search").performClick()
+        compose.onNodeWithText("No matching features").assertDoesNotExist()
         compose.runOnIdle {
             assertEquals("", query)
             assertEquals(1, checks)

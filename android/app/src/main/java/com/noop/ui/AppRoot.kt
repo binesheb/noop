@@ -90,6 +90,8 @@ import kotlinx.coroutines.flow.map
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.Text
@@ -1224,16 +1226,9 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
             onCheck = { updater?.manual() },
         )
         MoreFeatureSearchField(query = query, onQueryChange = { query = it })
-        if (searching && visibleGroups.isEmpty()) {
-            NoopCard {
-                Text(
-                    stringResource(R.string.more_search_no_results),
-                    style = NoopType.body,
-                    color = Palette.textSecondary,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            return@ScreenScaffold
+        if (searching) {
+            MoreSearchFeedback(visibleGroups.sumOf { it.items.size })
+            if (visibleGroups.isEmpty()) return@ScreenScaffold
         }
         // Search temporarily opens matching sections without changing saved expansion choices.
         val group: @Composable (DrawerGroup) -> Unit = { group ->
@@ -1279,6 +1274,21 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
             right = { right.forEach { group(it.value) } },
         )
     }
+}
+
+/** A quiet, accurate result status; screen readers announce count changes without interrupting input. */
+@Composable
+internal fun MoreSearchFeedback(matchCount: Int) {
+    Text(
+        text = if (matchCount == 0) {
+            stringResource(R.string.more_search_no_results)
+        } else {
+            pluralStringResource(R.plurals.more_search_result_count, matchCount, matchCount)
+        },
+        style = if (matchCount == 0) NoopType.body else NoopType.footnote,
+        color = Palette.textSecondary,
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 /** Filter only the canonical More destinations; group-label matches include the whole group. */

@@ -2927,4 +2927,10 @@
     <string name="more_search_features">Szukaj funkcji</string>
     <string name="more_search_no_results">Brak pasujących funkcji</string>
     <string name="l10n_app_changelog_find_features_with_search_f5ef89f0">Znajdź funkcje za pomocą wyszukiwania</string>
+    <plurals name="more_search_result_count">
+        <item quantity="one">%1$d pasująca funkcja</item>
+        <item quantity="few">%1$d pasujące funkcje</item>
+        <item quantity="many">%1$d pasujących funkcji</item>
+        <item quantity="other">%1$d pasującej funkcji</item>
+    </plurals>
 </resources>

@@ -2924,4 +2924,8 @@
     <string name="more_search_features">Funktionen suchen</string>
     <string name="more_search_no_results">Keine passenden Funktionen</string>
     <string name="l10n_app_changelog_find_features_with_search_f5ef89f0">Funktionen mit der Suche finden</string>
+    <plurals name="more_search_result_count">
+        <item quantity="one">%1$d passende Funktion</item>
+        <item quantity="other">%1$d passende Funktionen</item>
+    </plurals>
 </resources>
