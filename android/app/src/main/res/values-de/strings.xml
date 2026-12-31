@@ -2919,4 +2919,5 @@
     <string name="l10n_app_changelog_final_database_integrity_check_stage_8691389c">Abschließende Datenbank-Integritätsprüfung</string>
     <string name="l10n_app_changelog_record_count_preparation_progress_4018a673">Fortschritt beim Zählen der Datensätze</string>
     <string name="l10n_app_changelog_measured_fingerprint_time_estimate_a73d1054">Gemessene Restzeit für den Fingerabdruck</string>
+    <string name="l10n_app_changelog_find_software_updates_faster_367387ba">Softwareupdates schneller finden</string>
 </resources>

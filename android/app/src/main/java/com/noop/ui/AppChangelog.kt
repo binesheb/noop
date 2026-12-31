@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.1.34"
+    const val CURRENT_VERSION = "12.2.0"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.2.0",
+            title = uiString(R.string.l10n_app_changelog_find_software_updates_faster_367387ba),
+            date = "December 2026",
+            items = listOf(
+                "**Android navigation.** See your installed version and check for software updates directly at the top of More, without opening Settings.",
+            ),
+        ),
         Release(
             version = "12.1.34",
             title = uiString(R.string.l10n_app_changelog_measured_fingerprint_time_estimate_a73d1054),

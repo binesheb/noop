@@ -2906,4 +2906,5 @@
     <string name="l10n_app_changelog_final_database_integrity_check_stage_8691389c">Comprobación final de integridad</string>
     <string name="l10n_app_changelog_record_count_preparation_progress_4018a673">Progreso de preparación del recuento</string>
     <string name="l10n_app_changelog_measured_fingerprint_time_estimate_a73d1054">Tiempo estimado para la huella</string>
+    <string name="l10n_app_changelog_find_software_updates_faster_367387ba">Encuentra actualizaciones más rápido</string>
 </resources>
