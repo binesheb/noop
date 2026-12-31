@@ -135,11 +135,13 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -198,6 +200,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
 import java.util.Calendar
+import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -4885,6 +4888,23 @@ private fun VisibilityItemLabel(title: String, subtitle: String?, color: Color, 
     }
 }
 
+/** Counts reflect the editor's current configured draft, not live card availability or metric data. */
+@Composable
+private fun VisibilityCountHeading(@StringRes labelRes: Int, count: Int) {
+    val locale = LocalConfiguration.current.locales[0]
+    val localizedCount = NumberFormat.getIntegerInstance(locale).format(count)
+    Text(
+        text = stringResource(
+            R.string.today_source_count_joiner,
+            stringResource(labelRes),
+            localizedCount,
+        ),
+        style = NoopType.overline,
+        color = Palette.textTertiary,
+        modifier = Modifier.semantics { heading() },
+    )
+}
+
 /**
  * The common editor body used by Today sections, Key Metrics and Your Cards. Items are never deleted:
  * remove moves one from Shown to Hidden, add restores it at the end of Shown, and the arrow controls use
@@ -4913,7 +4933,7 @@ internal fun <T> EditableVisibilityRows(
             .heightIn(max = Metrics.editorListMaxHeight)
             .verticalScroll(rememberScrollState()),
     ) {
-        Text(stringResource(R.string.today_customize_shown), style = NoopType.overline, color = Palette.textTertiary)
+        VisibilityCountHeading(R.string.today_customize_shown, shown.size)
         shown.forEachIndexed { index, item ->
             val title = itemTitle(item)
             Row(
@@ -4970,7 +4990,7 @@ internal fun <T> EditableVisibilityRows(
         }
 
         Spacer(Modifier.height(Metrics.space16))
-        Text(stringResource(R.string.today_customize_hidden), style = NoopType.overline, color = Palette.textTertiary)
+        VisibilityCountHeading(R.string.today_customize_hidden, hidden.size)
         if (hidden.isEmpty()) {
             Text(
                 stringResource(R.string.today_customize_nothing_hidden),
