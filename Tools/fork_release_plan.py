@@ -20,7 +20,19 @@ def select_version(current, mode, override, published, notes):
     if override:
         target = override
     elif mode == "auto":
-        target = f"{major}.{minor}.{patch + 1}" if current in published else current
+        if current not in published:
+            target = current
+        else:
+            candidates = {
+                f"{major}.{minor}.{patch + 1}",
+                f"{major}.{minor + 1}.0",
+                f"{major + 1}.0.0",
+            } & notes
+            if len(candidates) > 1:
+                raise ValueError("Ambiguous next release notes; select exactly one semantic version")
+            if not candidates:
+                return ""
+            target = candidates.pop()
     else:
         target = {
             "patch": f"{major}.{minor}.{patch + 1}",

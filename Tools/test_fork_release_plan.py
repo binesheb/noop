@@ -9,6 +9,19 @@ class ForkReleasePlanTests(unittest.TestCase):
     def test_notes_trigger_next_patch_not_previous_release(self):
         self.assertEqual(select_version("12.1.7", "auto", "", {"12.1.7"}, {"12.1.7", "12.1.8"}), "12.1.8")
 
+    def test_notes_trigger_actual_next_minor_or_major(self):
+        self.assertEqual(select_version("12.1.34", "auto", "", {"12.1.34"}, {"12.1.34", "12.2.0"}), "12.2.0")
+        self.assertEqual(select_version("12.2.9", "auto", "", {"12.2.9"}, {"13.0.0"}), "13.0.0")
+
+    def test_ambiguous_next_semantic_versions_fail_closed(self):
+        with self.assertRaisesRegex(ValueError, "Ambiguous"):
+            select_version("12.1.34", "auto", "", {"12.1.34"}, {"12.1.35", "12.2.0"})
+        self.assertEqual(select_version("12.1.34", "minor", "", {"12.1.34"}, {"12.1.35", "12.2.0"}), "12.2.0")
+
+    def test_auto_only_retries_current_unpublished_version(self):
+        self.assertEqual(select_version("12.2.0", "auto", "", {"12.1.34"}, {"12.2.0", "12.2.1"}), "12.2.0")
+        self.assertEqual(select_version("12.1.34", "auto", "", {"12.1.34"}, {"12.3.0"}), "")
+
     def test_no_notes_is_a_noop(self):
         self.assertEqual(select_version("12.1.7", "auto", "", {"12.1.7"}, {"12.1.7"}), "")
 
