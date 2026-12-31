@@ -12,11 +12,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.LooperMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class)
-@LooperMode(LooperMode.Mode.LEGACY)
 class MoreSoftwareUpdateCardTest {
     @get:Rule val compose = createComposeRule()
 
