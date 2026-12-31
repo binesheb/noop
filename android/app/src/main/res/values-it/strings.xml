@@ -2885,4 +2885,5 @@
     </plurals>
     <string name="l10n_app_changelog_clearer_search_result_feedback_a826eb87">Risultati di ricerca più chiari</string>
     <string name="l10n_app_changelog_keep_your_today_card_edits_9991085c">Conserva le modifiche alle schede di Oggi</string>
+    <string name="l10n_app_changelog_keep_card_edits_when_rotating_ecb9a6cf">Conserva le modifiche alle schede durante la rotazione</string>
 </resources>

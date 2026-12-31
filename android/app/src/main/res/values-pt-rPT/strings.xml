@@ -2909,4 +2909,5 @@
     </plurals>
     <string name="l10n_app_changelog_clearer_search_result_feedback_a826eb87">Resultados de pesquisa mais claros</string>
     <string name="l10n_app_changelog_keep_your_today_card_edits_9991085c">Mantenha as alterações dos cartões de Hoje</string>
+    <string name="l10n_app_changelog_keep_card_edits_when_rotating_ecb9a6cf">Mantenha as alterações ao rodar o dispositivo</string>
 </resources>

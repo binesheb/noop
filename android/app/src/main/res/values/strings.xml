@@ -2946,4 +2946,5 @@
     </plurals>
     <string name="l10n_app_changelog_clearer_search_result_feedback_a826eb87">Clearer search result feedback</string>
     <string name="l10n_app_changelog_keep_your_today_card_edits_9991085c">Keep your Today card edits</string>
+    <string name="l10n_app_changelog_keep_card_edits_when_rotating_ecb9a6cf">Keep card edits when rotating</string>
 </resources>
