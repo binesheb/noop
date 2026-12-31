@@ -429,6 +429,8 @@ object DataBackup {
                                         databaseCopied = { copied ->
                                             databaseCopyStarted = true
                                             progress(copied, -4L)
+                                            // A compressed stream can emit many output chunks between underlying reads.
+                                            checkCancelled()
                                         })) {
                     StageResult.OK -> Unit
                     StageResult.CANNOT_OPEN -> return ImportResult.Failed("Could not open the chosen file.")

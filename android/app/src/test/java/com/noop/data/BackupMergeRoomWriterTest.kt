@@ -334,6 +334,68 @@ class BackupMergeRoomWriterTest {
     }
 
     @Test
+    fun cancellingCompressedStagingStopsAtCopiedCheckpointAndLeavesLiveDataUntouched() {
+        val app = RuntimeEnvironment.getApplication()
+        val executor = java.util.concurrent.Executors.newSingleThreadExecutor()
+        try {
+            executor.submit(Runnable {
+                val archive = java.io.File(app.cacheDir, "cancel-stage.noopbak")
+                val staged = java.io.File(app.cacheDir, "import-extract.sqlite")
+                val settings = java.io.File(app.cacheDir, "import-settings.json")
+                try {
+                    // A highly compressible synthetic payload: cancellation must precede validation.
+                    val body = "SQLite format 3\u0000".toByteArray() + ByteArray(2_000_000) { 42 }
+                    java.util.zip.ZipOutputStream(archive.outputStream()).use { out ->
+                        out.putNextEntry(java.util.zip.ZipEntry("noop-backup.sqlite"))
+                        out.write(body)
+                        out.closeEntry()
+                    }
+                    val original = archive.readBytes()
+                    check(original.size < body.size / 100)
+                    val live = WhoopDatabase.get(app)
+                    val db = live.openHelper.writableDatabase
+                    db.execSQL("INSERT INTO hrSample VALUES ('stage-cancel',7,77,0)")
+                    var cancelAt: Long? = null
+                    val stages = mutableListOf<Pair<Long, Long>>()
+                    try {
+                        DataBackup.importFrom(app, android.net.Uri.fromFile(archive),
+                            checkCancelled = {
+                                cancelAt?.let {
+                                    assertEquals(it, staged.length())
+                                    throw java.util.concurrent.CancellationException()
+                                }
+                            },
+                            progress = { done, total ->
+                                stages.add(done to total)
+                                if (total == -4L && done > 0L && cancelAt == null) cancelAt = done
+                            },
+                        )
+                        fail("Expected cancellation during staging, before validation")
+                    } catch (_: java.util.concurrent.CancellationException) {
+                        val checkpoint = checkNotNull(cancelAt)
+                        check(checkpoint in 262144L until body.size.toLong())
+                        assertEquals(checkpoint to -4L, stages.last())
+                        check(stages.none { (_, total) -> total != -1L && total != -4L })
+                    }
+                    check(!staged.exists() && !settings.exists())
+                    check(original.contentEquals(archive.readBytes()))
+                    db.query("SELECT bpm FROM hrSample WHERE deviceId = 'stage-cancel'").use {
+                        assertEquals(1, it.count)
+                        check(it.moveToFirst())
+                        assertEquals(77, it.getInt(0))
+                    }
+                } finally {
+                    WhoopDatabase.close()
+                    app.deleteDatabase(WhoopDatabase.DB_NAME)
+                    archive.delete()
+                }
+            }).get(60, java.util.concurrent.TimeUnit.SECONDS)
+        } finally {
+            executor.shutdownNow()
+        }
+    }
+
+    @Test
     fun interruptedApplyRollsBackOnReopenAndWaitingSyncKeepsItsWrite() {
         val app = RuntimeEnvironment.getApplication()
         val name = "interrupted-merge.sqlite"
