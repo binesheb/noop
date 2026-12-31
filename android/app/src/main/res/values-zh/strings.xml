@@ -2872,4 +2872,5 @@
     <string name="l10n_app_changelog_actual_database_staging_bytes_1554c734">实际数据库复制字节数</string>
     <string name="l10n_app_changelog_responsive_compressed_backup_cancellation_87fd64b1">压缩备份更及时的取消操作</string>
     <string name="l10n_app_changelog_fresh_progress_for_each_restore_attempt_c0d7b61c">每次恢复尝试重新显示进度</string>
+    <string name="l10n_app_changelog_measured_backup_fingerprint_progress_0b3fa791">备份指纹计算进度</string>
 </resources>

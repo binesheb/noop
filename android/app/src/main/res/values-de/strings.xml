@@ -2915,4 +2915,5 @@
     <string name="l10n_app_changelog_actual_database_staging_bytes_1554c734">Tatsächlich kopierte Datenbankbytes</string>
     <string name="l10n_app_changelog_responsive_compressed_backup_cancellation_87fd64b1">Reaktionsschneller Abbruch beim Entpacken</string>
     <string name="l10n_app_changelog_fresh_progress_for_each_restore_attempt_c0d7b61c">Neuer Fortschritt für jeden Wiederherstellungsversuch</string>
+    <string name="l10n_app_changelog_measured_backup_fingerprint_progress_0b3fa791">Messbarer Fortschritt beim Sicherungs-Fingerabdruck</string>
 </resources>

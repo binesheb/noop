@@ -2918,4 +2918,5 @@
     <string name="l10n_app_changelog_actual_database_staging_bytes_1554c734">Rzeczywista liczba bajtów bazy danych</string>
     <string name="l10n_app_changelog_responsive_compressed_backup_cancellation_87fd64b1">Szybsze anulowanie rozpakowywania kopii</string>
     <string name="l10n_app_changelog_fresh_progress_for_each_restore_attempt_c0d7b61c">Nowy postęp dla każdej próby przywracania</string>
+    <string name="l10n_app_changelog_measured_backup_fingerprint_progress_0b3fa791">Postęp obliczania odcisku kopii</string>
 </resources>
