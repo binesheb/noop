@@ -12,11 +12,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
+import org.robolectric.annotation.LooperMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = Application::class, qualifiers = "en-rUS")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], application = Application::class)
+@LooperMode(LooperMode.Mode.LEGACY)
 class MoreSoftwareUpdateCardTest {
     @get:Rule val compose = createComposeRule()
 
@@ -24,9 +24,7 @@ class MoreSoftwareUpdateCardTest {
     fun showsVersionAndInvokesManualCheck() {
         var checks = 0
         compose.setContent {
-            NoopTheme {
-                MoreSoftwareUpdateCard("12.1.34-staging", true) { checks++ }
-            }
+            MoreSoftwareUpdateCard("12.1.34-staging", true) { checks++ }
         }
         compose.onNodeWithText("NOOP 12.1.34-staging").assertExists()
         compose.onNodeWithText("Check for updates").assertIsEnabled().performClick()
@@ -37,9 +35,7 @@ class MoreSoftwareUpdateCardTest {
     fun showsVersionAndDisabledActionWithoutController() {
         var checks = 0
         compose.setContent {
-            NoopTheme {
-                MoreSoftwareUpdateCard("12.1.34-staging", false) { checks++ }
-            }
+            MoreSoftwareUpdateCard("12.1.34-staging", false) { checks++ }
         }
         compose.onNodeWithText("NOOP 12.1.34-staging").assertExists()
         compose.onNodeWithText("Check for updates").assertIsNotEnabled()
