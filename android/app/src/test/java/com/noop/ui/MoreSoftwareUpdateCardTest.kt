@@ -1,6 +1,8 @@
 package com.noop.ui
 
 import android.app.Application
+import android.content.Context
+import com.noop.NoopApplication
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -14,6 +16,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 // Separate sandbox from the SDK 34 Compose backup-state test; exercise both states
@@ -25,6 +28,11 @@ class MoreSoftwareUpdateCardTest {
 
     @Test
     fun showsVersionAndInvokesManualCheckOnlyWhenEnabled() {
+        // Attach the real localized-resource context without starting production workers.
+        val app = NoopApplication()
+        NoopApplication::class.java.getDeclaredMethod("attachBaseContext", Context::class.java)
+            .apply { isAccessible = true }
+            .invoke(app, RuntimeEnvironment.getApplication())
         var checks = 0
         var enabled by mutableStateOf(true)
         compose.setContent {
