@@ -58,12 +58,16 @@ internal class BackupMergeRoomWriter(
         ): Preview {
             check(!live.inTransaction())
             var total = 0L
+            var tablesCounted = 0L
+            progress(tablesCounted, -6L)
             for (table in BackupMergePolicy.tables) {
                 checkCancelled()
                 source.query("SELECT COUNT(*) FROM `${table.name}`").use { c ->
                     check(c.moveToFirst())
                     total += c.getLong(0)
                 }
+                tablesCounted++
+                progress(tablesCounted, -6L)
             }
             var report: Preview? = null
             try {

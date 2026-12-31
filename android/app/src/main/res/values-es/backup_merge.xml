@@ -20,4 +20,6 @@
     <string name="merge_fingerprint_total">Calculando huella de la copia · %1$d / %2$d bytes</string>
     <string name="merge_fingerprint_bytes">Calculando huella de la copia · %1$d bytes</string>
     <string name="merge_verifying">Verificando base de datos combinada · %1$d registros procesados</string>
+    <string name="merge_counting_tables">Contando registros · %1$d / %2$d tablas</string>
+    <string name="merge_waiting_writer">%1$d tablas contadas · Esperando base de datos</string>
 </resources>

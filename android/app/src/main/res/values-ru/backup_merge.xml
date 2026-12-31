@@ -20,4 +20,6 @@
     <string name="merge_fingerprint_total">Вычисление отпечатка резервной копии · %1$d / %2$d байт</string>
     <string name="merge_fingerprint_bytes">Вычисление отпечатка резервной копии · %1$d байт</string>
     <string name="merge_verifying">Проверка объединённой базы · обработано %1$d записей</string>
+    <string name="merge_counting_tables">Подсчёт записей · %1$d / %2$d таблиц</string>
+    <string name="merge_waiting_writer">Подсчитано %1$d таблиц · Ожидание базы данных</string>
 </resources>

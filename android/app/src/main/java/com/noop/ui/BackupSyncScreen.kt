@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.noop.data.DataBackup
+import com.noop.data.BackupMergePolicy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import androidx.compose.runtime.LaunchedEffect
@@ -564,6 +565,9 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
             total == -2L -> uiString(R.string.merge_check)
             total == -4L -> uiString(R.string.merge_database_bytes, done)
             total == -5L -> uiString(R.string.merge_verifying, done)
+            total == -6L -> if (done == BackupMergePolicy.tables.size.toLong())
+                uiString(R.string.merge_waiting_writer, done)
+            else uiString(R.string.merge_counting_tables, done, BackupMergePolicy.tables.size)
             total == -3L -> if (done > 0L) uiString(R.string.merge_snapshot_bytes, done)
                 else uiString(R.string.merge_snapshot)
             else -> uiString(backupRecordMessageId(approval != null, progress.recordsProcessed), done, total)

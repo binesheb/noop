@@ -20,4 +20,6 @@
     <string name="merge_fingerprint_total">Calcolo dell’impronta del backup · %1$d / %2$d byte</string>
     <string name="merge_fingerprint_bytes">Calcolo dell’impronta del backup · %1$d byte</string>
     <string name="merge_verifying">Verifica del database unito · %1$d record elaborati</string>
+    <string name="merge_counting_tables">Conteggio record · %1$d / %2$d tabelle</string>
+    <string name="merge_waiting_writer">%1$d tabelle contate · Attesa del database</string>
 </resources>

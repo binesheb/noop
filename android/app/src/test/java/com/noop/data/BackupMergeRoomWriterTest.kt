@@ -181,11 +181,31 @@ class BackupMergeRoomWriterTest {
             database().withDb { source ->
                 val staged = source.openHelper.writableDatabase
                 staged.execSQL("INSERT INTO hrSample VALUES ('strap',1,71,0),('strap',2,72,0)")
+                val countEvents = (0..BackupMergePolicy.tables.size).map { it.toLong() to -6L }
                 val previewEvents = mutableListOf<Pair<Long, Long>>()
                 val plan = BackupMergeRoomWriter.previewObservations(staged, live,
-                    progress = { done, total -> previewEvents.add(done to total) })
-                check(previewEvents.isNotEmpty() && previewEvents.all { it.second >= 0L })
+                    progress = { done, total ->
+                        if (total == -6L) check(!live.inTransaction())
+                        previewEvents.add(done to total)
+                    })
+                assertEquals(countEvents, previewEvents.take(countEvents.size))
+                check(previewEvents.drop(countEvents.size).all { it.second >= 0L })
                 val expected = plan.counts.processed + plan.deferred
+                val cancelledEvents = mutableListOf<Pair<Long, Long>>()
+                var cancel = false
+                try {
+                    BackupMergeRoomWriter.previewObservations(staged, live, plan,
+                        snapshot = { fail("Cancellation before counting finishes must not reach the writer") },
+                        checkCancelled = { if (cancel) throw java.util.concurrent.CancellationException() },
+                        progress = { done, total ->
+                            cancelledEvents.add(done to total)
+                            if (done == 1L && total == -6L) cancel = true
+                        })
+                    fail("Expected cancellation before writer transaction")
+                } catch (_: java.util.concurrent.CancellationException) {
+                    assertEquals(countEvents.take(2), cancelledEvents)
+                    check(!live.inTransaction())
+                }
 
                 val failedEvents = mutableListOf<Pair<Long, Long>>()
                 try {
@@ -196,14 +216,14 @@ class BackupMergeRoomWriterTest {
                 } catch (e: IllegalStateException) {
                     assertEquals("test snapshot failure", e.message)
                 }
-                assertEquals(listOf(0L to -3L), failedEvents)
+                assertEquals(countEvents + (0L to -3L), failedEvents)
                 live.openHelper.writableDatabase.query("SELECT * FROM hrSample").use {
                     assertEquals(0, it.count)
                 }
 
                 val applyEvents = mutableListOf<Pair<Long, Long>>()
                 val result = BackupMergeRoomWriter.previewObservations(staged, live, plan,
-                    snapshot = { assertEquals(listOf(0L to -3L), applyEvents) },
+                    snapshot = { assertEquals(countEvents + (0L to -3L), applyEvents) },
                     progress = { done, total ->
                         if (total == -5L) {
                             check(live.inTransaction())
@@ -213,8 +233,9 @@ class BackupMergeRoomWriterTest {
                         applyEvents.add(done to total)
                     })
                 assertEquals(plan, result)
-                assertEquals(0L to -3L, applyEvents.first())
-                assertEquals(0L to expected, applyEvents[1])
+                assertEquals(countEvents, applyEvents.take(countEvents.size))
+                assertEquals(0L to -3L, applyEvents[countEvents.size])
+                assertEquals(0L to expected, applyEvents[countEvents.size + 1])
                 assertEquals(expected to -5L, applyEvents.last())
             }
         }
@@ -430,8 +451,8 @@ class BackupMergeRoomWriterTest {
                         val plan = BackupMergeRoomWriter.previewObservations(staged, live)
                         var pending: java.util.concurrent.Future<*>? = null
                         try {
-                            BackupMergeRoomWriter.previewObservations(staged, live, plan, {}, progress = { n, _ ->
-                                if (n == 1L) {
+                            BackupMergeRoomWriter.previewObservations(staged, live, plan, {}, progress = { n, total ->
+                                if (total >= 0L && n == 1L) {
                                     pending = sync.submit(Runnable {
                                         started.countDown()
                                         target.execSQL("INSERT INTO hrSample VALUES ('a',4,74,0)")

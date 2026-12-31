@@ -20,4 +20,6 @@
     <string name="merge_fingerprint_total">Calculating backup fingerprint · %1$d / %2$d bytes</string>
     <string name="merge_fingerprint_bytes">Calculating backup fingerprint · %1$d bytes</string>
     <string name="merge_verifying">Verifying merged database · %1$d records processed</string>
+    <string name="merge_counting_tables">Counting records · %1$d / %2$d tables</string>
+    <string name="merge_waiting_writer">%1$d tables counted · Waiting for database</string>
 </resources>
