@@ -40,6 +40,16 @@ class MoreSearchFilterTest {
     }
 
     @Test
+    fun fixedUpdateShortcutMatchesLocalizedActionAndInstalledVersionOnlyOnce() {
+        assertTrue(moreUpdateShortcutMatches("  UPDATES  ", "Check for updates", "NOOP 12.3.4-staging"))
+        assertTrue(moreUpdateShortcutMatches("12.3.4", "Check for updates", "NOOP 12.3.4-staging"))
+        assertTrue(moreUpdateShortcutMatches("aktualisierung", "Nach Aktualisierungen suchen", "NOOP 12.3.4-staging"))
+        assertEquals(false, moreUpdateShortcutMatches("workouts", "Check for updates", "NOOP 12.3.4-staging"))
+        assertEquals(false, moreUpdateShortcutMatches(" ", "Check for updates", "NOOP 12.3.4-staging"))
+        assertTrue(filterMoreGroups("updates", labels).isEmpty())
+    }
+
+    @Test
     fun clearingSearchRestoresCanonicalGroupsWithoutMutatingThem() {
         filterMoreGroups("workouts", labels)
         assertSame(drawerGroups, filterMoreGroups("", labels))

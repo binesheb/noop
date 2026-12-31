@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -67,7 +68,12 @@ class MoreSoftwareUpdateCardTest {
                         R.string.nav_devices to "Devices",
                         R.string.today_workouts_activity to "Activity",
                     ))
-                    MoreSearchFeedback(groups.sumOf { it.items.size })
+                    val updateMatches = moreUpdateShortcutMatches(
+                        query,
+                        stringResource(R.string.l10n_settings_screen_check_for_updates_736b9062),
+                        stringResource(R.string.l10n_whats_new_sheet_noop_appchangelog_current_version_05dae27c, "12.1.34-staging"),
+                    )
+                    MoreSearchFeedback(groups.sumOf { it.items.size } + if (updateMatches) 1 else 0)
                 }
             }
         }
@@ -92,6 +98,16 @@ class MoreSoftwareUpdateCardTest {
             it(AnnotatedString("activity"))
         }
         compose.onNodeWithText("2 matching features").assert(polite)
+        compose.onNode(hasSetTextAction()).performSemanticsAction(SemanticsActions.SetText) {
+            it(AnnotatedString("updates"))
+        }
+        compose.onNodeWithText("1 matching feature").assert(polite)
+        compose.onNodeWithText("Check for updates").assertIsNotEnabled()
+        compose.runOnIdle { assertEquals(1, checks) }
+        compose.onNode(hasSetTextAction()).performSemanticsAction(SemanticsActions.SetText) {
+            it(AnnotatedString("12.1.34"))
+        }
+        compose.onNodeWithText("1 matching feature").assert(polite)
         compose.onNode(hasSetTextAction()).performSemanticsAction(SemanticsActions.SetText) {
             it(AnnotatedString("no-such-feature"))
         }

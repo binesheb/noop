@@ -1196,6 +1196,13 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
     } else {
         drawerGroups
     }
+    // The fixed update shortcut is searchable too. Match only the actual localized text
+    // visible on that card; keep the shortcut pinned rather than duplicate or move it.
+    val updateMatches = moreUpdateShortcutMatches(
+        query,
+        stringResource(R.string.l10n_settings_screen_check_for_updates_736b9062),
+        stringResource(R.string.l10n_whats_new_sheet_noop_appchangelog_current_version_05dae27c, com.noop.BuildConfig.VERSION_NAME),
+    )
     // The user's open/closed choices survive leaving More and relaunch (#860 item 2).
     // The first visit seeds Insights, Health and Activity; legacy Body expansion migrates once.
     // Each subsequent toggle persists the exact independent open set via MoreSectionPrefs.
@@ -1227,7 +1234,7 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
         )
         MoreFeatureSearchField(query = query, onQueryChange = { query = it })
         if (searching) {
-            MoreSearchFeedback(visibleGroups.sumOf { it.items.size })
+            MoreSearchFeedback(visibleGroups.sumOf { it.items.size } + if (updateMatches) 1 else 0)
             if (visibleGroups.isEmpty()) return@ScreenScaffold
         }
         // Search temporarily opens matching sections without changing saved expansion choices.
@@ -1288,6 +1295,14 @@ internal fun MoreSearchFeedback(matchCount: Int) {
         style = if (matchCount == 0) NoopType.body else NoopType.footnote,
         color = Palette.textSecondary,
         modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}
+
+/** Match the single pinned update card without adding a duplicate navigation destination. */
+internal fun moreUpdateShortcutMatches(query: String, actionLabel: String, versionLabel: String): Boolean {
+    val term = query.trim()
+    return term.isNotEmpty() && (
+        actionLabel.contains(term, ignoreCase = true) || versionLabel.contains(term, ignoreCase = true)
     )
 }
 
