@@ -2900,4 +2900,6 @@
     <string name="l10n_app_changelog_measured_fingerprint_time_estimate_a73d1054">Tempo estimado para a impressão digital</string>
     <string name="l10n_app_changelog_find_software_updates_faster_367387ba">Encontre atualizações mais rapidamente</string>
     <string name="l10n_app_changelog_clearer_health_and_activity_menus_6db64054">Menus de saúde e atividade mais claros</string>
+    <string name="more_search_features">Pesquisar funcionalidades</string>
+    <string name="more_search_no_results">Nenhuma funcionalidade correspondente</string>
 </resources>

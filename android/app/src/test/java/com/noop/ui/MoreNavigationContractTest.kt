@@ -67,8 +67,27 @@ class MoreNavigationContractTest {
         assumeTrue("AppRoot.kt not reachable", sourceFile != null)
         val more = sourceFile!!.readText().substringAfter("private fun MoreScreen(")
             .substringBefore("internal fun MoreSoftwareUpdateCard(")
-        assertTrue(more.contains("drawerGroups.forEach { group(it) }"))
-        assertTrue(more.contains("drawerGroups.withIndex().partition { it.index % 2 == 0 }"))
+        assertTrue(more.contains("visibleGroups.forEach { group(it) }"))
+        assertTrue(more.contains("visibleGroups.withIndex().partition { it.index % 2 == 0 }"))
+    }
+
+    @Test
+    fun searchUsesMatchingGroupsWithoutPersistingExpansion() {
+        val sourceFile = appRootSource()
+        assumeTrue("AppRoot.kt not reachable", sourceFile != null)
+        val more = sourceFile!!.readText().substringAfter("private fun MoreScreen(")
+            .substringBefore("internal fun filterMoreGroups(")
+        assertTrue(more.contains("filterMoreGroups(query, labels)"))
+        assertTrue(more.contains("val isOpen = searching || (expanded[group.header] ?: group.defaultExpanded)"))
+        assertTrue(more.contains("if (searching && visibleGroups.isEmpty())"))
+        assertTrue(more.contains("R.string.more_search_no_results"))
+        val searchField = more.indexOf("MoreFeatureSearchField(query = query")
+        assertTrue(searchField > more.indexOf("MoreSoftwareUpdateCard("))
+        assertTrue(searchField < more.indexOf("if (!adaptive.twoPane)"))
+        val searchHeader = more.substringAfter("if (searching) {\n                    Overline(")
+            .substringBefore("} else {")
+        assertFalse(searchHeader.contains("MoreSectionPrefs.write"))
+        assertTrue(more.contains("} else {\n                    MoreGroupHeader("))
     }
 
     @Test

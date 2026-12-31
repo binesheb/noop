@@ -5,9 +5,15 @@ import android.content.Context
 import android.net.ConnectivityManager
 import com.noop.NoopApplication
 import com.noop.update.UpdateController
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -43,10 +49,14 @@ class MoreSoftwareUpdateCardTest {
         val controller = UpdateController(app)
         var checks = 0
         var enabled by mutableStateOf(true)
+        var query by mutableStateOf("")
         compose.setContent {
-            MoreSoftwareUpdateCard("12.1.34-staging", enabled) {
-                checks++
-                controller.manual()
+            Column {
+                MoreSoftwareUpdateCard("12.1.34-staging", enabled) {
+                    checks++
+                    controller.manual()
+                }
+                MoreFeatureSearchField(query) { query = it }
             }
         }
         compose.onNodeWithText("NOOP 12.1.34-staging").assertExists()
@@ -58,5 +68,16 @@ class MoreSoftwareUpdateCardTest {
         }
         compose.onNodeWithText("Check for updates").assertIsNotEnabled()
         compose.runOnIdle { assertEquals(1, checks) }
+
+        compose.onNodeWithText("Search features").assertExists()
+        compose.onNode(hasSetTextAction()).performSemanticsAction(SemanticsActions.SetText) {
+            it(AnnotatedString("devices"))
+        }
+        compose.runOnIdle { assertEquals("devices", query) }
+        compose.onNodeWithContentDescription("Clear search").performClick()
+        compose.runOnIdle {
+            assertEquals("", query)
+            assertEquals(1, checks)
+        }
     }
 }

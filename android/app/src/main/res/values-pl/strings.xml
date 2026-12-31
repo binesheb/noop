@@ -2924,4 +2924,6 @@
     <string name="l10n_app_changelog_measured_fingerprint_time_estimate_a73d1054">Szacowany czas obliczania odcisku</string>
     <string name="l10n_app_changelog_find_software_updates_faster_367387ba">Szybciej znajdź aktualizacje</string>
     <string name="l10n_app_changelog_clearer_health_and_activity_menus_6db64054">Czytelniejsze menu zdrowia i aktywności</string>
+    <string name="more_search_features">Szukaj funkcji</string>
+    <string name="more_search_no_results">Brak pasujących funkcji</string>
 </resources>

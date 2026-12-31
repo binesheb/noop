@@ -46,6 +46,8 @@ import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Explore
@@ -72,6 +74,9 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -95,6 +100,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.noop.R
 import com.noop.analytics.FusionSource
@@ -1174,6 +1180,20 @@ private fun syncActivityLabel(state: GlobalSyncProgressState.Syncing): String {
 @Composable
 private fun MoreScreen(onNavigate: (String) -> Unit) {
     val updater = LocalUpdateController.current
+    var query by rememberSaveable { mutableStateOf("") }
+    val searching = query.isNotBlank()
+    val visibleGroups = if (searching) {
+        val labels = mutableMapOf<Int, String>()
+        for (group in drawerGroups) {
+            labels[group.headerRes] = stringResource(group.headerRes)
+            for (destination in group.items) {
+                labels[destination.titleRes] = stringResource(destination.titleRes)
+            }
+        }
+        filterMoreGroups(query, labels)
+    } else {
+        drawerGroups
+    }
     // The user's open/closed choices survive leaving More and relaunch (#860 item 2).
     // The first visit seeds Insights, Health and Activity; legacy Body expansion migrates once.
     // Each subsequent toggle persists the exact independent open set via MoreSectionPrefs.
@@ -1203,23 +1223,35 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
             enabled = updater != null,
             onCheck = { updater?.manual() },
         )
-        // Mirror the iOS More page: each group is a tappable UPPERCASE overline header (with a disclosure
-        // chevron) over a single grouped white NoopCard whose rows are tight (accent icon + title +
-        // chevron) and separated by inset hairlines (NOT loose NavigationDrawerItems on the bare surface).
-        val group: @Composable (DrawerGroup) -> Unit = { group ->
-            val isOpen = expanded[group.header] ?: group.defaultExpanded
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                MoreGroupHeader(
-                    title = stringResource(group.headerRes),
-                    expanded = isOpen,
-                    onToggle = {
-                        expanded[group.header] = !isOpen
-                        // Persist the new open set so the choice survives leaving + re-entering the page
-                        // and relaunch (#860 item 2), mirroring the iOS @AppStorage write.
-                        val open = drawerGroups.map { it.header }.filter { expanded[it] == true }.toSet()
-                        MoreSectionPrefs.write(NoopPrefs.of(context), open)
-                    },
+        MoreFeatureSearchField(query = query, onQueryChange = { query = it })
+        if (searching && visibleGroups.isEmpty()) {
+            NoopCard {
+                Text(
+                    stringResource(R.string.more_search_no_results),
+                    style = NoopType.body,
+                    color = Palette.textSecondary,
+                    modifier = Modifier.fillMaxWidth(),
                 )
+            }
+            return@ScreenScaffold
+        }
+        // Search temporarily opens matching sections without changing saved expansion choices.
+        val group: @Composable (DrawerGroup) -> Unit = { group ->
+            val isOpen = searching || (expanded[group.header] ?: group.defaultExpanded)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (searching) {
+                    Overline(stringResource(group.headerRes), color = Palette.textTertiary)
+                } else {
+                    MoreGroupHeader(
+                        title = stringResource(group.headerRes),
+                        expanded = isOpen,
+                        onToggle = {
+                            expanded[group.header] = !isOpen
+                            val open = drawerGroups.map { it.header }.filter { expanded[it] == true }.toSet()
+                            MoreSectionPrefs.write(NoopPrefs.of(context), open)
+                        },
+                    )
+                }
                 if (isOpen) {
                     NoopCard(padding = 0.dp) {
                         Column(modifier = Modifier.fillMaxWidth()) {
@@ -1238,15 +1270,66 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
             }
         }
         if (!adaptive.twoPane) {
-            drawerGroups.forEach { group(it) }
+            visibleGroups.forEach { group(it) }
             return@ScreenScaffold
         }
-        val (left, right) = drawerGroups.withIndex().partition { it.index % 2 == 0 }
+        val (left, right) = visibleGroups.withIndex().partition { it.index % 2 == 0 }
         TwoPane(
             left = { left.forEach { group(it.value) } },
             right = { right.forEach { group(it.value) } },
         )
     }
+}
+
+/** Filter only the canonical More destinations; group-label matches include the whole group. */
+internal fun filterMoreGroups(query: String, labels: Map<Int, String>): List<DrawerGroup> {
+    val term = query.trim()
+    if (term.isEmpty()) return drawerGroups
+    return drawerGroups.mapNotNull { group ->
+        val items = if (labels[group.headerRes].orEmpty().contains(term, ignoreCase = true)) {
+            group.items
+        } else {
+            group.items.filter { labels[it.titleRes].orEmpty().contains(term, ignoreCase = true) }
+        }
+        if (items.isEmpty()) null else group.copy(items = items)
+    }
+}
+
+@Composable
+internal fun MoreFeatureSearchField(query: String, onQueryChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        label = { Text(stringResource(R.string.more_search_features)) },
+        leadingIcon = {
+            Icon(Icons.Filled.Search, contentDescription = null, tint = Palette.textTertiary)
+        },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(
+                        Icons.Filled.Close,
+                        contentDescription = stringResource(R.string.l10n_workouts_screen_clear_search_67300d0f),
+                        tint = Palette.textTertiary,
+                    )
+                }
+            }
+        },
+        shape = RoundedCornerShape(14.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = Palette.textPrimary,
+            unfocusedTextColor = Palette.textPrimary,
+            cursorColor = Palette.accent,
+            focusedBorderColor = Palette.accent,
+            unfocusedBorderColor = Palette.hairline,
+            focusedLabelColor = Palette.accent,
+            unfocusedLabelColor = Palette.textSecondary,
+            focusedContainerColor = Palette.surfaceInset,
+            unfocusedContainerColor = Palette.surfaceInset,
+        ),
+    )
 }
 
 /** The same activity-scoped manual updater as Settings, surfaced before either menu layout. */
