@@ -128,3 +128,25 @@ object TodayLayoutPrefs {
         return decodeOrder(orderRaw).filterNot { it in hidden }
     }
 }
+
+
+/** The unsaved Today layout snapshot handed to the nested Added Cards editor and back.
+ *  Its encoded form is for saved instance state only, never an additional persisted preference. */
+internal data class TodayLayoutEditorDraft(
+    val order: List<TodaySection>,
+    val hidden: List<TodaySection>,
+) {
+    fun encode(): String = TodayLayoutPrefs.encode(order) + "|" + TodayLayoutPrefs.encodeHidden(hidden)
+
+    companion object {
+        fun decode(raw: String?): TodayLayoutEditorDraft? {
+            if (raw == null) return null
+            val parts = raw.split('|', limit = 2)
+            if (parts.size != 2 || parts[0].isBlank()) return null
+            return TodayLayoutEditorDraft(
+                order = TodayLayoutPrefs.decodeOrder(parts[0]),
+                hidden = TodayLayoutPrefs.decodeHidden(parts[1]),
+            )
+        }
+    }
+}

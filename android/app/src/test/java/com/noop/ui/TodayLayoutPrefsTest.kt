@@ -1,6 +1,11 @@
 package com.noop.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
+import org.junit.Assume.assumeTrue
+import java.io.File
 import org.junit.Test
 
 /**
@@ -151,6 +156,48 @@ class TodayLayoutPrefsTest {
     fun defaultOrderCoversEveryEntry() {
         assertEquals(TodaySection.entries.toSet(), TodaySection.defaultOrder.toSet())
         assertEquals(TodaySection.entries.size, TodaySection.defaultOrder.size)
+    }
+
+    @Test
+    fun unsavedLayoutDraftRoundTripsReorderedAndHiddenCardsWithoutPrefs() {
+        val hidden = listOf(TodaySection.WORKOUTS, TodaySection.JOURNAL)
+        val order = listOf(TodaySection.HEART_RATE, TodaySection.HERO) +
+            TodaySection.defaultOrder.filterNot { it in hidden || it == TodaySection.HEART_RATE || it == TodaySection.HERO } +
+            hidden
+        val draft = TodayLayoutEditorDraft(order, hidden)
+        val restored = TodayLayoutEditorDraft.decode(draft.encode())
+        assertEquals(draft, restored)
+        assertEquals(order.filterNot { it in hidden }, restored!!.order.filterNot { it in restored.hidden })
+        assertEquals(TodayLayoutEditorDraft(order, emptyList()), TodayLayoutEditorDraft.decode(TodayLayoutEditorDraft(order, emptyList()).encode()))
+        assertNull(TodayLayoutEditorDraft.decode(null))
+        assertNull(TodayLayoutEditorDraft.decode("invalid"))
+    }
+
+    @Test
+    fun nestedEditorReturnsToDraftAndOnlyLayoutDonePersistsIt() {
+        val dir = File(System.getProperty("user.dir") ?: ".")
+        val source = listOf(
+            File(dir, "src/main/java/com/noop/ui/TodayScreen.kt"),
+            File(dir, "app/src/main/java/com/noop/ui/TodayScreen.kt"),
+            File(dir, "android/app/src/main/java/com/noop/ui/TodayScreen.kt"),
+        ).firstOrNull { it.isFile }
+        assumeTrue("TodayScreen.kt not reachable", source != null)
+        val raw = source!!.readText()
+        val hosted = raw.substringAfter("if (showHostedEditor) {").substringBefore("if (showLayoutEditor) {")
+        assertEquals(2, hosted.split("if (layoutEditorDraftRaw != null) showLayoutEditor = true").size - 1)
+        assertFalse(hosted.contains("TodayLayoutPrefs.setOrder"))
+        assertFalse(hosted.contains("TodayLayoutPrefs.setHidden"))
+        val layout = raw.substringAfter("if (showLayoutEditor) {").substringBefore("/**")
+        assertTrue(layout.contains("initialOrder = draft?.order ?: sectionOrder"))
+        assertTrue(layout.contains("initialHidden = draft?.hidden ?: hiddenSections"))
+        val handoff = layout.substringAfter("onEditAdded = { order, hidden ->").substringBefore("onSave =")
+        assertTrue(handoff.contains("layoutEditorDraftRaw = TodayLayoutEditorDraft(order, hidden).encode()"))
+        assertFalse(handoff.contains("TodayLayoutPrefs.set"))
+        val done = layout.substringAfter("onSave = { order, hidden ->")
+        assertTrue(done.contains("TodayLayoutPrefs.setOrder(context, order)"))
+        assertTrue(done.contains("TodayLayoutPrefs.setHidden(context, hidden)"))
+        assertTrue(done.contains("layoutEditorDraftRaw = null"))
+        assertTrue(raw.contains("onEditAdded(shown.toList() + hidden.toList(), hidden.toList())"))
     }
 
     @Test

@@ -509,6 +509,8 @@ fun TodayScreen(
     // #today-layout: the user-ordered below-hero section list + its editor dialog flag. Read once (prefs
     // aren't reactive) and re-read on the editor's save, exactly like enabledKeyMetrics above.
     var showLayoutEditor by rememberSaveable { mutableStateOf(false) }
+    // Unsaved layout handoff is instance state, never a preference write.
+    var layoutEditorDraftRaw by rememberSaveable { mutableStateOf<String?>(null) }
     var sectionOrder by remember { mutableStateOf(TodayLayoutPrefs.order(context)) }
     var hiddenSections by remember { mutableStateOf(TodayLayoutPrefs.hidden(context)) }
     // #today-layout (hold-to-drag): the hoisted list state (the drag math needs layoutInfo + scrollBy) and
@@ -557,7 +559,7 @@ fun TodayScreen(
     var enabledDashboardCards by remember { mutableStateOf(DashboardCardPrefs.enabled(context)) }
     // #today-hosted-cards: the Trends/Sleep cards hosted in Today (empty/opt-in). Mirrored into local
     // state like the dashboard selection and re-read when the hosted-cards editor saves.
-    var showHostedEditor by remember { mutableStateOf(false) }
+    var showHostedEditor by rememberSaveable { mutableStateOf(false) }
     var enabledHostedCards by remember { mutableStateOf(HostedCardPrefs.enabled(context)) }
 
     // The pinned "Your cards" values (Stress / Fitness age / Vitality), surfaced on Today so the buried
@@ -1513,7 +1515,10 @@ fun TodayScreen(
                     LiquidWordmark()
                 }
                 if (adaptive.railActions) rescanSlot()
-                CustomizeDisc(onClick = { showLayoutEditor = true })
+                CustomizeDisc(onClick = {
+                    layoutEditorDraftRaw = null
+                    showLayoutEditor = true
+                })
             }
             if (adaptive.railActions) titleBlock()
             }
@@ -2135,11 +2140,15 @@ fun TodayScreen(
     if (showHostedEditor) {
         HostedCardsEditorDialog(
             initial = enabledHostedCards,
-            onDismiss = { showHostedEditor = false },
+            onDismiss = {
+                showHostedEditor = false
+                if (layoutEditorDraftRaw != null) showLayoutEditor = true
+            },
             onSave = { cards ->
                 HostedCardPrefs.setEnabled(context, cards)
                 enabledHostedCards = cards
                 showHostedEditor = false
+                if (layoutEditorDraftRaw != null) showLayoutEditor = true
             },
         )
     }
@@ -2148,11 +2157,16 @@ fun TodayScreen(
     // re-reads it into local state so Today re-lays-out immediately and survives relaunch. Its "Edit added
     // cards" button hands off to the hosted-cards editor above (#today-hosted-cards).
     if (showLayoutEditor) {
+        val draft = TodayLayoutEditorDraft.decode(layoutEditorDraftRaw)
         TodayLayoutEditorDialog(
-            initialOrder = sectionOrder,
-            initialHidden = hiddenSections,
-            onDismiss = { showLayoutEditor = false },
-            onEditAdded = {
+            initialOrder = draft?.order ?: sectionOrder,
+            initialHidden = draft?.hidden ?: hiddenSections,
+            onDismiss = {
+                layoutEditorDraftRaw = null
+                showLayoutEditor = false
+            },
+            onEditAdded = { order, hidden ->
+                layoutEditorDraftRaw = TodayLayoutEditorDraft(order, hidden).encode()
                 showLayoutEditor = false
                 showHostedEditor = true
             },
@@ -2161,6 +2175,7 @@ fun TodayScreen(
                 TodayLayoutPrefs.setHidden(context, hidden)
                 sectionOrder = order
                 hiddenSections = hidden
+                layoutEditorDraftRaw = null
                 showLayoutEditor = false
             },
         )
@@ -5363,7 +5378,7 @@ private fun TodayLayoutEditorDialog(
     initialOrder: List<TodaySection>,
     initialHidden: List<TodaySection>,
     onDismiss: () -> Unit,
-    onEditAdded: () -> Unit,
+    onEditAdded: (List<TodaySection>, List<TodaySection>) -> Unit,
     onSave: (List<TodaySection>, List<TodaySection>) -> Unit,
 ) {
     val hiddenSet = remember(initialHidden) { initialHidden.toSet() }
@@ -5403,7 +5418,7 @@ private fun TodayLayoutEditorDialog(
                 // #today-hosted-cards: hand-off to the editor that chooses WHICH Trends/Sleep cards the
                 // "Added Cards" section hosts (the section row above only reorders/hides the section).
                 TextButton(
-                    onClick = onEditAdded,
+                    onClick = { onEditAdded(shown.toList() + hidden.toList(), hidden.toList()) },
                     colors = ButtonDefaults.textButtonColors(contentColor = Palette.accent),
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(Metrics.iconSmall))
