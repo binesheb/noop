@@ -2925,4 +2925,5 @@
     <string name="l10n_app_changelog_keep_added_cards_edits_when_the_f61cad98">Conserva los cambios de tarjetas al girar la pantalla</string>
     <string name="l10n_app_changelog_find_skin_temp_in_key_metrics_5fd34c77">Encuentra la temperatura de la piel en Métricas clave</string>
     <string name="l10n_app_changelog_keep_key_metrics_edits_when_the_20c25275">Conserva los cambios de métricas al girar la pantalla</string>
+    <string name="l10n_app_changelog_find_features_with_multiple_search_words_93359f77">Encuentra funciones con varias palabras de búsqueda</string>
 </resources>
