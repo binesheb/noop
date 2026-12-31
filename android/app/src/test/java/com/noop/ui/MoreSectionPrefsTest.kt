@@ -10,9 +10,8 @@ import org.junit.Test
  * Pins the More-page section-expansion persistence (#860 item 2) - the Android twin of the iOS
  * `MoreSectionPrefsTests`. The behaviour that must never regress: the user's expanded/collapsed choice
  * SURVIVES leaving + re-entering the More page (and relaunch) instead of resetting to the seed every visit.
- * These exercise the REAL [MoreSectionPrefs] over an in-memory [FakeSharedPreferences] (the project ships
- * no Robolectric), and lock it in lockstep with the iOS twin (same key suffix, same CSV encoding, same
- * Insights+Body default).
+ * These exercise the real [MoreSectionPrefs] over an in-memory [FakeSharedPreferences].
+ * Preserve the CSV format and existing Body key while migrating separate Activity expansion once.
  */
 class MoreSectionPrefsTest {
 
@@ -49,8 +48,8 @@ class MoreSectionPrefsTest {
 
     @Test
     fun freshInstall_readReturnsTheSeedDefault() {
-        // Nothing written yet: read falls back to the supplied seed (Insights + Body).
-        val seed = setOf("Insights", "Body")
+        // Nothing written yet: both new Health and Activity groups start expanded.
+        val seed = setOf("Insights", "Body", "Activity")
         assertEquals(seed, MoreSectionPrefs.read(FakeSharedPreferences(), seed))
     }
 
@@ -71,6 +70,33 @@ class MoreSectionPrefsTest {
         MoreSectionPrefs.write(prefs, setOf("Insights", "Body", "Data"))
         assertEquals(setOf("Insights", "Body", "Data"), MoreSectionPrefs.read(prefs, emptySet()))
         assertTrue(prefs.contains(MoreSectionPrefs.KEY))
+    }
+
+    @Test
+    fun legacyOpenBodyExpandsHealthAndActivityOnlyOnce() {
+        val prefs = FakeSharedPreferences()
+        prefs.edit().putString(MoreSectionPrefs.KEY, "Body,Data,Insights").apply()
+        val first = MoreSectionPrefs.read(prefs, emptySet())
+        assertEquals(setOf("Body", "Activity", "Data", "Insights"), first)
+        assertEquals("Activity,Body,Data,Insights", prefs.getString(MoreSectionPrefs.KEY, null))
+
+        // The user collapses Activity while leaving Health open.
+        MoreSectionPrefs.write(prefs, first - "Activity")
+        assertEquals(first - "Activity", MoreSectionPrefs.read(prefs, emptySet()))
+        // They can also open Activity independently of Health.
+        MoreSectionPrefs.write(prefs, setOf("Activity", "Data"))
+        assertEquals(setOf("Activity", "Data"), MoreSectionPrefs.read(prefs, emptySet()))
+    }
+
+    @Test
+    fun legacyCollapsedBodyAndAllCollapsedStayCollapsed() {
+        val seed = setOf("Insights", "Body", "Activity")
+        for ((raw, expected) in listOf("Data,Insights" to setOf("Data", "Insights"), "" to emptySet<String>())) {
+            val prefs = FakeSharedPreferences()
+            prefs.edit().putString(MoreSectionPrefs.KEY, raw).apply()
+            assertEquals(expected, MoreSectionPrefs.read(prefs, seed))
+            assertEquals(expected, MoreSectionPrefs.read(prefs, seed))
+        }
     }
 
     /** A minimal in-memory SharedPreferences: enough of the read/write contract for the helper above. */

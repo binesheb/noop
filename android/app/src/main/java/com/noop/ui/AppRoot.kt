@@ -234,12 +234,10 @@ internal enum class Destination(
     }
 }
 
-/** More-page groups, mirroring the iOS More tab exactly: Insights · Body · Data · App. `defaultExpanded`
- *  mirrors the iOS S2 default: Insights + Body open at rest, Data + App collapsed to just their header. */
-// [header] is the STABLE persistence key (stored in SharedPreferences and kept byte-identical to iOS's
-// `more.expandedSections` CSV — see [MoreSectionPrefs]); it must NEVER be localized. [headerRes] is the
-// localized DISPLAY label the More page shows. Decoupling the two lets the label translate without
-// touching the persisted open/closed state or the iOS parity of the stored string.
+/** More-page groups: Insights, Health, Activity, Data and App. The first three default to open. */
+// [header] is the STABLE persistence key in the SharedPreferences CSV (see [MoreSectionPrefs]);
+// it must NEVER be localized. [headerRes] is the localized display label. Health retains the
+// original Body key; the Android-only Activity split has a new independent key.
 internal data class DrawerGroup(
     val header: String,
     @StringRes val headerRes: Int,
@@ -247,9 +245,8 @@ internal data class DrawerGroup(
     val defaultExpanded: Boolean,
 )
 
-// Mirrors the iOS RootTabView `moreTab` grouping + order one-for-one. Today / Trends / Sleep / Coach
-// are NOT listed (they're bottom-bar tabs, exactly as on iOS). Android-only screens (Vital Signs, Wake
-// Window, Notifications, Devices) are slotted into the matching iOS group.
+// Today / Trends / Sleep / Coach remain bottom-bar tabs. Android separates Health and Activity
+// for clearer discovery while retaining the existing destination set and all route IDs.
 internal val drawerGroups: List<DrawerGroup> = listOf(
     DrawerGroup("Insights", R.string.more_group_insights, listOf(
         // Coach is a bottom-bar tab now and is deliberately absent here, matching iOS: "K3: Coach
@@ -259,10 +256,12 @@ internal val drawerGroups: List<DrawerGroup> = listOf(
         Destination.InsightsHub, Destination.Intelligence,
         Destination.Insights, Destination.Explore, Destination.Compare,
     ), defaultExpanded = true),
-    DrawerGroup("Body", R.string.more_group_body, listOf(
-        Destination.Live, Destination.Workouts, Destination.Health, Destination.VitalSigns,
-        Destination.LabBook, Destination.Stress, Destination.Breathe, Destination.Intervals,
-        Destination.Rhythm,
+    DrawerGroup("Body", R.string.nav_health, listOf(
+        Destination.Live, Destination.Health, Destination.VitalSigns,
+        Destination.LabBook, Destination.Stress, Destination.Breathe, Destination.Rhythm,
+    ), defaultExpanded = true),
+    DrawerGroup("Activity", R.string.today_workouts_activity, listOf(
+        Destination.Workouts, Destination.Intervals,
     ), defaultExpanded = true),
     DrawerGroup("Data", R.string.more_group_data, listOf(
         Destination.FusedRecord, Destination.AppleHealth, Destination.DataSources,
@@ -274,30 +273,36 @@ internal val drawerGroups: List<DrawerGroup> = listOf(
     ), defaultExpanded = false),
 )
 
-/** The headers open by default at first run, derived from [drawerGroups.defaultExpanded] (Insights +
- *  Body), so the seed lives in one place and the persistence default can't drift from the UI default. */
+/** First-run open groups are derived from [drawerGroups.defaultExpanded] so the seed cannot drift. */
 private fun defaultExpandedHeaders(): Set<String> =
     drawerGroups.filter { it.defaultExpanded }.map { it.header }.toSet()
 
 /**
  * Persisted open/closed state of the More page's collapsible groups (#860 item 2) - the Android twin of
- * the iOS `MoreSectionPrefs`. The set of EXPANDED group headers is stored as one sorted comma-joined
- * string under a single SharedPreferences key, encoded identically to iOS (same `more.expandedSections`
- * suffix, same CSV-of-headers, same Insights+Body default) so the two platforms behave the same. An empty
- * stored string is a valid state (everything collapsed), distinct from "never set" (which yields the seed).
+ * the iOS `MoreSectionPrefs`. The expanded headers are stored as a sorted comma-joined string under
+ * the existing SharedPreferences key. On Android the one-time Activity split inherits the legacy
+ * Body expansion. An empty stored string is valid (all collapsed), not the first-run seed.
  */
 internal object MoreSectionPrefs {
     const val KEY = "noop.more.expandedSections"
+    private const val ACTIVITY_SPLIT_MIGRATED = "noop.more.activitySplitMigrated"
 
-    /** Read the expanded-header set; returns [default] when the key was never written (first run). */
+    /** Read the expanded-header set, inheriting the previous Body state only once on upgrade. */
     fun read(prefs: android.content.SharedPreferences, default: Set<String>): Set<String> {
         val raw = prefs.getString(KEY, null) ?: return default
-        return decode(raw)
+        val headers = decode(raw)
+        if (prefs.getBoolean(ACTIVITY_SPLIT_MIGRATED, false)) return headers
+        val migrated = if ("Body" in headers) headers + "Activity" else headers
+        write(prefs, migrated)
+        return migrated
     }
 
-    /** Persist the expanded-header set as a sorted, comma-joined string. */
+    /** Persist the independent expansion choices and migration marker in the same edit. */
     fun write(prefs: android.content.SharedPreferences, headers: Set<String>) {
-        prefs.edit().putString(KEY, encode(headers)).apply()
+        prefs.edit()
+            .putString(KEY, encode(headers))
+            .putBoolean(ACTIVITY_SPLIT_MIGRATED, true)
+            .apply()
     }
 
     /** Encode the set of expanded headers to a sorted, comma-joined string. */
@@ -1169,12 +1174,9 @@ private fun syncActivityLabel(state: GlobalSyncProgressState.Syncing): String {
 @Composable
 private fun MoreScreen(onNavigate: (String) -> Unit) {
     val updater = LocalUpdateController.current
-    // S2 parity: each group's open/closed state, seeded from `defaultExpanded` (Insights + Body open,
-    // Data + App collapsed). PERSISTED (#860 item 2): the user's open/closed choice must survive leaving
-    // and re-entering the More page (and relaunch), not reset to the seed every visit. Backed by
-    // [MoreSectionPrefs] (a CSV of expanded headers in SharedPreferences), mirroring the iOS
-    // @AppStorage("more.expandedSections"). Seeded ONCE from the stored value so first run still shows the
-    // Insights+Body default; every toggle writes through so the next visit reflects the saved state.
+    // The user's open/closed choices survive leaving More and relaunch (#860 item 2).
+    // The first visit seeds Insights, Health and Activity; legacy Body expansion migrates once.
+    // Each subsequent toggle persists the exact independent open set via MoreSectionPrefs.
     val context = androidx.compose.ui.platform.LocalContext.current
     val expanded = remember {
         val stored = MoreSectionPrefs.read(NoopPrefs.of(context), defaultExpandedHeaders())

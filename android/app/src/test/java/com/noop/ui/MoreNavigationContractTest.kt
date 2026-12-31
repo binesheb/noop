@@ -1,6 +1,8 @@
 package com.noop.ui
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import com.noop.R
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -41,6 +43,32 @@ class MoreNavigationContractTest {
         assertTrue(more.contains("installedVersion = com.noop.BuildConfig.VERSION_NAME"))
         assertTrue(more.contains("enabled = updater != null"))
         assertTrue(more.contains("onCheck = { updater?.manual() }"))
+    }
+
+    @Test
+    fun groupsKeepEveryPriorRouteExactlyOnceAndUseStableKeys() {
+        val expected = mapOf(
+            "Insights" to listOf("insights_hub", "intelligence", "insights", "explore", "compare"),
+            "Body" to listOf("live", "health", "vital_signs", "lab_book", "stress", "breathe", "rhythm"),
+            "Activity" to listOf("workouts", "intervals"),
+            "Data" to listOf("fused_record", "apple_health", "data_sources", "backup_sync", "devices", "noop_limitations"),
+            "App" to listOf("automations", "smart_alarm", "notifications", "test_centre", "power_saving", "settings"),
+        )
+        assertEquals(expected.keys.toList(), drawerGroups.map { it.header })
+        assertEquals(expected, drawerGroups.associate { group -> group.header to group.items.map { it.route } })
+        val routes = drawerGroups.flatMap { group -> group.items.map { it.route } }
+        assertEquals(routes.size, routes.distinct().size)
+        assertEquals(setOf("Insights", "Body", "Activity"), drawerGroups.filter { it.defaultExpanded }.map { it.header }.toSet())
+        assertEquals(R.string.nav_health, drawerGroups.single { it.header == "Body" }.headerRes)
+        assertEquals(R.string.today_workouts_activity, drawerGroups.single { it.header == "Activity" }.headerRes)
+
+        // Both narrow and two-pane rendering use the same canonical list; no hidden second list.
+        val sourceFile = appRootSource()
+        assumeTrue("AppRoot.kt not reachable", sourceFile != null)
+        val more = sourceFile!!.readText().substringAfter("private fun MoreScreen(")
+            .substringBefore("internal fun MoreSoftwareUpdateCard(")
+        assertTrue(more.contains("drawerGroups.forEach { group(it) }"))
+        assertTrue(more.contains("drawerGroups.withIndex().partition { it.index % 2 == 0 }"))
     }
 
     @Test
