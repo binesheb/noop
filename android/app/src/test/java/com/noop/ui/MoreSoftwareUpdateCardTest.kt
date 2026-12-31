@@ -128,6 +128,15 @@ class MoreSoftwareUpdateCardTest {
         }
         compose.onNodeWithText("1 matching feature").assert(polite)
         compose.onNode(hasSetTextAction()).performSemanticsAction(SemanticsActions.SetText) {
+            it(AnnotatedString("updates 12.1.34"))
+        }
+        compose.onNodeWithText("1 matching feature").assert(polite)
+        compose.onNodeWithText("Check for updates").assertIsNotEnabled()
+        compose.onNode(hasSetTextAction()).performSemanticsAction(SemanticsActions.SetText) {
+            it(AnnotatedString("updates workouts"))
+        }
+        compose.onNodeWithText("No matching features").assert(polite)
+        compose.onNode(hasSetTextAction()).performSemanticsAction(SemanticsActions.SetText) {
             it(AnnotatedString("no-such-feature"))
         }
         compose.onNodeWithText("No matching features").assert(polite)

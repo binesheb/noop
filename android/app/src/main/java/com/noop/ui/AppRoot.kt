@@ -1301,23 +1301,30 @@ internal fun MoreSearchFeedback(matchCount: Int) {
     )
 }
 
-/** Match the single pinned update card without adding a duplicate navigation destination. */
-internal fun moreUpdateShortcutMatches(query: String, actionLabel: String, versionLabel: String): Boolean {
-    val term = query.trim()
-    return term.isNotEmpty() && (
-        actionLabel.contains(term, ignoreCase = true) || versionLabel.contains(term, ignoreCase = true)
-    )
-}
+private val moreQuerySeparators = Regex("""[\s\p{Z}]+""")
 
-/** Filter only the canonical More destinations; group-label matches include the whole group. */
+/** Terms are literal and order-independent; no query text is interpreted as a regular expression. */
+private fun moreSearchTerms(query: String): List<String> =
+    query.split(moreQuerySeparators).filter { it.isNotBlank() }
+
+private fun matchesMoreSearchTerms(terms: List<String>, vararg labels: String): Boolean =
+    terms.isNotEmpty() && terms.all { term -> labels.any { label -> label.contains(term, ignoreCase = true) } }
+
+/** Match the single pinned update card without adding a duplicate navigation destination. */
+internal fun moreUpdateShortcutMatches(query: String, actionLabel: String, versionLabel: String): Boolean =
+    matchesMoreSearchTerms(moreSearchTerms(query), actionLabel, versionLabel)
+
+/** Match every term in actual localized titles. A group-only match retains the whole group;
+ *  otherwise a destination may match across its own title and group, never another destination. */
 internal fun filterMoreGroups(query: String, labels: Map<Int, String>): List<DrawerGroup> {
-    val term = query.trim()
-    if (term.isEmpty()) return drawerGroups
+    val terms = moreSearchTerms(query)
+    if (terms.isEmpty()) return drawerGroups
     return drawerGroups.mapNotNull { group ->
-        val items = if (labels[group.headerRes].orEmpty().contains(term, ignoreCase = true)) {
+        val header = labels[group.headerRes].orEmpty()
+        val items = if (matchesMoreSearchTerms(terms, header)) {
             group.items
         } else {
-            group.items.filter { labels[it.titleRes].orEmpty().contains(term, ignoreCase = true) }
+            group.items.filter { matchesMoreSearchTerms(terms, header, labels[it.titleRes].orEmpty()) }
         }
         if (items.isEmpty()) null else group.copy(items = items)
     }

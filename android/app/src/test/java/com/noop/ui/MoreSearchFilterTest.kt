@@ -50,6 +50,31 @@ class MoreSearchFilterTest {
     }
 
     @Test
+    fun allWordsMayMatchInAnyOrderAndAcrossGroupAndDestinationLabels() {
+        for (query in listOf("backup sync", "SYNC backup", "data backup", "data\u00a0backup", "data\tbackup")) {
+            assertEquals(listOf(Destination.BackupSync), filterMoreGroups(query, labels).single().items)
+        }
+        assertEquals(listOf(Destination.Workouts), filterMoreGroups("activity workouts", labels).single().items)
+        assertTrue(filterMoreGroups("workouts intervals", labels).isEmpty())
+        assertTrue(filterMoreGroups("data workouts", labels).isEmpty())
+        assertTrue(filterMoreGroups("backup missing", labels).isEmpty())
+        assertTrue(filterMoreGroups("backup .*", labels).isEmpty())
+        assertSame(drawerGroups, filterMoreGroups("\u00a0\t ", labels))
+    }
+
+    @Test
+    fun multipleTermsUseOnlyLocalizedLabelsAndTheSinglePinnedCard() {
+        val german = labels + (R.string.nav_backup_sync to "Sicherung & Synchronisierung") +
+            (R.string.more_group_data to "Daten")
+        assertEquals(listOf(Destination.BackupSync), filterMoreGroups("sync sicher", german).single().items)
+        assertEquals(listOf(Destination.BackupSync), filterMoreGroups("daten sicherung", german).single().items)
+        assertTrue(moreUpdateShortcutMatches("12.3.4 updates", "Check for updates", "NOOP 12.3.4-staging"))
+        assertTrue(moreUpdateShortcutMatches("updates   noop", "Check for updates", "NOOP 12.3.4-staging"))
+        assertEquals(false, moreUpdateShortcutMatches("12.3.4 workouts", "Check for updates", "NOOP 12.3.4-staging"))
+        assertEquals(false, moreUpdateShortcutMatches("12.3.4 .*", "Check for updates", "NOOP 12.3.4-staging"))
+    }
+
+    @Test
     fun clearingSearchRestoresCanonicalGroupsWithoutMutatingThem() {
         filterMoreGroups("workouts", labels)
         assertSame(drawerGroups, filterMoreGroups("", labels))
