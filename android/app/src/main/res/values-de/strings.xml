@@ -2935,4 +2935,5 @@
     <string name="l10n_app_changelog_find_software_updates_in_more_search_b386bdc1">Softwareupdates in der Suche unter Mehr finden</string>
     <string name="l10n_app_changelog_see_features_inside_collapsed_menus_aa6e5c9f">Funktionen in eingeklappten Menüs sehen</string>
     <string name="l10n_app_changelog_see_how_many_cards_are_shown_833dfd75">Sehen, wie viele Karten angezeigt oder ausgeblendet sind</string>
+    <string name="l10n_app_changelog_keep_added_cards_edits_when_the_f61cad98">Änderungen an hinzugefügten Karten beim Drehen behalten</string>
 </resources>

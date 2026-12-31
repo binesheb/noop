@@ -2891,4 +2891,5 @@
     <string name="l10n_app_changelog_find_software_updates_in_more_search_b386bdc1">在更多页面的搜索中找到软件更新</string>
     <string name="l10n_app_changelog_see_features_inside_collapsed_menus_aa6e5c9f">查看折叠菜单中的功能</string>
     <string name="l10n_app_changelog_see_how_many_cards_are_shown_833dfd75">查看已显示和隐藏的卡片数量</string>
+    <string name="l10n_app_changelog_keep_added_cards_edits_when_the_f61cad98">旋转屏幕时保留已添加卡片的编辑</string>
 </resources>

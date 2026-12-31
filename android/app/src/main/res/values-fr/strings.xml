@@ -2921,4 +2921,5 @@
     <string name="l10n_app_changelog_find_software_updates_in_more_search_b386bdc1">Trouvez les mises à jour dans la recherche de Plus</string>
     <string name="l10n_app_changelog_see_features_inside_collapsed_menus_aa6e5c9f">Voir les fonctionnalités dans les menus repliés</string>
     <string name="l10n_app_changelog_see_how_many_cards_are_shown_833dfd75">Voyez combien de cartes sont affichées ou masquées</string>
+    <string name="l10n_app_changelog_keep_added_cards_edits_when_the_f61cad98">Conservez les modifications des cartes en tournant l’écran</string>
 </resources>

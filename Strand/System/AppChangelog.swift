@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.5.0"
+    static let currentVersion = "12.5.1"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,14 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.5.1",
+            title: "Keep Added Cards edits when the screen rotates",
+            date: "January 2027",
+            items: [
+                "**Android Added Cards.** Unsaved card visibility and order changes survive screen rotation instead of reverting to the saved selection.",
+            ]
+        ),
         Release(
             version: "12.5.0",
             title: "See how many cards are shown or hidden",
