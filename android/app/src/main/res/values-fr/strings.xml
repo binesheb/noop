@@ -2917,4 +2917,5 @@
     <string name="l10n_app_changelog_clearer_search_result_feedback_a826eb87">Résultats de recherche plus clairs</string>
     <string name="l10n_app_changelog_keep_your_today_card_edits_9991085c">Conservez vos modifications des cartes Aujourd’hui</string>
     <string name="l10n_app_changelog_keep_card_edits_when_rotating_ecb9a6cf">Conservez les modifications lors de la rotation</string>
+    <string name="l10n_app_changelog_keep_card_arrangement_controls_within_reach_48b11293">Gardez les commandes de disposition accessibles</string>
 </resources>

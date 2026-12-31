@@ -2887,4 +2887,5 @@
     <string name="l10n_app_changelog_clearer_search_result_feedback_a826eb87">更清晰的搜索结果反馈</string>
     <string name="l10n_app_changelog_keep_your_today_card_edits_9991085c">保留今日卡片的编辑</string>
     <string name="l10n_app_changelog_keep_card_edits_when_rotating_ecb9a6cf">旋转屏幕时保留卡片编辑</string>
+    <string name="l10n_app_changelog_keep_card_arrangement_controls_within_reach_48b11293">让卡片排列控件易于触及</string>
 </resources>
