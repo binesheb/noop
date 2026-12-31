@@ -2,6 +2,9 @@ package com.noop.ui
 
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import com.noop.R
 
 // MARK: - Editable Key-Metrics layout (#251)
@@ -112,3 +115,15 @@ object KeyMetricPrefs {
         return if (seen.isEmpty()) KeyMetric.defaultOrder else seen.toList()
     }
 }
+
+
+/** Save independent editor lists as instance state. An explicitly empty hidden list stays empty;
+ *  decodeEnabled intentionally defaults an empty preference and is not suitable for draft state. */
+internal val KeyMetricsEditorListSaver = Saver<SnapshotStateList<KeyMetric>, String>(
+    save = { KeyMetricPrefs.encode(it) },
+    restore = { raw ->
+        mutableStateListOf<KeyMetric>().apply {
+            addAll(raw.split(",").mapNotNull { KeyMetric.fromRaw(it) }.distinct())
+        }
+    },
+)

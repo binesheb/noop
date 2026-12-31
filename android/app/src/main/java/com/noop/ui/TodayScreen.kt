@@ -503,7 +503,7 @@ fun TodayScreen(
 
     // Editable Key-Metrics layout (#251), an ordered list of the enabled tiles, persisted display-only.
     // SharedPreferences isn't reactive, so it's mirrored into local state and re-read when the editor saves.
-    var showMetricsEditor by remember { mutableStateOf(false) }
+    var showMetricsEditor by rememberSaveable { mutableStateOf(false) }
     var enabledKeyMetrics by remember { mutableStateOf(KeyMetricPrefs.enabled(context)) }
     // Detailed Key-Metrics tiles (squarer + trend graph), set from the same editor, plus the chosen
     // trend window (1 week / 2 weeks / 1 month) the detailed graphs cover.
@@ -8245,10 +8245,12 @@ internal fun KeyMetricsEditorDialog(
     val titles = KeyMetric.entries.associateWith { uiString(it.titleRes) }
     // Today shows only the selected day's values; Trends adds the graph over the chosen window.
     // Keep the existing detailed preference so saved layouts retain their behavior.
-    var detailed by remember { mutableStateOf(initialDetailed) }
-    var windowDays by remember { mutableStateOf(initialWindowDays) }
-    val shown = remember { mutableStateListOf<KeyMetric>().apply { addAll(initial) } }
-    val hidden = remember {
+    var detailed by rememberSaveable { mutableStateOf(initialDetailed) }
+    var windowDays by rememberSaveable { mutableStateOf(initialWindowDays) }
+    val shown = rememberSaveable(saver = KeyMetricsEditorListSaver) {
+        mutableStateListOf<KeyMetric>().apply { addAll(initial) }
+    }
+    val hidden = rememberSaveable(saver = KeyMetricsEditorListSaver) {
         mutableStateListOf<KeyMetric>().apply {
             addAll(KeyMetric.hiddenOptions(initial))
         }
