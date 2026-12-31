@@ -2919,4 +2919,5 @@
     <string name="l10n_app_changelog_keep_your_today_card_edits_9991085c">Conserva tus cambios en las tarjetas de Hoy</string>
     <string name="l10n_app_changelog_keep_card_edits_when_rotating_ecb9a6cf">Conserva los cambios de tarjetas al girar</string>
     <string name="l10n_app_changelog_keep_card_arrangement_controls_within_reach_48b11293">Mantén accesibles los controles de organización</string>
+    <string name="l10n_app_changelog_find_software_updates_in_more_search_b386bdc1">Encuentra actualizaciones en la búsqueda de Más</string>
 </resources>

@@ -2816,4 +2816,5 @@
     <string name="l10n_app_changelog_keep_your_today_card_edits_9991085c">Сохраняйте изменения карточек Сегодня</string>
     <string name="l10n_app_changelog_keep_card_edits_when_rotating_ecb9a6cf">Сохраняйте изменения карточек при повороте</string>
     <string name="l10n_app_changelog_keep_card_arrangement_controls_within_reach_48b11293">Доступные элементы управления карточками</string>
+    <string name="l10n_app_changelog_find_software_updates_in_more_search_b386bdc1">Поиск обновлений в разделе «Ещё»</string>
 </resources>
