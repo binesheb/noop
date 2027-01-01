@@ -2915,4 +2915,5 @@
     <string name="l10n_app_changelog_reach_older_backup_choices_on_small_230076be">Accedi ai backup meno recenti su schermi piccoli</string>
     <string name="l10n_app_changelog_localized_backup_preview_labels_a106b83e">Etichette localizzate nell’anteprima dei backup</string>
     <string name="l10n_app_changelog_live_heartbeat_halo_on_your_profile_2758f724">Alone del battito sulla foto del profilo</string>
+    <string name="l10n_app_changelog_home_sync_age_stays_current_55b3071c">Il tempo dall’ultima sincronizzazione resta aggiornato</string>
 </resources>

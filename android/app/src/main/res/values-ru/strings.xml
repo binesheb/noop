@@ -2844,4 +2844,5 @@
     <string name="l10n_app_changelog_reach_older_backup_choices_on_small_230076be">Выбор старых резервных копий на небольших экранах</string>
     <string name="l10n_app_changelog_localized_backup_preview_labels_a106b83e">Локализованные подписи в предпросмотре резервных копий</string>
     <string name="l10n_app_changelog_live_heartbeat_halo_on_your_profile_2758f724">Пульсирующий контур на фото профиля</string>
+    <string name="l10n_app_changelog_home_sync_age_stays_current_55b3071c">Время с последней синхронизации обновляется</string>
 </resources>

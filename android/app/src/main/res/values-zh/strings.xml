@@ -2916,4 +2916,5 @@
     <string name="l10n_app_changelog_reach_older_backup_choices_on_small_230076be">在小屏幕上选择较早的备份</string>
     <string name="l10n_app_changelog_localized_backup_preview_labels_a106b83e">备份预览标签本地化</string>
     <string name="l10n_app_changelog_live_heartbeat_halo_on_your_profile_2758f724">头像上的实时心率光环</string>
+    <string name="l10n_app_changelog_home_sync_age_stays_current_55b3071c">主页同步时间保持更新</string>
 </resources>
