@@ -2932,4 +2932,5 @@
     <string name="l10n_app_changelog_see_feature_counts_in_more_menus_80d627e6">Affichez le nombre de fonctions dans les menus Plus</string>
     <string name="l10n_app_changelog_scroll_long_backup_progress_details_on_ba3fa4f3">Faites défiler la progression de la sauvegarde sur les petits écrans</string>
     <string name="l10n_app_changelog_more_accurate_update_download_time_estimates_bd464f3d">Estimation plus précise du temps de téléchargement des mises à jour</string>
+    <string name="l10n_app_changelog_find_localized_features_with_or_without_5cf4462d">Trouvez les fonctions localisées avec ou sans accents</string>
 </resources>

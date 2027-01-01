@@ -2946,4 +2946,5 @@
     <string name="l10n_app_changelog_see_feature_counts_in_more_menus_80d627e6">Anzahl der Funktionen in Mehr-Menüs sehen</string>
     <string name="l10n_app_changelog_scroll_long_backup_progress_details_on_ba3fa4f3">Lange Sicherungsdetails auf kleinen Bildschirmen scrollen</string>
     <string name="l10n_app_changelog_more_accurate_update_download_time_estimates_bd464f3d">Genauere Zeitschätzung beim Update-Download</string>
+    <string name="l10n_app_changelog_find_localized_features_with_or_without_5cf4462d">Lokalisierte Funktionen mit oder ohne Akzente finden</string>
 </resources>
