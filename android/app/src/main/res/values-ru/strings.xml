@@ -2839,4 +2839,5 @@
     <string name="l10n_app_changelog_localized_updates_inbox_summary_4cf4ba4a">Локализованная сводка входящих обновлений</string>
     <string name="inbox_unread_description">Не прочитано. %1$s. %2$s</string>
     <string name="l10n_app_changelog_localized_unread_inbox_accessibility_0a7b464d">Локализованная доступность непрочитанных сообщений</string>
+    <string name="l10n_app_changelog_reach_older_backup_choices_on_small_230076be">Выбор старых резервных копий на небольших экранах</string>
 </resources>

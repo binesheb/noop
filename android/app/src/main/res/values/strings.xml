@@ -2971,4 +2971,5 @@
     <string name="l10n_app_changelog_localized_updates_inbox_summary_4cf4ba4a">Localized Updates inbox summary</string>
     <string name="inbox_unread_description">Unread. %1$s. %2$s</string>
     <string name="l10n_app_changelog_localized_unread_inbox_accessibility_0a7b464d">Localized unread inbox accessibility</string>
+    <string name="l10n_app_changelog_reach_older_backup_choices_on_small_230076be">Reach older backup choices on small screens</string>
 </resources>
