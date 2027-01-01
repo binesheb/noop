@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import date, timedelta
 from fnmatch import fnmatchcase
 from pathlib import Path
 from unittest import mock
@@ -365,7 +366,9 @@ class GovernanceRatchetTests(unittest.TestCase):
             "identity": identity, "platform": identity.split("\0", 1)[0],
             "identity_sha256": parity_ledger._canonical_sha256(identity),
             "issue": issue, "reason": "Time-boxed synthetic experiment awaiting its parity implementation.",
-            "expires_on": "2026-12-31",
+            # Positive synthetic fixtures must stay valid when the calendar rolls over.
+            # The explicit expired-disposition regression supplies a past date separately.
+            "expires_on": (date.today() + timedelta(days=30)).isoformat(),
         }]}
 
     def stale_base_repair_fixture(self) -> tuple[Path, str]:
