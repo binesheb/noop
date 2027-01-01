@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.9.3"
+    static let currentVersion = "12.10.0"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,14 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.10.0",
+            title: "Feel your live heartbeat",
+            date: "January 2027",
+            items: [
+                "**Android Live.** A new optional Feel heartbeat switch gently vibrates supported phones in the rhythm of fresh WHOOP heart rate. It's off by default and stops when the reading is no longer current, the screen is left or vibration/power conditions don't permit it. The lub-dub rhythm is an approximation, not measured beat timing.",
+            ]
+        ),
         Release(
             version: "12.9.3",
             title: "Last heartbeat clearly marked",

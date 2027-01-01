@@ -2970,4 +2970,5 @@
     <string name="l10n_app_changelog_heart_rate_history_stays_with_the_72cad4bb">Historia tętna pozostaje przy właściwym dniu</string>
     <string name="l10n_app_changelog_fresh_heart_rate_signal_status_1b7ec838">Aktualny stan sygnału tętna</string>
     <string name="l10n_app_changelog_last_heartbeat_clearly_marked_9dea6be8">Ostatni pomiar tętna wyraźnie oznaczony</string>
+    <string name="l10n_app_changelog_feel_your_live_heartbeat_11abdee3">Poczuj aktualny rytm serca</string>
 </resources>
