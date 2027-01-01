@@ -2934,4 +2934,5 @@
     <string name="l10n_app_changelog_scroll_long_backup_progress_details_on_ba3fa4f3">Desplaza los detalles del progreso en pantallas pequeñas</string>
     <string name="l10n_app_changelog_more_accurate_update_download_time_estimates_bd464f3d">Estimación más precisa del tiempo de descarga de actualizaciones</string>
     <string name="l10n_app_changelog_find_localized_features_with_or_without_5cf4462d">Encuentra funciones localizadas con o sin tildes</string>
+    <string name="l10n_app_changelog_localized_more_menu_accessibility_states_10dd883b">Estados de accesibilidad localizados en el menú Más</string>
 </resources>

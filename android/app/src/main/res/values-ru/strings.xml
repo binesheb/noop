@@ -2831,4 +2831,5 @@
     <string name="l10n_app_changelog_scroll_long_backup_progress_details_on_ba3fa4f3">Прокрутка сведений о резервном копировании на небольших экранах</string>
     <string name="l10n_app_changelog_more_accurate_update_download_time_estimates_bd464f3d">Более точная оценка времени загрузки обновления</string>
     <string name="l10n_app_changelog_find_localized_features_with_or_without_5cf4462d">Поиск локализованных функций с латинскими диакритическими знаками и без них</string>
+    <string name="l10n_app_changelog_localized_more_menu_accessibility_states_10dd883b">Локализованные состояния доступности в меню «Ещё»</string>
 </resources>

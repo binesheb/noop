@@ -2903,4 +2903,5 @@
     <string name="l10n_app_changelog_scroll_long_backup_progress_details_on_ba3fa4f3">在小屏幕上滚动查看备份进度详情</string>
     <string name="l10n_app_changelog_more_accurate_update_download_time_estimates_bd464f3d">更准确的更新下载时间估算</string>
     <string name="l10n_app_changelog_find_localized_features_with_or_without_5cf4462d">搜索本地化功能时可省略拉丁字母重音符号</string>
+    <string name="l10n_app_changelog_localized_more_menu_accessibility_states_10dd883b">更多菜单的本地化无障碍状态</string>
 </resources>

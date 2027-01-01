@@ -2952,4 +2952,5 @@
     <string name="l10n_app_changelog_scroll_long_backup_progress_details_on_ba3fa4f3">Przewijaj szczegóły postępu kopii zapasowej na małych ekranach</string>
     <string name="l10n_app_changelog_more_accurate_update_download_time_estimates_bd464f3d">Dokładniejsze szacunki czasu pobierania aktualizacji</string>
     <string name="l10n_app_changelog_find_localized_features_with_or_without_5cf4462d">Znajduj funkcje z łacińskimi znakami diakrytycznymi lub bez nich</string>
+    <string name="l10n_app_changelog_localized_more_menu_accessibility_states_10dd883b">Zlokalizowane stany dostępności w menu Więcej</string>
 </resources>

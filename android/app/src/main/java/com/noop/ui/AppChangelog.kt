@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.8.0"
+    const val CURRENT_VERSION = "12.8.1"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.8.1",
+            title = uiString(R.string.l10n_app_changelog_localized_more_menu_accessibility_states_10dd883b),
+            date = "January 2027",
+            items = listOf(
+                "**Android More.** Screen readers now receive the existing localized expanded and collapsed labels for menu groups.",
+            ),
+        ),
         Release(
             version = "12.8.0",
             title = uiString(R.string.l10n_app_changelog_find_localized_features_with_or_without_5cf4462d),

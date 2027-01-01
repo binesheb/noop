@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.8.0"
+    static let currentVersion = "12.8.1"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,14 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.8.1",
+            title: "Localized More menu accessibility states",
+            date: "January 2027",
+            items: [
+                "**Android More.** Screen readers now receive the existing localized expanded and collapsed labels for menu groups.",
+            ]
+        ),
         Release(
             version: "12.8.0",
             title: "Find localized features with or without Latin accents",
