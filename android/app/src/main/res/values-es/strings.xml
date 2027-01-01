@@ -2927,4 +2927,5 @@
     <string name="l10n_app_changelog_keep_key_metrics_edits_when_the_20c25275">Conserva los cambios de métricas al girar la pantalla</string>
     <string name="l10n_app_changelog_find_features_with_multiple_search_words_93359f77">Encuentra funciones con varias palabras de búsqueda</string>
     <string name="l10n_app_changelog_keep_your_cards_edits_when_the_8bee0d2e">Conserva los cambios de tus tarjetas al girar la pantalla</string>
+    <string name="l10n_app_changelog_keep_key_metrics_controls_reachable_on_f8a9363f">Accede a los controles de métricas en pantallas pequeñas</string>
 </resources>

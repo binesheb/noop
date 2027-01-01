@@ -2896,4 +2896,5 @@
     <string name="l10n_app_changelog_keep_key_metrics_edits_when_the_20c25275">旋转屏幕时保留关键指标的编辑</string>
     <string name="l10n_app_changelog_find_features_with_multiple_search_words_93359f77">用多个搜索词查找功能</string>
     <string name="l10n_app_changelog_keep_your_cards_edits_when_the_8bee0d2e">旋转屏幕时保留卡片编辑</string>
+    <string name="l10n_app_changelog_keep_key_metrics_controls_reachable_on_f8a9363f">在较矮屏幕上保持关键指标编辑按钮可用</string>
 </resources>

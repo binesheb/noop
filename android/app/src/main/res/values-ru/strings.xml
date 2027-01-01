@@ -2824,4 +2824,5 @@
     <string name="l10n_app_changelog_keep_key_metrics_edits_when_the_20c25275">Сохранение изменений ключевых показателей при повороте экрана</string>
     <string name="l10n_app_changelog_find_features_with_multiple_search_words_93359f77">Поиск функций по нескольким словам</string>
     <string name="l10n_app_changelog_keep_your_cards_edits_when_the_8bee0d2e">Изменения карточек сохраняются при повороте экрана</string>
+    <string name="l10n_app_changelog_keep_key_metrics_controls_reachable_on_f8a9363f">Кнопки ключевых метрик доступны на небольших экранах</string>
 </resources>

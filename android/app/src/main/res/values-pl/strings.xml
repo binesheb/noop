@@ -2945,4 +2945,5 @@
     <string name="l10n_app_changelog_keep_key_metrics_edits_when_the_20c25275">Zachowaj zmiany kluczowych wskaźników po obróceniu ekranu</string>
     <string name="l10n_app_changelog_find_features_with_multiple_search_words_93359f77">Znajdź funkcje za pomocą kilku słów</string>
     <string name="l10n_app_changelog_keep_your_cards_edits_when_the_8bee0d2e">Zachowaj zmiany kart podczas obracania ekranu</string>
+    <string name="l10n_app_changelog_keep_key_metrics_controls_reachable_on_f8a9363f">Dostęp do przycisków kluczowych metryk na krótkich ekranach</string>
 </resources>

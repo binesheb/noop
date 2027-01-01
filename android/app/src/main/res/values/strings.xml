@@ -2956,4 +2956,5 @@
     <string name="l10n_app_changelog_keep_key_metrics_edits_when_the_20c25275">Keep Key Metrics edits when the screen rotates</string>
     <string name="l10n_app_changelog_find_features_with_multiple_search_words_93359f77">Find features with multiple search words</string>
     <string name="l10n_app_changelog_keep_your_cards_edits_when_the_8bee0d2e">Keep Your Cards edits when the screen rotates</string>
+    <string name="l10n_app_changelog_keep_key_metrics_controls_reachable_on_f8a9363f">Keep Key Metrics controls reachable on short screens</string>
 </resources>
