@@ -6695,6 +6695,21 @@ internal fun TodayLiveHrReadout(isToday: Boolean, liveBpm: @Composable () -> Int
     }
 }
 
+/** Own the fetched history and markers by the exact displayed day window.
+ *  Null buckets mean the first read is pending, not that the day has no data. */
+internal class HrTrendLoadState {
+    var buckets by mutableStateOf<List<HrBucket>?>(null)
+    var sleep by mutableStateOf<SleepSession?>(null)
+    var workouts by mutableStateOf<List<WorkoutRow>>(emptyList())
+}
+
+@Composable
+internal fun rememberHrTrendLoadState(
+    selectedDay: LocalDate,
+    today: LocalDate,
+    dayCycleMode: DayCycleMode,
+): HrTrendLoadState = remember(selectedDay, today, dayCycleMode) { HrTrendLoadState() }
+
 @Composable
 private fun HeartRateTrendCard(
     viewModel: AppViewModel,
@@ -6711,12 +6726,13 @@ private fun HeartRateTrendCard(
     // "Today" here is the LOGICAL day (rolls at 04:00 local), so in the small hours after midnight the
     // trend keeps the evening's curve, window start at the logical day's own midnight, "since midnight"
     // subtitle, "Today" label, rather than blanking to an empty new-calendar-day axis (#144).
-    var buckets by remember { mutableStateOf<List<HrBucket>>(emptyList()) }
-    // The night's sleep session overlapping the HR window + the day's workouts, the Overview-HR
-    // marker layers (sleep band, Charge at wake, sport glyphs at HR peaks). Loaded off the main
-    // thread alongside the buckets; each marker self-hides when its data is absent. (PR #285)
-    var sleepToday by remember { mutableStateOf<SleepSession?>(null) }
-    var workoutsToday by remember { mutableStateOf<List<WorkoutRow>>(emptyList()) }
+    // A date or day-cycle change must never relabel old samples/markers as another day.
+    // A same-window sync refresh retains the last valid history until the new read finishes.
+    val loadState = rememberHrTrendLoadState(selectedDay, today, dayCycleMode)
+    val loadedBuckets = loadState.buckets
+    val buckets = loadedBuckets.orEmpty()
+    val sleepToday = loadState.sleep
+    val workoutsToday = loadState.workouts
     // #985: the selected HR window. rememberSaveable ordinal so the choice survives rotation / process
     // death and feels sticky like a preference; 0 = TODAY, the unchanged full-day default. Forced to
     // TODAY on a past day (no "now" to anchor a rolling window — the pills don't render there either).
@@ -6761,7 +6777,7 @@ private fun HeartRateTrendCard(
         // #908: the Today HR curve reads the active strap ∪ canonical "my-whoop" union, NOT a hardcoded
         // "my-whoop". A strap re-added via the device manager banks live HR under its own fresh id, so a
         // pinned read showed the "no heart rate banked yet today" empty state. Single-WHOOP ⇒ one id ⇒ same.
-        buckets = viewModel.repo.hrBucketsUnion(
+        loadState.buckets = viewModel.repo.hrBucketsUnion(
             viewModel.activeStrapId, start, end, HR_CARD_BUCKET_SECONDS,
         )
         // The sleep that ended within the chart window (the night before / this morning), anchors
@@ -6770,7 +6786,7 @@ private fun HeartRateTrendCard(
         // tab hero and AnalyticsEngine's daily total use), not an ad hoc "freshest-ending block" pick --
         // that could disagree with the Sleep tab and the Coupled view's bed-wake read for a night stored
         // as more than one block (#294).
-        sleepToday = runCatching {
+        loadState.sleep = runCatching {
             // #1304/#512: union across the active strap (like the hrBucketsUnion read just above) — a 2nd
             // strap's night is banked under "whoop-<uuid>" and a raw "my-whoop" read misses it, so the
             // hero showed no sleep band. Single-WHOOP collapses to "my-whoop", byte-identical.
@@ -6786,7 +6802,7 @@ private fun HeartRateTrendCard(
         // under their own device id, so a strap-only query left them glyph-less here while the
         // "Last Workouts" feed below showed them (#34/#53). The glyph self-hides when no strap HR
         // overlaps, so an import with no matching strap curve simply draws nothing.
-        workoutsToday = runCatching {
+        loadState.workouts = runCatching {
             viewModel.repo.workoutsAllSources(viewModel.deviceId, start - 6 * 3600L, end)
                 .filter { it.startTs <= end && it.endTs >= start }
         }.getOrDefault(emptyList())
@@ -6837,10 +6853,10 @@ private fun HeartRateTrendCard(
                 )
                 Text(
                     // Only the window line takes an argument; the rest are plain.
-                    if (emptyRes == R.string.today_hr_empty_window) {
-                        uiString(emptyRes, uiString(hrWindow.labelRes))
-                    } else {
-                        uiString(emptyRes)
+                    when {
+                        loadedBuckets == null -> uiString(R.string.timeline_loading_day)
+                        emptyRes == R.string.today_hr_empty_window -> uiString(emptyRes, uiString(hrWindow.labelRes))
+                        else -> uiString(emptyRes)
                     },
                     style = NoopType.footnote,
                     color = Palette.textTertiary,
