@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.10.0"
+    const val CURRENT_VERSION = "12.10.1"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.10.1",
+            title = uiString(R.string.l10n_app_changelog_honest_live_heartbeat_trace_5caacc6e),
+            date = "January 2027",
+            items = listOf(
+                "**Android Live.** The recent R-R interval trace now stays still when WHOOP heart-rate readings are no longer fresh. The retained intervals remain visible; subtle motion returns when fresh readings arrive. Other devices and heartbeat vibration behavior are unchanged.",
+            ),
+        ),
         Release(
             version = "12.10.0",
             title = uiString(R.string.l10n_app_changelog_feel_your_live_heartbeat_11abdee3),

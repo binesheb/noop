@@ -2966,4 +2966,5 @@
     <string name="l10n_app_changelog_fresh_heart_rate_signal_status_1b7ec838">Aktueller Herzfrequenz-Signalstatus</string>
     <string name="l10n_app_changelog_last_heartbeat_clearly_marked_9dea6be8">Letzter Herzschlag klar gekennzeichnet</string>
     <string name="l10n_app_changelog_feel_your_live_heartbeat_11abdee3">Spüre deinen Live-Herzschlag</string>
+    <string name="l10n_app_changelog_honest_live_heartbeat_trace_5caacc6e">Verlässliche Live-Herzkurve</string>
 </resources>

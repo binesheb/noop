@@ -2952,4 +2952,5 @@
     <string name="l10n_app_changelog_fresh_heart_rate_signal_status_1b7ec838">État actualisé du signal cardiaque</string>
     <string name="l10n_app_changelog_last_heartbeat_clearly_marked_9dea6be8">Dernier battement clairement identifié</string>
     <string name="l10n_app_changelog_feel_your_live_heartbeat_11abdee3">Ressentez votre rythme cardiaque en direct</string>
+    <string name="l10n_app_changelog_honest_live_heartbeat_trace_5caacc6e">Tracé cardiaque en direct fiable</string>
 </resources>

@@ -2850,4 +2850,5 @@
     <string name="l10n_app_changelog_fresh_heart_rate_signal_status_1b7ec838">Актуальное состояние сигнала пульса</string>
     <string name="l10n_app_changelog_last_heartbeat_clearly_marked_9dea6be8">Последний пульс явно обозначен</string>
     <string name="l10n_app_changelog_feel_your_live_heartbeat_11abdee3">Почувствуйте свой пульс</string>
+    <string name="l10n_app_changelog_honest_live_heartbeat_trace_5caacc6e">Достоверный график сердечного ритма</string>
 </resources>
