@@ -2908,4 +2908,5 @@
     <string name="inbox_summary_read">Tutto letto</string>
     <string name="inbox_summary_unread">Non letti: %1$d</string>
     <string name="l10n_app_changelog_localized_updates_inbox_summary_4cf4ba4a">Riepilogo localizzato degli aggiornamenti in arrivo</string>
+    <string name="inbox_unread_description">Non letto. %1$s. %2$s</string>
 </resources>

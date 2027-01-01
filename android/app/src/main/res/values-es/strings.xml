@@ -2940,4 +2940,5 @@
     <string name="inbox_summary_read">Todo leído</string>
     <string name="inbox_summary_unread">Sin leer: %1$d</string>
     <string name="l10n_app_changelog_localized_updates_inbox_summary_4cf4ba4a">Resumen localizado de la bandeja de actualizaciones</string>
+    <string name="inbox_unread_description">Sin leer. %1$s. %2$s</string>
 </resources>

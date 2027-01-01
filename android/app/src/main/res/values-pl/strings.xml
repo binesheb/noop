@@ -2958,4 +2958,5 @@
     <string name="inbox_summary_read">Wszystko przeczytane</string>
     <string name="inbox_summary_unread">Nieprzeczytane: %1$d</string>
     <string name="l10n_app_changelog_localized_updates_inbox_summary_4cf4ba4a">Zlokalizowane podsumowanie skrzynki aktualizacji</string>
+    <string name="inbox_unread_description">Nieprzeczytane. %1$s. %2$s</string>
 </resources>

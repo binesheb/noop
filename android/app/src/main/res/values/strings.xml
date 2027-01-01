@@ -2969,4 +2969,5 @@
     <string name="inbox_summary_read">All caught up</string>
     <string name="inbox_summary_unread">Unread: %1$d</string>
     <string name="l10n_app_changelog_localized_updates_inbox_summary_4cf4ba4a">Localized Updates inbox summary</string>
+    <string name="inbox_unread_description">Unread. %1$s. %2$s</string>
 </resources>

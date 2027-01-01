@@ -2909,4 +2909,5 @@
     <string name="inbox_summary_read">全部已读</string>
     <string name="inbox_summary_unread">未读：%1$d</string>
     <string name="l10n_app_changelog_localized_updates_inbox_summary_4cf4ba4a">更新收件箱的本地化摘要</string>
+    <string name="inbox_unread_description">未读。%1$s。%2$s</string>
 </resources>

@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,5 +34,18 @@ class UpdatesInboxHeaderTest {
         compose.onNodeWithText("Ungelesen: 2").assertDoesNotExist()
         compose.runOnIdle { hasItems = false }
         compose.onNodeWithText("Neues in der App und deinen Daten").assertExists()
+    }
+    @Test
+    fun localizedUnreadRowDescriptionChangesWhenRead() {
+        var item by mutableStateOf(UpdateItem(kind = UpdateKind.STRAP_ALERT,
+            title = "Test", message = "Details", date = 1_700_000_000_000L))
+        var tapped = 0
+        compose.setContent {
+            UpdateRow(item, onTap = { tapped++; item = item.copy(read = true) }, onRestore = {})
+        }
+        compose.onNodeWithContentDescription("Ungelesen. Test. Details").performClick()
+        compose.onNodeWithContentDescription("Ungelesen. Test. Details").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Test. Details").assertExists()
+        compose.runOnIdle { org.junit.Assert.assertEquals(1, tapped) }
     }
 }

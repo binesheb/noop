@@ -296,12 +296,17 @@ private fun SwipeBackground(direction: SwipeToDismissBoxValue) {
 }
 
 @Composable
-private fun UpdateRow(
+internal fun UpdateRow(
     item: UpdateItem,
     onTap: () -> Unit,
     onRestore: () -> Unit,
 ) {
     val tint = kindTint(item.kind)
+    val description = if (item.read) {
+        listOf(item.title, item.message).joinToString(". ")
+    } else {
+        stringResource(R.string.inbox_unread_description, item.title, item.message)
+    }
     NoopCard(
         // Unread rows carry the kind's colour wash; read rows sit on the plain navy fill.
         tint = if (item.read) null else tint,
@@ -313,11 +318,7 @@ private fun UpdateRow(
                 onClick = onTap,
             )
             .semantics {
-                contentDescription = if (item.read) {
-                    "${item.title}. ${item.message}"
-                } else {
-                    "Unread. ${item.title}. ${item.message}"
-                }
+                contentDescription = description
             },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
