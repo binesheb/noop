@@ -24,6 +24,10 @@ object LiveConsoleReadout {
     internal fun trustHeartRateBpm(activeIsWhoop: Boolean, consoleBpm: Int?, freshWhoopBpm: Int?): Int? =
         if (activeIsWhoop) freshWhoopBpm?.takeIf { it in 30..220 } else consoleBpm
 
+    /** Retain the interval trace when stale, but do not animate it as ongoing WHOOP activity. */
+    internal fun animateHeartRateTrace(activeIsWhoop: Boolean, freshWhoopBpm: Int?): Boolean =
+        !activeIsWhoop || trustHeartRateBpm(true, null, freshWhoopBpm) != null
+
     /** Label the existing vessel number using fresh packet evidence, never bond state. */
     @StringRes
     internal fun whoopReadoutStatus(consoleBpm: Int?, freshWhoopBpm: Int?): Int = when {

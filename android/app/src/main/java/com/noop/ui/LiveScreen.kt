@@ -1095,6 +1095,9 @@ private fun BodyConsole(
     activeIsOura: Boolean, ringPhase: com.noop.ble.OuraLiveSource.LinkPhase,
     viewModel: AppViewModel, activeIsWhoop: Boolean, heartbeatScreenClear: Boolean,
 ) {
+    // Share the same address-bound freshness gate across the vessel and retained R-R trace.
+    val freshWhoopBpm = if (activeIsWhoop) rememberDeviceHeartbeatBpm(viewModel) else null
+    val animatePulse = LiveConsoleReadout.animateHeartRateTrace(activeIsWhoop, freshWhoopBpm)
     // The liquid hero CARD: a translucent near-black that floats over the day-of-sky so the HR vessel + the
     // white count-up number stay crisp — the card does the contrast work, not a muted sky. A rounded 26
     // corner + a faint white hairline give it the frosted-glass edge of the liquid Today heroCard
@@ -1110,14 +1113,15 @@ private fun BodyConsole(
         Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
             HeartReadout(live = live, bpm = bpm, activeConnection = activeConnection, zone = zone, hrMax = hrMax,
                 activeIsOura = activeIsOura, ringPhase = ringPhase, viewModel = viewModel, activeIsWhoop = activeIsWhoop,
-                heartbeatScreenClear = heartbeatScreenClear)
+                heartbeatScreenClear = heartbeatScreenClear, freshWhoopBpm = freshWhoopBpm,
+                animatePulse = animatePulse)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(1.dp)
                     .background(Palette.hairline),
             )
-            PhysiologyStack(live = live, activeConnection = activeConnection)
+            PhysiologyStack(live = live, activeConnection = activeConnection, animatePulse = animatePulse)
         }
     }
 }
@@ -1127,10 +1131,9 @@ private fun HeartReadout(
     live: LiveState, bpm: Int?, activeConnection: Boolean, zone: Int, hrMax: Int,
     activeIsOura: Boolean, ringPhase: com.noop.ble.OuraLiveSource.LinkPhase,
     viewModel: AppViewModel, activeIsWhoop: Boolean, heartbeatScreenClear: Boolean,
+    freshWhoopBpm: Int?, animatePulse: Boolean,
 ) {
     // Keep the last numeric BPM and fill when packets go stale, but do not label them live.
-    val freshWhoopBpm = if (activeIsWhoop) rememberDeviceHeartbeatBpm(viewModel) else null
-    val animateHr = !activeIsWhoop || freshWhoopBpm != null
     val whoopCaption = if (activeIsWhoop) {
         uiString(LiveConsoleReadout.whoopReadoutStatus(bpm, freshWhoopBpm))
     } else null
@@ -1163,7 +1166,7 @@ private fun HeartReadout(
             LiquidVessel(
                 value = fraction,
                 tint = tint,
-                animated = bpm != null && animateHr,
+                animated = bpm != null && animatePulse,
                 modifier = Modifier.fillMaxSize(),
             )
             // The bpm number rolled up over the vessel — white, tabular, a soft shadow for legibility, and
@@ -1210,7 +1213,7 @@ private fun HeartReadout(
 }
 
 @Composable
-private fun PhysiologyStack(live: LiveState, activeConnection: Boolean) {
+private fun PhysiologyStack(live: LiveState, activeConnection: Boolean, animatePulse: Boolean) {
     val rmssd = rollingRMSSD(live.rrRecent)
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth()) {
@@ -1225,7 +1228,7 @@ private fun PhysiologyStack(live: LiveState, activeConnection: Boolean) {
                 }
             }
         }
-        RRStrip(rrRecent = live.rrRecent)
+        RRStrip(rrRecent = live.rrRecent, animatePulse = animatePulse)
         Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
             // Offline: show a muted "Offline" word (dimmed to textTertiary) instead of bare accent-
             // coloured em-dashes that read as broken live readouts. Real values + accents return on a
@@ -1250,14 +1253,14 @@ private fun PhysiologyStack(live: LiveState, activeConnection: Boolean) {
  *  own min/max, so the raw ms values feed it directly. Empty state shows a muted flat thread + the
  *  "Waiting…" caption. Same data binding (live.rrRecent) as the bar strip this replaced. */
 @Composable
-private fun RRStrip(rrRecent: List<Int>) {
+private fun RRStrip(rrRecent: List<Int>, animatePulse: Boolean) {
     val values = rrRecent.takeLast(18)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (values.size >= 2) {
             // Live thread — flows (glint + pulse) as new intervals land. Heart-pink (LiquidThread default).
             LiquidThread(
                 bpm = values.map { it.toDouble() },
-                animated = true,
+                animated = animatePulse,
                 height = 58.dp,
                 modifier = Modifier.fillMaxWidth(),
             )

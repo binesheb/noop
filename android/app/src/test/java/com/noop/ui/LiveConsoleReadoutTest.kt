@@ -47,6 +47,18 @@ class LiveConsoleReadoutTest {
     }
 
     @Test
+    fun whoopTraceMotionStopsWhenFreshPacketExpiresAndResumesWithNewEvidence() {
+        assertTrue(LiveConsoleReadout.animateHeartRateTrace(true, 75))
+        assertFalse(LiveConsoleReadout.animateHeartRateTrace(true, null))
+        assertFalse(LiveConsoleReadout.animateHeartRateTrace(true, 29))
+        assertFalse(LiveConsoleReadout.animateHeartRateTrace(true, 221))
+        assertTrue(LiveConsoleReadout.animateHeartRateTrace(true, 30))
+        assertTrue(LiveConsoleReadout.animateHeartRateTrace(true, 220))
+        assertTrue(LiveConsoleReadout.animateHeartRateTrace(true, 83))
+        assertTrue(LiveConsoleReadout.animateHeartRateTrace(false, null))
+    }
+
+    @Test
     fun vesselLabelsRetainedNumberAsLastReadingUntilFreshEvidenceReturns() {
         assertEquals(R.string.live_signal_last_reading, LiveConsoleReadout.whoopReadoutStatus(75, null))
         assertEquals(R.string.live_signal_last_reading, LiveConsoleReadout.whoopReadoutStatus(75, 221))
