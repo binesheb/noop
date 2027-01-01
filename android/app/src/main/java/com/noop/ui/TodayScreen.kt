@@ -6676,6 +6676,25 @@ internal fun hrEmptyMessageRes(
  */
 internal const val HR_CARD_BUCKET_SECONDS = 300L
 
+/** Display only a fresh current-day WHOOP reading, separate from the stored trend.
+ *  The supplier is not collected for a past day, and live updates are scoped to this row. */
+@Composable
+internal fun TodayLiveHrReadout(isToday: Boolean, liveBpm: @Composable () -> Int?) {
+    if (!isToday) return
+    val bpm = liveBpm() ?: return
+    Row(
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(uiString(R.string.action_live_hr), style = NoopType.bodyNumber, color = Palette.textPrimary)
+            Text(uiString(R.string.l10n_settings_screen_whoop_a3650379), style = NoopType.footnote, color = Palette.textTertiary)
+        }
+        Text(uiString(R.string.l10n_today_screen_value_bpm_8f3a90c3, bpm), style = NoopType.chartValueLarge, color = Palette.metricRose)
+    }
+}
+
 @Composable
 private fun HeartRateTrendCard(
     viewModel: AppViewModel,
@@ -6807,6 +6826,7 @@ private fun HeartRateTrendCard(
         NoopCard {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Overline(uiString(R.string.today_hr_beats_per_minute))
+                TodayLiveHrReadout(selectedDay == today) { rememberDeviceHeartbeatBpm(viewModel) }
                 if (selectedDay == today) {
                     HrWindowPills(hrWindow) { hrWindowOrdinal = it.ordinal }
                 }
@@ -6892,6 +6912,7 @@ private fun HeartRateTrendCard(
                 }
                 Text(uiString(R.string.l10n_today_screen_latest_bpm_e7bec767, latest), style = NoopType.chartValueLarge, color = Palette.metricRose)
             }
+            TodayLiveHrReadout(selectedDay == today) { rememberDeviceHeartbeatBpm(viewModel) }
             // #985: the window selector, current day only — Today (since midnight, the default) or a
             // rolling last-N-hours cut of the same loaded buckets. A past day has no "now" → no selector.
             if (selectedDay == today) {
