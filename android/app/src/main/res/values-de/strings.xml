@@ -2939,4 +2939,5 @@
     <string name="l10n_app_changelog_find_skin_temp_in_key_metrics_5fd34c77">Hauttemperatur in den Schlüsselwerten finden</string>
     <string name="l10n_app_changelog_keep_key_metrics_edits_when_the_20c25275">Änderungen an Schlüsselwerten beim Drehen behalten</string>
     <string name="l10n_app_changelog_find_features_with_multiple_search_words_93359f77">Funktionen mit mehreren Suchwörtern finden</string>
+    <string name="l10n_app_changelog_keep_your_cards_edits_when_the_8bee0d2e">Änderungen an deinen Karten beim Drehen behalten</string>
 </resources>

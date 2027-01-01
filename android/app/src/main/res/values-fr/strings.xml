@@ -2925,4 +2925,5 @@
     <string name="l10n_app_changelog_find_skin_temp_in_key_metrics_5fd34c77">Retrouvez la température cutanée dans les mesures clés</string>
     <string name="l10n_app_changelog_keep_key_metrics_edits_when_the_20c25275">Conservez les modifications des mesures clés en tournant l’écran</string>
     <string name="l10n_app_changelog_find_features_with_multiple_search_words_93359f77">Trouvez des fonctions avec plusieurs mots de recherche</string>
+    <string name="l10n_app_changelog_keep_your_cards_edits_when_the_8bee0d2e">Conservez les modifications de vos cartes lors de la rotation</string>
 </resources>
