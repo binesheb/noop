@@ -1,9 +1,9 @@
 package com.noop.ui
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.key
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -2686,12 +2686,6 @@ internal fun RailActions(
     val live by snapshots.collectAsStateWithLifecycle(initialValue = viewModel.live.value.todaySnapshot())
     val activeIsWhoop by viewModel.activeIsWhoop.collectAsStateWithLifecycle()
     val ringPct by viewModel.ouraBatteryPct.collectAsStateWithLifecycle()
-    val clockTick by produceState(0) {
-        while (true) {
-            delay(30_000)
-            value++
-        }
-    }
     val requestScan = rememberRequestScan {
         viewModel.connect()
         scope.launch {
@@ -2705,13 +2699,11 @@ internal fun RailActions(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
-        key(clockTick) {
-            SyncStatusChip(
-                backfilling = live.backfilling, chunks = live.syncChunksThisSession,
-                lastSyncAt = live.lastSyncAt, historySyncExperimental = live.historySyncExperimental,
-                scanning = live.scanning, onRescan = if (live.connected) null else requestScan,
-            )
-        }
+        SyncStatusChip(
+            backfilling = live.backfilling, chunks = live.syncChunksThisSession,
+            lastSyncAt = live.lastSyncAt, historySyncExperimental = live.historySyncExperimental,
+            scanning = live.scanning, onRescan = if (live.connected) null else requestScan,
+        )
         ActiveBatteryRing(
             battery = HeaderBatteryDisplay.resolve(
                 activeIsWhoop = activeIsWhoop, connected = live.connected,
@@ -2860,10 +2852,18 @@ private fun LiquidTodayHeader(
     }
 }
 
+/** Emit the actual wall clock while collected; this does not request a wearable synchronization. */
+internal fun syncAgeClock(nowSeconds: () -> Long = { System.currentTimeMillis() / 1000L }): Flow<Long> = flow {
+    while (true) {
+        emit(nowSeconds())
+        delay(30_000L)
+    }
+}
+
 /** Compact sync-status control. The app shell owns routine progress; this existing chip
  *  retains the last-sync readout, experimental history status, and reconnect action. */
 @Composable
-private fun SyncStatusChip(
+internal fun SyncStatusChip(
     backfilling: Boolean,
     chunks: Int,
     lastSyncAt: Long?,
@@ -2876,17 +2876,21 @@ private fun SyncStatusChip(
     // Null leaves the chip exactly as it was, which is what the other callers of it want.
     scanning: Boolean = false,
     onRescan: (() -> Unit)? = null,
+    clock: Flow<Long>? = null,
 ) {
-    // The clock and the translated "now" word are resolved HERE, in the composable that already depends
-    // on both, and handed down — so `SyncChipState.resolve` stays a genuinely pure decision that a plain
-    // JVM unit test can call with no attached Application. Reading the clock at composition time (rather
-    // than snapshotting it) is unchanged behaviour: `shortSyncAgo` did exactly this on every recomposition.
+    // Both the compact header and rail refresh only this chip, not the dashboard.
+    // No ticker is needed during an active sync or without a known historical sync timestamp.
+    val nowSec = if (!backfilling && lastSyncAt != null) {
+        val ticks = remember(clock) { clock ?: syncAgeClock() }
+        val tick by ticks.collectAsStateWithLifecycle(initialValue = System.currentTimeMillis() / 1000L)
+        tick
+    } else System.currentTimeMillis() / 1000L
     val state = SyncChipState.resolve(
         backfilling = backfilling,
         chunks = chunks,
         lastSyncAtSec = lastSyncAt,
         historySyncExperimental = historySyncExperimental,
-        nowSec = System.currentTimeMillis() / 1000L,
+        nowSec = nowSec,
         pagesBehind = pagesBehind,
     )
     // Offered only when there is an action to run and no scan already running, the same rule the

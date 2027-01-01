@@ -3,6 +3,10 @@ package com.noop.ui
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
 
 /**
  * #245: `SyncChipState.resolve` is the one place the Today top bar's `SyncStatusChip` decides which of
@@ -73,6 +77,13 @@ class SyncChipStateTest {
             nowSec = NOW,
         )
         assertTrue("A known last-sync should win over the experimental fallback", state is SyncChipState.Synced)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun syncAgeClockEmitsActualTimeAtThirtySecondIntervals() = runTest {
+        val readings = syncAgeClock { NOW + testScheduler.currentTime / 1000L }.take(3).toList()
+        assertEquals(listOf(NOW, NOW + 30L, NOW + 60L), readings)
     }
 
     /**
