@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -61,6 +62,21 @@ class MoreSoftwareUpdateCardTest {
         compose.onNodeWithContentDescription("Data · 3").performClick()
         compose.onNodeWithText(preview).assertExists()
         compose.runOnIdle { assertEquals(2, toggles) }
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun groupDisclosureStateUsesLocalizedAccessibilityLabels() {
+        var expanded by mutableStateOf(false)
+        compose.setContent {
+            MoreGroupHeader("Daten", 3, expanded, "") { expanded = !expanded }
+        }
+        val collapsed = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Reduziert")
+        val opened = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Erweitert")
+        compose.onNode(hasClickAction()).assert(collapsed).performClick()
+        compose.onNode(hasClickAction()).assert(opened)
+        compose.onNode(hasClickAction()).performClick()
+        compose.onNode(hasClickAction()).assert(collapsed)
     }
 
     @Test

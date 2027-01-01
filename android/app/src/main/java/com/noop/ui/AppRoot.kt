@@ -1429,6 +1429,9 @@ internal fun MoreGroupHeader(title: String, destinationCount: Int, expanded: Boo
         R.string.today_source_count_joiner, title,
         NumberFormat.getIntegerInstance(locale).format(destinationCount),
     )
+    val disclosureState = stringResource(
+        if (expanded) R.string.settings_disclosure_expanded else R.string.settings_disclosure_collapsed,
+    )
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 0f else -90f,
         animationSpec = tween(durationMillis = 240, easing = NavEasing),
@@ -1443,7 +1446,7 @@ internal fun MoreGroupHeader(title: String, destinationCount: Int, expanded: Boo
                 contentDescription = if (!expanded && preview.isNotEmpty()) {
                     listOf(heading, preview).joinToString(". ")
                 } else heading
-                stateDescription = if (expanded) "Expanded" else "Collapsed"
+                stateDescription = disclosureState
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
