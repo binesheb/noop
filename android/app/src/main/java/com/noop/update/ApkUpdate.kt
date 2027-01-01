@@ -70,7 +70,19 @@ internal object ApkTrust {
 /** One user-initiated private-cache download. Partial files are never shared with the installer. */
 internal object ApkUpdate {
     data class Progress(val bytes: Long, val total: Long, val bytesPerSecond: Long) {
-        val etaSeconds: Long? get() = if (bytesPerSecond > 0) (total - bytes) / bytesPerSecond else null
+        // An incomplete transfer always has at least one second remaining at the measured rate.
+        // Once all bytes arrive, verification has a separate status and no download ETA.
+        val etaSeconds: Long? get() = if (bytesPerSecond > 0 && bytes in 1 until total)
+            (total - bytes - 1) / bytesPerSecond + 1 else null
+
+        companion object {
+            fun measured(bytes: Long, total: Long, elapsedNanos: Long): Progress {
+                // Apk metadata caps the byte count, so the integer rate numerator cannot overflow.
+                val rate = if (bytes in 1..total && total <= UpdateCheck.MAX_APK_BYTES && elapsedNanos > 0)
+                    bytes * 1_000_000_000L / elapsedNanos else 0L
+                return Progress(bytes, total, rate)
+            }
+        }
     }
 
     suspend fun download(context: Context, apk: UpdateCheck.Apk, progress: (Progress) -> Unit): File =
@@ -121,9 +133,12 @@ internal object ApkUpdate {
                                     count += n
                                     require(count <= apk.size)
                                     output.write(buffer, 0, n)
-                                    if (elapsed - lastReport >= 250_000_000L || count == apk.size) {
-                                        lastReport = elapsed
-                                        progress(Progress(count, apk.size, if (elapsed > 0) (count * 1_000_000_000L / elapsed) else 0))
+                                    // Include the time spent waiting for this read and writing its bytes.
+                                    // Using the pre-read timestamp overstates throughput after a slow read.
+                                    val observedElapsed = System.nanoTime() - start
+                                    if (observedElapsed - lastReport >= 250_000_000L || count == apk.size) {
+                                        lastReport = observedElapsed
+                                        progress(Progress.measured(count, apk.size, observedElapsed))
                                     }
                                 }
                             }

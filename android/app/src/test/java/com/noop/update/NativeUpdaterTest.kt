@@ -77,6 +77,23 @@ class NativeUpdaterTest {
         } finally { file.delete() }
     }
 
+    @Test fun transferRateUsesMeasuredElapsedTimeAndRoundsRemainingUp() {
+        val progress = ApkUpdate.Progress.measured(99, 100, 2_000_000_000L)
+        assertEquals(49L, progress.bytesPerSecond)
+        assertEquals(1L, progress.etaSeconds)
+        assertEquals(3L, ApkUpdate.Progress(1, 10, 3).etaSeconds)
+        assertEquals(4L, ApkUpdate.Progress(1, 11, 3).etaSeconds)
+    }
+
+    @Test fun downloadEtaIsAbsentBeforeMeasurementAndDuringVerification() {
+        assertNull(ApkUpdate.Progress(0, 100, 0).etaSeconds)
+        assertNull(ApkUpdate.Progress.measured(50, 100, 0).etaSeconds)
+        assertNull(ApkUpdate.Progress.measured(100, 100, 2_000_000_000L).etaSeconds)
+        assertNull(ApkUpdate.Progress(101, 100, 50).etaSeconds)
+        assertNull(ApkUpdate.Progress(1, 0, 50).etaSeconds)
+        assertNull(ApkUpdate.Progress.measured(50, 100, -1).etaSeconds)
+    }
+
     @Test fun reminderIsLocalCalendarDateNotElapsedHours() {
         val day = LocalDate.of(2026, 3, 29)
         assertTrue(UpdateWatch.reminderSuppressed(day.toString(), day.toString()))
