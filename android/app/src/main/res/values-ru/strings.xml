@@ -2774,6 +2774,8 @@
     <string name="l10n_app_changelog_large_backup_restore_0696b070">Восстановление больших резервных копий</string>
     <string name="backup_merge_preview_title">Просмотреть объединение резервной копии?</string>
     <string name="backup_merge_preview_body">Проверить исторические записи из %1$s без изменения текущих данных.</string>
+    <string name="backup_merge_selected_file">выбранного файла</string>
+    <string name="backup_merge_dated_snapshot">резервной копии от %1$s</string>
     <string name="backup_merge_preview_action">Предпросмотр</string>
     <string name="backup_merge_preview_note">Предпросмотр резервной копии не изменяет текущие данные.</string>
     <string name="l10n_app_changelog_merge_backup_history_0f12c36e">Объединение истории из резервной копии</string>

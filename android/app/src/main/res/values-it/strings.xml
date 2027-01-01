@@ -2847,6 +2847,8 @@
     <string name="l10n_app_changelog_large_backup_restore_0696b070">Ripristino di backup di grandi dimensioni</string>
     <string name="backup_merge_preview_title">Visualizzare l’anteprima dell’unione del backup?</string>
     <string name="backup_merge_preview_body">Controlla i dati storici di %1$s senza modificare i dati attuali.</string>
+    <string name="backup_merge_selected_file">un file selezionato</string>
+    <string name="backup_merge_dated_snapshot">una copia di backup di %1$s</string>
     <string name="backup_merge_preview_action">Anteprima</string>
     <string name="backup_merge_preview_note">L’anteprima di un backup non modifica i dati attuali.</string>
     <string name="l10n_app_changelog_merge_backup_history_0f12c36e">Unisci la cronologia del backup</string>

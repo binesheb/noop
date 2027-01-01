@@ -2892,6 +2892,8 @@
     <string name="l10n_app_changelog_large_backup_restore_0696b070">Große Sicherungen wiederherstellen</string>
     <string name="backup_merge_preview_title">Zusammenführung der Sicherung prüfen?</string>
     <string name="backup_merge_preview_body">Historische Datensätze aus %1$s prüfen, ohne aktuelle Daten zu ändern.</string>
+    <string name="backup_merge_selected_file">der ausgewählten Datei</string>
+    <string name="backup_merge_dated_snapshot">der Sicherung von %1$s</string>
     <string name="backup_merge_preview_action">Vorschau</string>
     <string name="backup_merge_preview_note">Die Vorschau einer Sicherung ändert keine aktuellen Daten.</string>
     <string name="l10n_app_changelog_merge_backup_history_0f12c36e">Sicherungsverlauf zusammenführen</string>

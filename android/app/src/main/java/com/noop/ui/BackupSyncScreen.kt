@@ -115,7 +115,7 @@ fun BackupSyncScreen() {
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        pendingRestore = "the selected file" to uri
+        pendingRestore = context.getString(R.string.backup_merge_selected_file) to uri
     }
 
     LazyScreenScaffold(
@@ -615,13 +615,17 @@ internal fun BackupSnapshotPickerBody(
             } else {
                 snap.name
             }
+            val label = if (snap.timeMs > 0L) {
+                stringResource(R.string.backup_merge_dated_snapshot, whenLabel)
+            } else {
+                snap.name
+            }
             Text(
                 text = whenLabel,
                 style = NoopType.body,
                 color = Palette.textPrimary,
                 modifier = Modifier.fillMaxWidth()
                     .clickable {
-                        val label = if (snap.timeMs > 0L) "the backup from $whenLabel" else snap.name
                         onSelect(label, snap.uri)
                     }
                     .padding(vertical = 10.dp),

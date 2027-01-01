@@ -2871,6 +2871,8 @@
     <string name="l10n_app_changelog_large_backup_restore_0696b070">Restauro de cópias de segurança grandes</string>
     <string name="backup_merge_preview_title">Pré-visualizar a junção da cópia de segurança?</string>
     <string name="backup_merge_preview_body">Verifique os registos históricos de %1$s sem alterar os dados atuais.</string>
+    <string name="backup_merge_selected_file">um ficheiro selecionado</string>
+    <string name="backup_merge_dated_snapshot">uma cópia de segurança de %1$s</string>
     <string name="backup_merge_preview_action">Pré-visualizar</string>
     <string name="backup_merge_preview_note">A pré-visualização de uma cópia de segurança não altera os dados atuais.</string>
     <string name="l10n_app_changelog_merge_backup_history_0f12c36e">Combinar histórico da cópia de segurança</string>

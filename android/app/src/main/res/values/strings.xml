@@ -2908,6 +2908,8 @@
     <string name="l10n_app_changelog_large_backup_restore_0696b070">Large backup restore</string>
     <string name="backup_merge_preview_title">Preview backup merge?</string>
     <string name="backup_merge_preview_body">Check historical records from %1$s without changing current data.</string>
+    <string name="backup_merge_selected_file">the selected file</string>
+    <string name="backup_merge_dated_snapshot">the backup from %1$s</string>
     <string name="backup_merge_preview_action">Preview</string>
     <string name="backup_merge_preview_note">Previewing a backup does not change current data.</string>
     <string name="l10n_app_changelog_merge_backup_history_0f12c36e">Merge backup history</string>
