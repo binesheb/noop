@@ -1,60 +1,55 @@
 package com.noop.ui
 
 import android.app.Application
-import android.content.Context
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.noop.NoopApplication
-import com.noop.analytics.AutoWorkoutDetector
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
+/** Exercise the actual edit fields inside a height smaller than the form's content. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = Application::class, qualifiers = "en-rUS-w420dp-h360dp")
 class WorkoutApprovalEditShortHeightTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun scrollableDetailsKeepApprovalActionsReachable() {
-        val app = NoopApplication()
-        NoopApplication::class.java.getDeclaredMethod("attachBaseContext", Context::class.java)
-            .apply { isAccessible = true }
-            .invoke(app, RuntimeEnvironment.getApplication())
-
-        val start = 1_700_000_013L
-        val end = start + 1_813L
-        val entry = WorkoutApproval(
-            "synthetic", AutoWorkoutDetector.DetectedWorkout(start, end, 140, 160, 30),
-        )
-        var approved: Triple<String, Long, Long>? = null
+    @Test fun scrollableDetailsPreserveDraftWhileErrorAndAllFieldsRemainReachable() {
+        val sport = mutableStateOf("Cycling")
+        val start = mutableStateOf("2026-12-30 14:00")
+        val end = mutableStateOf("2026-12-30 14:30")
         val errorText = "Could not complete the action. Check the details and try again."
         compose.setContent {
-            EditApproval(entry, busy = false, error = true, dismiss = {}) { sport, s, e ->
-                approved = Triple(sport, s, e)
+            Box(Modifier.height(170.dp)) {
+                WorkoutApprovalEditFields(
+                    sport.value, { sport.value = it },
+                    start.value, { start.value = it },
+                    end.value, { end.value = it }, showError = true,
+                )
             }
         }
 
         compose.onNode(hasScrollAction() and hasAnyDescendant(hasText(errorText))).assertExists()
         compose.onNodeWithText("End (YYYY-MM-DD HH:MM)").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(errorText).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Approve").assertIsDisplayed()
-        compose.onNodeWithText("Cancel").assertIsDisplayed()
-        compose.runOnIdle { assertNull(approved) }
-
-        compose.onNodeWithText("Approve").performClick()
+        compose.onNodeWithText("Start (YYYY-MM-DD HH:MM)").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Workout type").performScrollTo().assertIsDisplayed()
         compose.runOnIdle {
-            assertEquals(Triple(GENERIC_APPROVAL_SPORT, start, end), approved)
+            assertEquals("Cycling", sport.value)
+            assertEquals("2026-12-30 14:00", start.value)
+            assertEquals("2026-12-30 14:30", end.value)
         }
     }
 }

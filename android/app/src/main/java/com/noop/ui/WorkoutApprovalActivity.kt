@@ -182,6 +182,39 @@ class WorkoutApprovalActivity : ComponentActivity() {
         }
     }
 
+    @Composable
+    private fun EditApproval(entry: WorkoutApproval, busy: Boolean, error: Boolean, dismiss: () -> Unit, approve: (String, Long, Long) -> Unit) {
+        val formatter = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).apply { isLenient = false } }
+        val originalStart = remember(entry.id) { formatter.format(Date(entry.startSec * 1000L)) }
+        val originalEnd = remember(entry.id) { formatter.format(Date(entry.endSec * 1000L)) }
+        var sport by rememberSaveable(entry.id) { mutableStateOf(entry.sport) }
+        var start by rememberSaveable(entry.id) { mutableStateOf(originalStart) }
+        var end by rememberSaveable(entry.id) { mutableStateOf(originalEnd) }
+        var invalid by rememberSaveable(entry.id) { mutableStateOf(false) }
+        fun parse(value: String): Long? {
+            val position = java.text.ParsePosition(0)
+            val parsed = formatter.parse(value, position) ?: return null
+            return if (position.index == value.length) parsed.time / 1000L else null
+        }
+        AlertDialog(onDismissRequest = { if (!busy) dismiss() },
+            title = { Text(stringResource(R.string.workout_approval_edit)) },
+            text = {
+                WorkoutApprovalEditFields(sport, { sport = it }, start, { start = it },
+                    end, { end = it }, invalid || error)
+            },
+            confirmButton = {
+                Button(enabled = !busy, onClick = {
+                    val s = if (start == originalStart) entry.startSec else parse(start)
+                    val e = if (end == originalEnd) entry.endSec else parse(end)
+                    if (s == null || e == null || WorkoutEditing.buildManualRowFromSpan(
+                            entry.deviceId, s, e, sport, entry.candidate.avgBpm, null) == null) invalid = true
+                    else approve(sport, s, e)
+                }) { Text(stringResource(R.string.workout_approval_approve)) }
+            },
+            dismissButton = { TextButton(enabled = !busy, onClick = dismiss) { Text(stringResource(android.R.string.cancel)) } },
+        )
+    }
+
     companion object {
         fun open(context: Context) {
             context.startActivity(Intent(context, WorkoutApprovalActivity::class.java))
@@ -189,42 +222,24 @@ class WorkoutApprovalActivity : ComponentActivity() {
     }
 }
 
+/** Scroll only the dialog details; Material's confirmation and cancellation slots stay fixed. */
 @Composable
-internal fun EditApproval(entry: WorkoutApproval, busy: Boolean, error: Boolean, dismiss: () -> Unit, approve: (String, Long, Long) -> Unit) {
-    val formatter = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).apply { isLenient = false } }
-    val originalStart = remember(entry.id) { formatter.format(Date(entry.startSec * 1000L)) }
-    val originalEnd = remember(entry.id) { formatter.format(Date(entry.endSec * 1000L)) }
-    var sport by rememberSaveable(entry.id) { mutableStateOf(entry.sport) }
-    var start by rememberSaveable(entry.id) { mutableStateOf(originalStart) }
-    var end by rememberSaveable(entry.id) { mutableStateOf(originalEnd) }
-    var invalid by rememberSaveable(entry.id) { mutableStateOf(false) }
-    fun parse(value: String): Long? {
-        val position = java.text.ParsePosition(0)
-        val parsed = formatter.parse(value, position) ?: return null
-        return if (position.index == value.length) parsed.time / 1000L else null
+internal fun WorkoutApprovalEditFields(
+    sport: String,
+    onSportChange: (String) -> Unit,
+    start: String,
+    onStartChange: (String) -> Unit,
+    end: String,
+    onEndChange: (String) -> Unit,
+    showError: Boolean,
+) {
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(Metrics.space8),
+    ) {
+        OutlinedTextField(sport, onSportChange, label = { Text(stringResource(R.string.workout_approval_sport)) }, singleLine = true)
+        OutlinedTextField(start, onStartChange, label = { Text(stringResource(R.string.workout_approval_start)) }, singleLine = true)
+        OutlinedTextField(end, onEndChange, label = { Text(stringResource(R.string.workout_approval_end)) }, singleLine = true)
+        if (showError) Text(stringResource(R.string.workout_approval_error), color = Palette.statusCritical)
     }
-    AlertDialog(onDismissRequest = { if (!busy) dismiss() },
-        title = { Text(stringResource(R.string.workout_approval_edit)) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(Metrics.space8),
-            ) {
-                OutlinedTextField(sport, { sport = it }, label = { Text(stringResource(R.string.workout_approval_sport)) }, singleLine = true)
-                OutlinedTextField(start, { start = it }, label = { Text(stringResource(R.string.workout_approval_start)) }, singleLine = true)
-                OutlinedTextField(end, { end = it }, label = { Text(stringResource(R.string.workout_approval_end)) }, singleLine = true)
-                if (invalid || error) Text(stringResource(R.string.workout_approval_error), color = Palette.statusCritical)
-            }
-        },
-        confirmButton = {
-            Button(enabled = !busy, onClick = {
-                val s = if (start == originalStart) entry.startSec else parse(start)
-                val e = if (end == originalEnd) entry.endSec else parse(end)
-                if (s == null || e == null || WorkoutEditing.buildManualRowFromSpan(
-                        entry.deviceId, s, e, sport, entry.candidate.avgBpm, null) == null) invalid = true
-                else approve(sport, s, e)
-            }) { Text(stringResource(R.string.workout_approval_approve)) }
-        },
-        dismissButton = { TextButton(enabled = !busy, onClick = dismiss) { Text(stringResource(android.R.string.cancel)) } },
-    )
 }
