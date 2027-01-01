@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.6.4"
+    const val CURRENT_VERSION = "12.7.0"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.7.0",
+            title = uiString(R.string.l10n_app_changelog_see_feature_counts_in_more_menus_80d627e6),
+            date = "January 2027",
+            items = listOf(
+                "**Android More.** Each menu group now shows how many existing destinations it contains, even while collapsed. Existing previews, navigation, settings and search remain unchanged.",
+            ),
+        ),
         Release(
             version = "12.6.4",
             title = uiString(R.string.l10n_app_changelog_avoid_duplicate_workout_discovery_retries_2ac184f2),

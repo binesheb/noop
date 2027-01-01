@@ -2827,4 +2827,5 @@
     <string name="l10n_app_changelog_keep_key_metrics_controls_reachable_on_f8a9363f">Кнопки ключевых метрик доступны на небольших экранах</string>
     <string name="l10n_app_changelog_scroll_workout_edit_details_on_short_c05c2247">Прокручивайте параметры редактирования тренировки</string>
     <string name="l10n_app_changelog_avoid_duplicate_workout_discovery_retries_2ac184f2">Предотвращение повторных попыток обнаружения тренировок</string>
+    <string name="l10n_app_changelog_see_feature_counts_in_more_menus_80d627e6">Количество функций в разделах меню «Ещё»</string>
 </resources>

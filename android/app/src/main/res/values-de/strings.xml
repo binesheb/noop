@@ -2943,4 +2943,5 @@
     <string name="l10n_app_changelog_keep_key_metrics_controls_reachable_on_f8a9363f">Bedienelemente für Kennzahlen auf kurzen Bildschirmen erreichen</string>
     <string name="l10n_app_changelog_scroll_workout_edit_details_on_short_c05c2247">Trainingsdetails auf kurzen Bildschirmen scrollen</string>
     <string name="l10n_app_changelog_avoid_duplicate_workout_discovery_retries_2ac184f2">Doppelte Wiederholungen der Trainingserkennung vermeiden</string>
+    <string name="l10n_app_changelog_see_feature_counts_in_more_menus_80d627e6">Anzahl der Funktionen in Mehr-Menüs sehen</string>
 </resources>
