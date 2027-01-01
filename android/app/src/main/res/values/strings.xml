@@ -2977,4 +2977,5 @@
     <string name="l10n_app_changelog_localized_backup_preview_labels_a106b83e">Localized backup preview labels</string>
     <string name="l10n_app_changelog_live_heartbeat_halo_on_your_profile_2758f724">Live heartbeat halo on your profile picture</string>
     <string name="l10n_app_changelog_home_sync_age_stays_current_55b3071c">Home sync age stays current</string>
+    <string name="l10n_app_changelog_live_heart_rate_on_today_de3d7a17">Live heart rate on Today</string>
 </resources>

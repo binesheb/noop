@@ -2966,4 +2966,5 @@
     <string name="l10n_app_changelog_localized_backup_preview_labels_a106b83e">Przetłumaczone etykiety podglądu kopii zapasowej</string>
     <string name="l10n_app_changelog_live_heartbeat_halo_on_your_profile_2758f724">Pulsująca obwódka zdjęcia profilowego</string>
     <string name="l10n_app_changelog_home_sync_age_stays_current_55b3071c">Czas od synchronizacji na ekranie głównym jest aktualny</string>
+    <string name="l10n_app_changelog_live_heart_rate_on_today_de3d7a17">Tętno na żywo na ekranie Dzisiaj</string>
 </resources>

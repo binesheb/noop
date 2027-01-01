@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.8.7"
+    const val CURRENT_VERSION = "12.9.0"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.9.0",
+            title = uiString(R.string.l10n_app_changelog_live_heart_rate_on_today_de3d7a17),
+            date = "January 2027",
+            items = listOf(
+                "**Android Today.** The heart-rate card now displays fresh WHOOP BPM separately from its stored five-minute history, even before enough history exists to draw a chart. The live value disappears when the reading is stale or the device disconnects; past days and recorded trends stay unchanged.",
+            ),
+        ),
         Release(
             version = "12.8.7",
             title = uiString(R.string.l10n_app_changelog_home_sync_age_stays_current_55b3071c),
