@@ -54,6 +54,7 @@ import java.util.concurrent.TimeUnit
 internal class WorkoutApprovals(private val app: NoopApplication) {
     private val prefs = app.getSharedPreferences("noop_workout_approvals", Context.MODE_PRIVATE)
     private val mutex = Mutex()
+    private val retryGate = DiscoveryRetryGate()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val loaded = runCatching { read() }
     private val _entries = MutableStateFlow(loaded.getOrDefault(emptyList()))
@@ -105,10 +106,20 @@ internal class WorkoutApprovals(private val app: NoopApplication) {
     }
 
     fun retryDiscovery() {
-        scope.launch { try { scan() } catch (cancel: CancellationException) { throw cancel } catch (_: Exception) { /* state reports failure */ } }
+        scope.launch {
+            retryGate.runIfIdle {
+                try { scan(retryOnly = true) }
+                catch (cancel: CancellationException) { throw cancel }
+                catch (_: Exception) { /* state reports failure */ }
+            }
+        }
     }
 
-    suspend fun scan() = mutex.withLock {
+    suspend fun scan() = scan(retryOnly = false)
+
+    private suspend fun scan(retryOnly: Boolean) = mutex.withLock {
+        // A background scan may already have resolved the error while the UI waited.
+        if (retryOnly && !_discovery.value.canRetry) return@withLock
         if (!NoopPrefs.autoDetectWorkouts(app)) return@withLock
         // A process-wide activity snapshot, not a modal visibility flag. The app shell can
         // observe an already-running scan after resuming or rotating without restarting it.

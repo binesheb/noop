@@ -1,6 +1,7 @@
 package com.noop.ui
 
 import com.noop.analytics.AutoWorkoutDetector
+import kotlinx.coroutines.sync.Mutex
 
 // Android presentation state only; neither a workout row nor part of cross-platform backups.
 internal const val GENERIC_APPROVAL_SPORT = "Workout"
@@ -69,10 +70,26 @@ internal enum class DiscoveryStage {
 }
 
 internal data class DiscoveryProgress(val stage: DiscoveryStage = DiscoveryStage.COMPLETE) {
+    val canRetry: Boolean get() = stage == DiscoveryStage.ERROR
+
     // Late callbacks from a disabled/cancelled scan must not resurrect its progress.
     fun advance(next: DiscoveryStage): DiscoveryProgress =
         if (stage.isRunning) copy(stage = next) else this
 
     fun dismissError(): DiscoveryProgress =
         if (stage == DiscoveryStage.ERROR) DiscoveryProgress() else this
+}
+
+/** At most one explicit retry may wait for or run the existing serialized scan. */
+internal class DiscoveryRetryGate {
+    private val retry = Mutex()
+
+    suspend fun runIfIdle(action: suspend () -> Unit) {
+        if (!retry.tryLock()) return
+        try {
+            action()
+        } finally {
+            retry.unlock()
+        }
+    }
 }
