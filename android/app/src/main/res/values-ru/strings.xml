@@ -2836,4 +2836,5 @@
     <string name="inbox_summary_empty">Новости приложения и ваших данных</string>
     <string name="inbox_summary_read">Всё прочитано</string>
     <string name="inbox_summary_unread">Непрочитанные: %1$d</string>
+    <string name="l10n_app_changelog_localized_updates_inbox_summary_4cf4ba4a">Локализованная сводка входящих обновлений</string>
 </resources>

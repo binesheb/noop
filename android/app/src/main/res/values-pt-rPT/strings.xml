@@ -2931,4 +2931,5 @@
     <string name="inbox_summary_empty">Novidades na aplicação e nos seus dados</string>
     <string name="inbox_summary_read">Tudo lido</string>
     <string name="inbox_summary_unread">Por ler: %1$d</string>
+    <string name="l10n_app_changelog_localized_updates_inbox_summary_4cf4ba4a">Resumo localizado da caixa de atualizações</string>
 </resources>

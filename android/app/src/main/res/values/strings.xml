@@ -2968,4 +2968,5 @@
     <string name="inbox_summary_empty">What\'s new in the app and your data</string>
     <string name="inbox_summary_read">All caught up</string>
     <string name="inbox_summary_unread">Unread: %1$d</string>
+    <string name="l10n_app_changelog_localized_updates_inbox_summary_4cf4ba4a">Localized Updates inbox summary</string>
 </resources>

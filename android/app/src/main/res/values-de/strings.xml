@@ -2952,4 +2952,5 @@
     <string name="inbox_summary_empty">Neues in der App und deinen Daten</string>
     <string name="inbox_summary_read">Alles gelesen</string>
     <string name="inbox_summary_unread">Ungelesen: %1$d</string>
+    <string name="l10n_app_changelog_localized_updates_inbox_summary_4cf4ba4a">Lokalisierte Übersicht im Posteingang</string>
 </resources>
