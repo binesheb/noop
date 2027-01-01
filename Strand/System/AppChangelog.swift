@@ -7,7 +7,7 @@ enum AppChangelog {
 
     /// Bump this when you add a release below. The "What's New" sheet shows automatically when the
     /// stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
-    static let currentVersion = "12.6.2"
+    static let currentVersion = "12.6.3"
 
     struct Release: Identifiable {
         let version: String
@@ -19,6 +19,14 @@ enum AppChangelog {
 
     /// Newest first.
     static let releases: [Release] = [
+        Release(
+            version: "12.6.3",
+            title: "Scroll workout edit details on short screens",
+            date: "January 2027",
+            items: [
+                "**Android workout review.** Scroll workout type, start, end and validation details independently of the approval and cancel actions.",
+            ]
+        ),
         Release(
             version: "12.6.2",
             title: "Keep Key Metrics controls reachable on short screens",
