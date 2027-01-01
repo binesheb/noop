@@ -2961,4 +2961,5 @@
     <string name="l10n_app_changelog_avoid_duplicate_workout_discovery_retries_2ac184f2">Avoid duplicate workout discovery retries</string>
     <string name="l10n_app_changelog_see_feature_counts_in_more_menus_80d627e6">See feature counts in More menus</string>
     <string name="l10n_app_changelog_scroll_long_backup_progress_details_on_ba3fa4f3">Scroll long backup progress details on short screens</string>
+    <string name="l10n_app_changelog_more_accurate_update_download_time_estimates_bd464f3d">More accurate update download time estimates</string>
 </resources>

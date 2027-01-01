@@ -2900,4 +2900,5 @@
     <string name="l10n_app_changelog_avoid_duplicate_workout_discovery_retries_2ac184f2">Evita tentativi duplicati di rilevamento degli allenamenti</string>
     <string name="l10n_app_changelog_see_feature_counts_in_more_menus_80d627e6">Visualizza il numero di funzioni nei menu Altro</string>
     <string name="l10n_app_changelog_scroll_long_backup_progress_details_on_ba3fa4f3">Scorri i dettagli del backup sugli schermi piccoli</string>
+    <string name="l10n_app_changelog_more_accurate_update_download_time_estimates_bd464f3d">Stime più precise del tempo di download degli aggiornamenti</string>
 </resources>

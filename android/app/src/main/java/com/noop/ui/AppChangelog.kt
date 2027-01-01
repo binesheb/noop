@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.7.1"
+    const val CURRENT_VERSION = "12.7.2"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.7.2",
+            title = uiString(R.string.l10n_app_changelog_more_accurate_update_download_time_estimates_bd464f3d),
+            date = "January 2027",
+            items = listOf(
+                "**Android updater.** Download speed accounts for the time taken to receive each chunk, and remaining-time estimates no longer show zero before the download has finished or while the APK is being verified.",
+            ),
+        ),
         Release(
             version = "12.7.1",
             title = uiString(R.string.l10n_app_changelog_scroll_long_backup_progress_details_on_ba3fa4f3),
