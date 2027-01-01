@@ -361,7 +361,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
         // Signal Trust rail — one tile per signal that has to be current for the console to be trusted.
         item {
         SignalTrustRail(live = live, bpm = bpm, activeConnection = activeConnection,
-            activeIsWhoop = activeIsWhoop, ouraBatteryPct = ouraBatteryPct)
+            activeIsWhoop = activeIsWhoop, ouraBatteryPct = ouraBatteryPct, viewModel = viewModel)
         }
 
         // Max HR + the top-zone entry threshold (read-only; manage coaching in Automations).
@@ -1313,8 +1313,16 @@ private fun SignalTrustRail(
     activeConnection: Boolean,
     activeIsWhoop: Boolean,
     ouraBatteryPct: Int?,
+    viewModel: AppViewModel,
 ) {
-    val tiles = signalTiles(live, bpm, activeConnection, activeIsWhoop, ouraBatteryPct)
+    // A bonded strap is not proof that a current HR packet has arrived. Use the same
+    // address-bound, lifecycle-aware freshness gate as the profile and Today indicators.
+    val freshWhoopBpm = if (activeIsWhoop) rememberDeviceHeartbeatBpm(viewModel) else null
+    val trustBpm = LiveConsoleReadout.trustHeartRateBpm(activeIsWhoop, bpm, freshWhoopBpm)
+    val whoopDetail = if (activeIsWhoop) {
+        uiString(if (trustBpm != null) R.string.action_live_hr else R.string.live_signal_no_fresh_hr)
+    } else null
+    val tiles = signalTiles(live, trustBpm, activeConnection, activeIsWhoop, ouraBatteryPct, whoopDetail)
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         SectionHeader(title = uiString(R.string.l10n_live_screen_signal_trust_4a91fe00), overline = "Proof that the console is current")
         // Two tiles per row (a LazyVerticalGrid can't live inside the scrolling ScreenScaffold —
@@ -1344,11 +1352,12 @@ private fun signalTiles(
     activeConnection: Boolean,
     activeIsWhoop: Boolean,
     ouraBatteryPct: Int?,
+    whoopHrDetail: String?,
 ): List<SignalTile> = listOf(
     SignalTile(
         "Heart rate",
-        bpm?.let { "$it bpm" } ?: "Missing",
-        if (activeConnection || ringStreaming(live)) "Streaming now" else "No active stream",
+        bpm?.let { "$it bpm" } ?: if (activeIsWhoop) "—" else "Missing",
+        whoopHrDetail ?: if (activeConnection || ringStreaming(live)) "Streaming now" else "No active stream",
         if (bpm == null) Palette.textTertiary else Palette.accent,
     ),
     SignalTile(

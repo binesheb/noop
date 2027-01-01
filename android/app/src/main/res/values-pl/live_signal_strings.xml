@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_signal_no_fresh_hr">Brak aktualnego pomiaru</string>
+</resources>

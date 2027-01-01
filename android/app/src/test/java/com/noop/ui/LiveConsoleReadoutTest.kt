@@ -24,6 +24,27 @@ class LiveConsoleReadoutTest {
         sourceKind = "liveBLE", capabilities = "hr", status = "active", addedAt = 0L, lastSeenAt = 0L,
     )
 
+    @Test
+    fun whoopTrustTileUsesTheFreshPacketRatherThanTheSmoothedConsoleReading() {
+        assertEquals(78, LiveConsoleReadout.trustHeartRateBpm(true, 74, 78))
+        assertEquals(78, LiveConsoleReadout.trustHeartRateBpm(true, null, 78))
+    }
+
+    @Test
+    fun whoopTrustTileNeverFallsBackToCachedOrInvalidValues() {
+        assertNull(LiveConsoleReadout.trustHeartRateBpm(true, 74, null))
+        assertNull(LiveConsoleReadout.trustHeartRateBpm(true, 74, 29))
+        assertNull(LiveConsoleReadout.trustHeartRateBpm(true, 74, 221))
+        assertEquals(30, LiveConsoleReadout.trustHeartRateBpm(true, null, 30))
+        assertEquals(220, LiveConsoleReadout.trustHeartRateBpm(true, null, 220))
+    }
+
+    @Test
+    fun nonWhoopTrustTileKeepsItsOwnExistingConsoleReading() {
+        assertEquals(83, LiveConsoleReadout.trustHeartRateBpm(false, 83, 78))
+        assertNull(LiveConsoleReadout.trustHeartRateBpm(false, null, 78))
+    }
+
     // MARK: - activeIsWhoop
 
     @Test

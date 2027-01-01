@@ -17,6 +17,11 @@ import com.noop.data.PairedDeviceRow
  */
 object LiveConsoleReadout {
 
+    /** The WHOOP signal-trust tile proves a fresh packet, not a connection or cached/smoothed BPM.
+     * Other device readouts retain their existing behavior; this gate is WHOOP-specific. */
+    internal fun trustHeartRateBpm(activeIsWhoop: Boolean, consoleBpm: Int?, freshWhoopBpm: Int?): Int? =
+        if (activeIsWhoop) freshWhoopBpm?.takeIf { it in 30..220 } else consoleBpm
+
     /**
      * Whether the ACTIVE registry device is a WHOOP.
      *
