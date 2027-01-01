@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.R
 import com.noop.ble.SourceIdentity
 import com.noop.data.PairedDeviceRow
 import org.junit.Assert.assertEquals
@@ -43,6 +44,20 @@ class LiveConsoleReadoutTest {
     fun nonWhoopTrustTileKeepsItsOwnExistingConsoleReading() {
         assertEquals(83, LiveConsoleReadout.trustHeartRateBpm(false, 83, 78))
         assertNull(LiveConsoleReadout.trustHeartRateBpm(false, null, 78))
+    }
+
+    @Test
+    fun vesselLabelsRetainedNumberAsLastReadingUntilFreshEvidenceReturns() {
+        assertEquals(R.string.live_signal_last_reading, LiveConsoleReadout.whoopReadoutStatus(75, null))
+        assertEquals(R.string.live_signal_last_reading, LiveConsoleReadout.whoopReadoutStatus(75, 221))
+        assertEquals(R.string.action_live_hr, LiveConsoleReadout.whoopReadoutStatus(75, 78))
+        assertEquals(R.string.live_signal_last_reading, LiveConsoleReadout.whoopReadoutStatus(75, null))
+    }
+
+    @Test
+    fun emptyVesselNeverClaimsToShowALiveReading() {
+        assertEquals(R.string.live_signal_no_fresh_hr, LiveConsoleReadout.whoopReadoutStatus(null, null))
+        assertEquals(R.string.live_signal_no_fresh_hr, LiveConsoleReadout.whoopReadoutStatus(null, 78))
     }
 
     // MARK: - activeIsWhoop

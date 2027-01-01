@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="live_signal_no_fresh_hr">Aucune mesure récente</string>
+    <string name="live_signal_last_reading">Dernière mesure · non en direct</string>
 </resources>

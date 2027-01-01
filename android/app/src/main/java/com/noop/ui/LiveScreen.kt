@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -1125,8 +1126,12 @@ private fun HeartReadout(
     activeIsOura: Boolean, ringPhase: com.noop.ble.OuraLiveSource.LinkPhase,
     viewModel: AppViewModel, activeIsWhoop: Boolean,
 ) {
-    // Gate only decorative motion; retain the numeric BPM and fill when packets go stale.
-    val animateHr = if (activeIsWhoop) rememberDeviceHeartbeatBpm(viewModel) != null else true
+    // Keep the last numeric BPM and fill when packets go stale, but do not label them live.
+    val freshWhoopBpm = if (activeIsWhoop) rememberDeviceHeartbeatBpm(viewModel) else null
+    val animateHr = !activeIsWhoop || freshWhoopBpm != null
+    val whoopCaption = if (activeIsWhoop) {
+        uiString(LiveConsoleReadout.whoopReadoutStatus(bpm, freshWhoopBpm))
+    } else null
     // Tint by the live HR zone when streaming, the Effort world otherwise — the workouts/live colour world
     // (UNCHANGED from the hand-drawn ring this replaced: same zone→colour math, same value-sampled tint).
     val tint = when {
@@ -1170,7 +1175,10 @@ private fun HeartReadout(
                         style = NoopType.number(64f, weight = FontWeight.Bold)
                             .copy(shadow = Shadow(color = Color.Black.copy(alpha = 0.5f), offset = Offset(0f, 1f), blurRadius = 6f)),
                         color = Color.White,
-                        modifier = Modifier.clearAndSetSemantics { contentDescription = bpm.toString() },
+                        modifier = Modifier.clearAndSetSemantics {
+                            contentDescription = bpm.toString()
+                            whoopCaption?.let { stateDescription = it }
+                        },
                     )
                 } else {
                     Text(
@@ -1189,7 +1197,7 @@ private fun HeartReadout(
             // A ring reads its OWN phase (#2305, #2304): `live.connected` is whichever source last wrote
             // it, and under a ring parked in the nonce handshake it read "Connected, waiting for a
             // streaming state" for an hour (#2303).
-            if (activeIsOura) ringStatusCopy(ringPhase, streaming = live.connected && live.streamingLiveHR)
+            whoopCaption ?: if (activeIsOura) ringStatusCopy(ringPhase, streaming = live.connected && live.streamingLiveHR)
             else signalTrustSummary(live, activeConnection),
             style = NoopType.footnote,
             color = Palette.textTertiary,

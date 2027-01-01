@@ -1,5 +1,7 @@
 package com.noop.ui
 
+import androidx.annotation.StringRes
+import com.noop.R
 import com.noop.ble.ExperimentalBrand
 import com.noop.ble.SourceIdentity
 import com.noop.data.PairedDeviceRow
@@ -21,6 +23,14 @@ object LiveConsoleReadout {
      * Other device readouts retain their existing behavior; this gate is WHOOP-specific. */
     internal fun trustHeartRateBpm(activeIsWhoop: Boolean, consoleBpm: Int?, freshWhoopBpm: Int?): Int? =
         if (activeIsWhoop) freshWhoopBpm?.takeIf { it in 30..220 } else consoleBpm
+
+    /** Label the existing vessel number using fresh packet evidence, never bond state. */
+    @StringRes
+    internal fun whoopReadoutStatus(consoleBpm: Int?, freshWhoopBpm: Int?): Int = when {
+        consoleBpm == null -> R.string.live_signal_no_fresh_hr
+        trustHeartRateBpm(true, consoleBpm, freshWhoopBpm) != null -> R.string.action_live_hr
+        else -> R.string.live_signal_last_reading
+    }
 
     /**
      * Whether the ACTIVE registry device is a WHOOP.
