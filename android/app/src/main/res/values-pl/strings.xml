@@ -2968,4 +2968,5 @@
     <string name="l10n_app_changelog_home_sync_age_stays_current_55b3071c">Czas od synchronizacji na ekranie głównym jest aktualny</string>
     <string name="l10n_app_changelog_live_heart_rate_on_today_de3d7a17">Tętno na żywo na ekranie Dzisiaj</string>
     <string name="l10n_app_changelog_heart_rate_history_stays_with_the_72cad4bb">Historia tętna pozostaje przy właściwym dniu</string>
+    <string name="l10n_app_changelog_fresh_heart_rate_signal_status_1b7ec838">Aktualny stan sygnału tętna</string>
 </resources>
