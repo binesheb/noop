@@ -12,6 +12,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -585,22 +587,13 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
         containerColor = Palette.surfaceOverlay,
         title = { Text(uiString(R.string.merge_heading), style = NoopType.title2, color = Palette.textPrimary) },
         text = {
-            Column {
-                Text(message, style = NoopType.subhead, color = Palette.textSecondary)
-                elapsed?.let { seconds ->
-                    Text(uiString(R.string.merge_elapsed, DateUtils.formatElapsedTime(seconds)),
-                        style = NoopType.footnote, color = Palette.textSecondary)
-                }
-                estimate?.let { (label, seconds) ->
-                    Text(uiString(label, DateUtils.formatElapsedTime(seconds)),
-                        style = NoopType.footnote, color = Palette.textSecondary)
-                }
-                if (current == null && stageFraction != null) {
-                    androidx.compose.material3.LinearProgressIndicator(
-                        progress = stageFraction, color = Palette.accent,
-                    )
-                } else if (current == null) androidx.compose.material3.LinearProgressIndicator(color = Palette.accent)
-            }
+            BackupMergeProgressBody(
+                message = message,
+                elapsedText = elapsed?.let { uiString(R.string.merge_elapsed, DateUtils.formatElapsedTime(it)) },
+                estimateText = estimate?.let { (label, seconds) -> uiString(label, DateUtils.formatElapsedTime(seconds)) },
+                inProgress = current == null,
+                stageFraction = stageFraction,
+            )
         },
         confirmButton = {
             when (current) {
@@ -628,4 +621,25 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
             }
         },
     )
+}
+
+/** Only the details scroll; the existing Material dialog action slots remain separate. */
+@Composable
+internal fun BackupMergeProgressBody(
+    message: String,
+    elapsedText: String?,
+    estimateText: String?,
+    inProgress: Boolean,
+    stageFraction: Float?,
+) {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+        Text(message, style = NoopType.subhead, color = Palette.textSecondary)
+        elapsedText?.let { Text(it, style = NoopType.footnote, color = Palette.textSecondary) }
+        estimateText?.let { Text(it, style = NoopType.footnote, color = Palette.textSecondary) }
+        if (inProgress && stageFraction != null) {
+            androidx.compose.material3.LinearProgressIndicator(
+                progress = stageFraction, color = Palette.accent,
+            )
+        } else if (inProgress) androidx.compose.material3.LinearProgressIndicator(color = Palette.accent)
+    }
 }
