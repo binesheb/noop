@@ -2897,4 +2897,5 @@
     <string name="l10n_app_changelog_keep_your_cards_edits_when_the_8bee0d2e">Mantieni le modifiche alle tue schede quando ruoti lo schermo</string>
     <string name="l10n_app_changelog_keep_key_metrics_controls_reachable_on_f8a9363f">Mantieni accessibili i controlli delle metriche chiave</string>
     <string name="l10n_app_changelog_scroll_workout_edit_details_on_short_c05c2247">Scorri i dettagli della modifica dell’allenamento</string>
+    <string name="l10n_app_changelog_avoid_duplicate_workout_discovery_retries_2ac184f2">Evita tentativi duplicati di rilevamento degli allenamenti</string>
 </resources>

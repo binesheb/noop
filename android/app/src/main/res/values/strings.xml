@@ -2958,4 +2958,5 @@
     <string name="l10n_app_changelog_keep_your_cards_edits_when_the_8bee0d2e">Keep Your Cards edits when the screen rotates</string>
     <string name="l10n_app_changelog_keep_key_metrics_controls_reachable_on_f8a9363f">Keep Key Metrics controls reachable on short screens</string>
     <string name="l10n_app_changelog_scroll_workout_edit_details_on_short_c05c2247">Scroll workout edit details on short screens</string>
+    <string name="l10n_app_changelog_avoid_duplicate_workout_discovery_retries_2ac184f2">Avoid duplicate workout discovery retries</string>
 </resources>

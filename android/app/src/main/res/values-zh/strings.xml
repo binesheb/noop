@@ -2898,4 +2898,5 @@
     <string name="l10n_app_changelog_keep_your_cards_edits_when_the_8bee0d2e">旋转屏幕时保留卡片编辑</string>
     <string name="l10n_app_changelog_keep_key_metrics_controls_reachable_on_f8a9363f">在较矮屏幕上保持关键指标编辑按钮可用</string>
     <string name="l10n_app_changelog_scroll_workout_edit_details_on_short_c05c2247">在较矮屏幕上滚动编辑锻炼详情</string>
+    <string name="l10n_app_changelog_avoid_duplicate_workout_discovery_retries_2ac184f2">避免重复重试锻炼检测</string>
 </resources>

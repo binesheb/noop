@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.6.3"
+    const val CURRENT_VERSION = "12.6.4"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.6.4",
+            title = uiString(R.string.l10n_app_changelog_avoid_duplicate_workout_discovery_retries_2ac184f2),
+            date = "January 2027",
+            items = listOf(
+                "**Android background activity.** Repeated Retry taps no longer queue overlapping workout discovery scans. An already resolved or dismissed error is not retried.",
+            ),
+        ),
         Release(
             version = "12.6.3",
             title = uiString(R.string.l10n_app_changelog_scroll_workout_edit_details_on_short_c05c2247),

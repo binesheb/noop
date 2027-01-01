@@ -2921,4 +2921,5 @@
     <string name="l10n_app_changelog_keep_your_cards_edits_when_the_8bee0d2e">Mantém as alterações aos cartões ao rodar o ecrã</string>
     <string name="l10n_app_changelog_keep_key_metrics_controls_reachable_on_f8a9363f">Controlos das métricas principais acessíveis em ecrãs baixos</string>
     <string name="l10n_app_changelog_scroll_workout_edit_details_on_short_c05c2247">Desloque os detalhes de edição do treino</string>
+    <string name="l10n_app_changelog_avoid_duplicate_workout_discovery_retries_2ac184f2">Evite novas tentativas duplicadas de deteção de treinos</string>
 </resources>

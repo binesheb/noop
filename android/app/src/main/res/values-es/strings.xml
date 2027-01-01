@@ -2929,4 +2929,5 @@
     <string name="l10n_app_changelog_keep_your_cards_edits_when_the_8bee0d2e">Conserva los cambios de tus tarjetas al girar la pantalla</string>
     <string name="l10n_app_changelog_keep_key_metrics_controls_reachable_on_f8a9363f">Accede a los controles de métricas en pantallas pequeñas</string>
     <string name="l10n_app_changelog_scroll_workout_edit_details_on_short_c05c2247">Desplaza los detalles de edición de entrenamientos</string>
+    <string name="l10n_app_changelog_avoid_duplicate_workout_discovery_retries_2ac184f2">Evita reintentos duplicados de detección de entrenamientos</string>
 </resources>
