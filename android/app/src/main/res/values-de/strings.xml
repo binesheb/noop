@@ -2948,4 +2948,8 @@
     <string name="l10n_app_changelog_more_accurate_update_download_time_estimates_bd464f3d">Genauere Zeitschätzung beim Update-Download</string>
     <string name="l10n_app_changelog_find_localized_features_with_or_without_5cf4462d">Lokalisierte Funktionen mit oder ohne Akzente finden</string>
     <string name="l10n_app_changelog_localized_more_menu_accessibility_states_10dd883b">Lokalisierte Barrierefreiheitszustände im Mehr-Menü</string>
+    <string name="inbox_header">Posteingang</string>
+    <string name="inbox_summary_empty">Neues in der App und deinen Daten</string>
+    <string name="inbox_summary_read">Alles gelesen</string>
+    <string name="inbox_summary_unread">Ungelesen: %1$d</string>
 </resources>

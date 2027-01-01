@@ -2904,4 +2904,8 @@
     <string name="l10n_app_changelog_more_accurate_update_download_time_estimates_bd464f3d">更准确的更新下载时间估算</string>
     <string name="l10n_app_changelog_find_localized_features_with_or_without_5cf4462d">搜索本地化功能时可省略拉丁字母重音符号</string>
     <string name="l10n_app_changelog_localized_more_menu_accessibility_states_10dd883b">更多菜单的本地化无障碍状态</string>
+    <string name="inbox_header">收件箱</string>
+    <string name="inbox_summary_empty">应用与数据的新动态</string>
+    <string name="inbox_summary_read">全部已读</string>
+    <string name="inbox_summary_unread">未读：%1$d</string>
 </resources>

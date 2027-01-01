@@ -102,11 +102,7 @@ fun UpdatesInboxScreen(
         verticalArrangement = Arrangement.spacedBy(Metrics.sectionGap),
     ) {
         // Header — "INBOX" overline + "Updates" title + a live subtitle.
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Overline("Inbox", color = Palette.textTertiary)
-            Text(uiString(R.string.l10n_updates_inbox_screen_updates_c76d1807), style = NoopType.title1, color = Palette.textPrimary)
-            Text(subtitle(store), style = NoopType.caption, color = Palette.textSecondary)
-        }
+        UpdatesInboxHeader(store.items.isNotEmpty(), store.unreadCount)
 
         if (store.items.isEmpty()) {
             EmptyInboxState()
@@ -178,10 +174,19 @@ fun UpdatesInboxScreen(
     }
 }
 
-private fun subtitle(store: UpdateStore): String {
-    if (store.items.isEmpty()) return "What's new in the app and your data"
-    val n = store.unreadCount
-    return if (n == 0) "All caught up" else "$n unread"
+/** Localized, actual inbox state; quiet text rather than an automatic live announcement. */
+@Composable
+internal fun UpdatesInboxHeader(hasItems: Boolean, unreadCount: Int) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Overline(stringResource(R.string.inbox_header), color = Palette.textTertiary)
+        Text(stringResource(R.string.l10n_updates_inbox_screen_updates_c76d1807), style = NoopType.title1, color = Palette.textPrimary)
+        val summary = when {
+            !hasItems -> stringResource(R.string.inbox_summary_empty)
+            unreadCount == 0 -> stringResource(R.string.inbox_summary_read)
+            else -> stringResource(R.string.inbox_summary_unread, unreadCount)
+        }
+        Text(summary, style = NoopType.caption, color = Palette.textSecondary)
+    }
 }
 
 @Composable

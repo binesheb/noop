@@ -2964,4 +2964,8 @@
     <string name="l10n_app_changelog_more_accurate_update_download_time_estimates_bd464f3d">More accurate update download time estimates</string>
     <string name="l10n_app_changelog_find_localized_features_with_or_without_5cf4462d">Find localized features with or without Latin accents</string>
     <string name="l10n_app_changelog_localized_more_menu_accessibility_states_10dd883b">Localized More menu accessibility states</string>
+    <string name="inbox_header">Inbox</string>
+    <string name="inbox_summary_empty">What\'s new in the app and your data</string>
+    <string name="inbox_summary_read">All caught up</string>
+    <string name="inbox_summary_unread">Unread: %1$d</string>
 </resources>

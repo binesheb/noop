@@ -2927,4 +2927,8 @@
     <string name="l10n_app_changelog_more_accurate_update_download_time_estimates_bd464f3d">Estimativas mais precisas do tempo de transferência de atualizações</string>
     <string name="l10n_app_changelog_find_localized_features_with_or_without_5cf4462d">Encontre funcionalidades localizadas com ou sem acentos</string>
     <string name="l10n_app_changelog_localized_more_menu_accessibility_states_10dd883b">Estados de acessibilidade localizados no menu Mais</string>
+    <string name="inbox_header">Caixa de entrada</string>
+    <string name="inbox_summary_empty">Novidades na aplicação e nos seus dados</string>
+    <string name="inbox_summary_read">Tudo lido</string>
+    <string name="inbox_summary_unread">Por ler: %1$d</string>
 </resources>

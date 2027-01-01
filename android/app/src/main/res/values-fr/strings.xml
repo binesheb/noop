@@ -2934,4 +2934,8 @@
     <string name="l10n_app_changelog_more_accurate_update_download_time_estimates_bd464f3d">Estimation plus précise du temps de téléchargement des mises à jour</string>
     <string name="l10n_app_changelog_find_localized_features_with_or_without_5cf4462d">Trouvez les fonctions localisées avec ou sans accents</string>
     <string name="l10n_app_changelog_localized_more_menu_accessibility_states_10dd883b">États d’accessibilité localisés dans le menu Plus</string>
+    <string name="inbox_header">Boîte de réception</string>
+    <string name="inbox_summary_empty">Nouveautés de l’application et de vos données</string>
+    <string name="inbox_summary_read">Tout est lu</string>
+    <string name="inbox_summary_unread">Non lus : %1$d</string>
 </resources>
