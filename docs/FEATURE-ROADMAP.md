@@ -998,3 +998,21 @@ Existing owner-approved [FR-006 / #68](https://github.com/binesheb/noop/issues/6
 Exact source `a57b27270aaf13441c9f46624987ccdb381220d3`: [Android CI 53187973838](https://github.com/binesheb/noop/actions/runs/53187973838) build and full JVM tests including fresh/absent/invalid/non-WHOOP trust-tile policy regressions; [i18n 53187973858](https://github.com/binesheb/noop/actions/runs/53187973858), [hygiene 53187973860](https://github.com/binesheb/noop/actions/runs/53187973860), [Tools Python 53187973820](https://github.com/binesheb/noop/actions/runs/53187973820), [fork 53187973862](https://github.com/binesheb/noop/actions/runs/53187973862), and applicable Java/Kotlin, Python and Actions [CodeQL 53187973846](https://github.com/binesheb/noop/actions/runs/53187973846) passed. Swift cancelled before runner allocation; unchanged Swift. Signed staging release and actual physical fresh/stale/disconnect, TalkBack and upgrade acceptance remain separate.
 
 [v12.9.2 Android staging](https://github.com/binesheb/noop/releases/tag/v12.9.2) published 2027-01-01 20:14:02 UTC (2 Jan 01:44:02 IST). [Guarded release 53191786908](https://github.com/binesheb/noop/actions/runs/53191786908) all four jobs passed on retry after first-attempt 61 Robolectric Maven HTTP IO failures (6948 tests, 6 skipped), without weakening gates. Exact source `a57b27270aaf13441c9f46624987ccdb381220d3`; release target and immutable tag `a20f75bc4fcb33b4bd6b8684bc2e5227c488c736`; source-to-tag differences restricted to release documentation, changelogs/localized titles and version metadata. Verified staging package com.noop.whoop.staging, versionCode 624, versionName 12.9.2-staging and existing signer certificate SHA-256 4511d9037513f582e52a82ac03d8f928655d29e86a21245dce59a133a2fee3ab. Published APK asset 985671166, 22,851,106 bytes; actual downloaded SHA-256 00514307aafe0039b2b51638cec3eb5d318507e7a9a56e3602e77c816cc00ab5 verified. Physical device acceptance and Apple builds remain separate.
+
+
+## NOOP-W4-DATA — WHOOP 4.0 sensor evidence roadmap (2027-01-02)
+
+Canonical requirements, field conflicts, source references and acceptance: [PRD](PRD.md#noop-w4-data--whoop-40-evidence-based-sensor-acquisition-2027-01-02). Documentation-only owner-requested checkpoint, baseline `4b73683c4074106acfbb3f76910cc90cd22417f0`; no implementation approval, reserved version or release. Refines FR-006, FR-022 and NOOP-UX-017. One bounded change per release; preserve current UI and cross-platform parity, Android distribution first.
+
+| Candidate | Priority | Delivery / dependency |
+|---|---|---|
+| NOOP-W4-DATA-001 | P0 | Proposed: audit/quarantine suspect legacy physiological fields, one metric family per increment; first scope for approval is WHOOP 4 SpO₂ eligibility. |
+| NOOP-W4-DATA-002 | P0 | Proposed: durable versioned raw capture/replay and ACK safety; foundational prerequisite to new raw-history collection. |
+| NOOP-W4-DATA-003 | P1 | Proposed: R10 six-axis type-43 parity and conservative live raw dispatch; depends on capture and safety requirements. |
+| NOOP-W4-DATA-004 | P1 | Proposed: v25 optical burst reconstruction; needs raw retention/fixtures. |
+| NOOP-W4-DATA-005 | P1 | Proposed: v24 beat confidence, valid-RR quality, and activity/wear state separately; needs evidence register and capture. |
+| NOOP-W4-DATA-006 | P2 | Research: temperature candidate/event and step-like counter, independently validated before promotion. |
+| NOOP-W4-DATA-007 | P2 | Proposed: local sensor explorer and opt-in versioned CSV/JSON; needs validated/raw classifications and storage. |
+| NOOP-W4-DATA-008 | P3 | Research: optical channel mapping and independent analytics; separate approval for scoring changes. |
+
+Review each candidate on latest main and applicable issues before owner decision. No unvalidated candidate is a direct physiological reading. No published or hardware-verified status inferred from community findings.
