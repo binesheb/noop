@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -56,7 +55,7 @@ private data class DeviceHeartbeatInput(
     val connected: Boolean,
 )
 
-/** Collect only in the visible device control. Stable BPM renews the expiry without restarting motion. */
+/** Collect only in the visible profile control. Stable BPM renews the expiry without restarting motion. */
 @Composable
 internal fun rememberDeviceHeartbeatBpm(viewModel: AppViewModel): Int? {
     val owner = LocalLifecycleOwner.current
@@ -90,7 +89,7 @@ internal fun rememberDeviceHeartbeatBpm(viewModel: AppViewModel): Int? {
     return bpm
 }
 
-/** Quiet inner rim, with no layout, input or accessibility-announcement surface of its own. */
+/** Quiet heart-rate rim over the profile image; no layout or input surface of its own. */
 @Composable
 internal fun DeviceHeartbeatHalo(bpm: Int, modifier: Modifier = Modifier) {
     val still = rememberPoseStill()
@@ -105,13 +104,14 @@ internal fun DeviceHeartbeatHalo(bpm: Int, modifier: Modifier = Modifier) {
             ),
         )
     }
+    val tint = Palette.metricRose
     Canvas(modifier) {
-        // Read animation state in draw, not in composition. Never obscure the charge arc or label.
-        val alpha = if (still) 0.28f else 0.10f + (phase?.value ?: 0f) * 0.20f
+        // Read animation state in draw, not in composition. Keep the photo itself unobscured.
+        val alpha = if (still) 0.48f else 0.30f + (phase?.value ?: 0f) * 0.24f
         val stroke = 1.5.dp.toPx()
         val radius = size.minDimension / 2f - 1.4.dp.toPx()
         if (radius > 0f) {
-            drawCircle(Color.White.copy(alpha = alpha), radius = radius, style = Stroke(width = stroke))
+            drawCircle(tint.copy(alpha = alpha), radius = radius, style = Stroke(width = stroke))
         }
     }
 }

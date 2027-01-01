@@ -2627,7 +2627,15 @@ private fun com.noop.ble.LiveState.todaySnapshot(): TodayLiveSnapshot =
     )
 
 @Composable
-private fun ProfileDisc(onClick: () -> Unit) {
+private fun ProfileDisc(viewModel: AppViewModel, onClick: () -> Unit) {
+    ProfileHeartbeatDisc(rememberDeviceHeartbeatBpm(viewModel), onClick)
+}
+
+/** The same fresh, lifecycle-bound live HR cue now belongs to the person, not the battery. */
+@Composable
+internal fun ProfileHeartbeatDisc(heartbeatBpm: Int?, onClick: () -> Unit) {
+    val profileLabel = uiString(R.string.l10n_today_screen_profile_and_settings_9b3d12f2)
+    val liveStatus = if (heartbeatBpm != null) uiString(R.string.action_live_hr) else null
     Box(
         modifier = Modifier
             .size(HeaderClusterControl)
@@ -2637,28 +2645,31 @@ private fun ProfileDisc(onClick: () -> Unit) {
                 indication = null,
                 onClick = onClick,
             )
-            .semantics { contentDescription = uiString(R.string.l10n_today_screen_profile_and_settings_9b3d12f2) },
+            .semantics {
+                contentDescription = profileLabel
+                liveStatus?.let { stateDescription = it }
+            },
         contentAlignment = Alignment.Center,
     ) {
         ProfileAvatar(size = HeaderClusterControl)
+        if (heartbeatBpm != null) {
+            DeviceHeartbeatHalo(bpm = heartbeatBpm, modifier = Modifier.matchParentSize())
+        }
     }
 }
 
 @Composable
 private fun ActiveBatteryRing(
     battery: HeaderBatteryDisplay.State,
-    viewModel: AppViewModel,
     onClick: () -> Unit,
 ) {
     if (battery == HeaderBatteryDisplay.State.NotActiveDevice) return
-    val heartbeatBpm = rememberDeviceHeartbeatBpm(viewModel)
     when (battery) {
         HeaderBatteryDisplay.State.NotActiveDevice -> Unit
         HeaderBatteryDisplay.State.Offline, HeaderBatteryDisplay.State.Pending ->
-            LiquidBatteryRing(batteryPct = null, isRing = false, heartbeatBpm = heartbeatBpm, onClick = onClick)
+            LiquidBatteryRing(batteryPct = null, isRing = false, onClick = onClick)
         is HeaderBatteryDisplay.State.Charge ->
-            LiquidBatteryRing(batteryPct = battery.pct, isRing = battery.isRing,
-                heartbeatBpm = heartbeatBpm, onClick = onClick)
+            LiquidBatteryRing(batteryPct = battery.pct, isRing = battery.isRing, onClick = onClick)
     }
 }
 
@@ -2702,7 +2713,6 @@ internal fun RailActions(
             )
         }
         ActiveBatteryRing(
-            viewModel = viewModel,
             battery = HeaderBatteryDisplay.resolve(
                 activeIsWhoop = activeIsWhoop, connected = live.connected,
                 strapPct = live.batteryPct, ringPct = ringPct,
@@ -2710,7 +2720,7 @@ internal fun RailActions(
             onClick = onOpenDevices,
         )
         QuickActionDisc(onClick = onQuickActions)
-        ProfileDisc(onClick = onOpenSettings)
+        ProfileDisc(viewModel = viewModel, onClick = onOpenSettings)
     }
 }
 
@@ -2835,7 +2845,7 @@ private fun LiquidTodayHeader(
                 scanning = scanning, onRescan = onRescan,
             )
             // (a) Profile avatar (the photo set in Settings, or the NOOP loop mark) → Settings. Mirrors iOS.
-            ProfileDisc(onClick = onOpenSettings)
+            ProfileDisc(viewModel = viewModel, onClick = onOpenSettings)
             // (b) Quick-add (+), the accented primary. Mirrors iOS's LiquidAddButton (a glyph on a translucent
             // disc → the quick-actions menu). Sized to match the rest of the liquid cluster (shared HeaderClusterControl).
             QuickActionDisc(onClick = onQuickActions)
@@ -2845,7 +2855,7 @@ private fun LiquidTodayHeader(
             // about a strap nobody is wearing. A ring that HAS reported its charge is the active device's
             // own reading, and #2208's fix left it undrawn only because the control could not yet tell
             // whose number it held.
-            ActiveBatteryRing(battery = battery, viewModel = viewModel, onClick = onOpenDevices)
+            ActiveBatteryRing(battery = battery, onClick = onOpenDevices)
         }
     }
 }
@@ -2980,14 +2990,12 @@ private fun ChipCapsule(
 private fun LiquidBatteryRing(
     batteryPct: Double?,
     isRing: Boolean,
-    heartbeatBpm: Int?,
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val label = batteryPct?.let {
         uiString(if (isRing) R.string.today_ring_battery_percent else R.string.today_strap_battery_percent, it.roundToInt())
     } ?: uiString(R.string.today_strap_battery)
-    val liveStatus = if (heartbeatBpm != null) uiString(R.string.action_live_hr) else null
     Box(
         modifier = Modifier
             .size(HeaderClusterControl)
@@ -3001,10 +3009,7 @@ private fun LiquidBatteryRing(
                 indication = null,
                 onClick = onClick,
             )
-            .semantics {
-                contentDescription = label
-                liveStatus?.let { stateDescription = it }
-            },
+            .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
         if (batteryPct != null) {
@@ -3051,9 +3056,6 @@ private fun LiquidBatteryRing(
                 tint = Color.White.copy(alpha = 0.5f),
                 modifier = Modifier.size(15.dp),
             )
-        }
-        if (heartbeatBpm != null) {
-            DeviceHeartbeatHalo(bpm = heartbeatBpm, modifier = Modifier.matchParentSize())
         }
     }
 }
