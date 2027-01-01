@@ -2949,4 +2949,5 @@
     <string name="l10n_app_changelog_scroll_workout_edit_details_on_short_c05c2247">Przewijaj szczegóły edycji treningu na małych ekranach</string>
     <string name="l10n_app_changelog_avoid_duplicate_workout_discovery_retries_2ac184f2">Unikaj podwójnych prób wykrywania treningów</string>
     <string name="l10n_app_changelog_see_feature_counts_in_more_menus_80d627e6">Sprawdzaj liczbę funkcji w menu Więcej</string>
+    <string name="l10n_app_changelog_scroll_long_backup_progress_details_on_ba3fa4f3">Przewijaj szczegóły postępu kopii zapasowej na małych ekranach</string>
 </resources>
