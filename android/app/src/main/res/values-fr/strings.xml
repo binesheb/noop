@@ -2948,4 +2948,5 @@
     <string name="l10n_app_changelog_live_heartbeat_halo_on_your_profile_2758f724">Halo du rythme cardiaque sur votre photo de profil</string>
     <string name="l10n_app_changelog_home_sync_age_stays_current_55b3071c">Le temps depuis la synchronisation reste à jour</string>
     <string name="l10n_app_changelog_live_heart_rate_on_today_de3d7a17">Fréquence cardiaque en direct sur Aujourd’hui</string>
+    <string name="l10n_app_changelog_heart_rate_history_stays_with_the_72cad4bb">L’historique cardiaque reste associé au bon jour</string>
 </resources>

@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.9.0"
+    const val CURRENT_VERSION = "12.9.1"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.9.1",
+            title = uiString(R.string.l10n_app_changelog_heart_rate_history_stays_with_the_72cad4bb),
+            date = "January 2027",
+            items = listOf(
+                "**Android Today.** When you switch days, the heart-rate chart now shows loading until that day's recorded samples arrive, instead of briefly relabeling the previous day's readings and markers. Live heart rate and same-day refresh remain unchanged.",
+            ),
+        ),
         Release(
             version = "12.9.0",
             title = uiString(R.string.l10n_app_changelog_live_heart_rate_on_today_de3d7a17),

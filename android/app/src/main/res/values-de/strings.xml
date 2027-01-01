@@ -2962,4 +2962,5 @@
     <string name="l10n_app_changelog_live_heartbeat_halo_on_your_profile_2758f724">Live-Herzschlag am Profilbild</string>
     <string name="l10n_app_changelog_home_sync_age_stays_current_55b3071c">Synchronisierungszeit auf der Startseite bleibt aktuell</string>
     <string name="l10n_app_changelog_live_heart_rate_on_today_de3d7a17">Live-Herzfrequenz auf Heute</string>
+    <string name="l10n_app_changelog_heart_rate_history_stays_with_the_72cad4bb">Herzfrequenzverlauf bleibt beim richtigen Tag</string>
 </resources>
