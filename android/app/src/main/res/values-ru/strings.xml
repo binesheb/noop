@@ -2838,4 +2838,5 @@
     <string name="inbox_summary_unread">Непрочитанные: %1$d</string>
     <string name="l10n_app_changelog_localized_updates_inbox_summary_4cf4ba4a">Локализованная сводка входящих обновлений</string>
     <string name="inbox_unread_description">Не прочитано. %1$s. %2$s</string>
+    <string name="l10n_app_changelog_localized_unread_inbox_accessibility_0a7b464d">Локализованная доступность непрочитанных сообщений</string>
 </resources>

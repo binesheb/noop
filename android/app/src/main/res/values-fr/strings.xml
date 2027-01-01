@@ -2940,4 +2940,5 @@
     <string name="inbox_summary_unread">Non lus : %1$d</string>
     <string name="l10n_app_changelog_localized_updates_inbox_summary_4cf4ba4a">Résumé localisé de la boîte de mises à jour</string>
     <string name="inbox_unread_description">Non lu. %1$s. %2$s</string>
+    <string name="l10n_app_changelog_localized_unread_inbox_accessibility_0a7b464d">Accessibilité localisée pour les messages non lus</string>
 </resources>

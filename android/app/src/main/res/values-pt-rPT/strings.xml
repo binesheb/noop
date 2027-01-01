@@ -2933,4 +2933,5 @@
     <string name="inbox_summary_unread">Por ler: %1$d</string>
     <string name="l10n_app_changelog_localized_updates_inbox_summary_4cf4ba4a">Resumo localizado da caixa de atualizações</string>
     <string name="inbox_unread_description">Por ler. %1$s. %2$s</string>
+    <string name="l10n_app_changelog_localized_unread_inbox_accessibility_0a7b464d">Acessibilidade localizada para mensagens por ler</string>
 </resources>
