@@ -14,11 +14,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.assertIsEnabled
@@ -42,6 +45,22 @@ import org.robolectric.annotation.Config
 @Config(sdk = [33], application = Application::class)
 class MoreSoftwareUpdateCardTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test
+    fun updaterIndeterminateCuePosesStillAndRetainsProgressAccessibility() {
+        var still by mutableStateOf(true)
+        compose.setContent { UpdateActivityIndicator(still) }
+        val indeterminate = SemanticsMatcher.expectValue(
+            SemanticsProperties.ProgressBarRangeInfo, ProgressBarRangeInfo.Indeterminate,
+        )
+        compose.onNode(indeterminate).assertWidthIsEqualTo(Metrics.sparkWidthWide)
+            .assertHeightIsEqualTo(Metrics.space2)
+        compose.runOnIdle { still = false }
+        compose.onNode(indeterminate).assertExists()
+        compose.runOnIdle { still = true }
+        compose.onNode(indeterminate).assertWidthIsEqualTo(Metrics.sparkWidthWide)
+            .assertHeightIsEqualTo(Metrics.space2)
+    }
 
     @Test
     fun collapsedGroupPreviewDisappearsOnExpandAndReturnsOnCollapse() {

@@ -1,10 +1,15 @@
 package com.noop.ui
 
 import android.text.format.Formatter
+import androidx.compose.foundation.background
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -70,7 +75,7 @@ internal fun AndroidUpdateDialog(controller: UpdateController) {
                 }
                 when (state) {
                     UpdateController.State.Checking -> {
-                        CircularProgressIndicator(color = Palette.accent)
+                        UpdateActivityIndicator()
                         Text(stringResource(R.string.updater_checking), color = Palette.textSecondary)
                     }
                     UpdateController.State.Offline -> Text(stringResource(R.string.updater_offline), color = Palette.textSecondary)
@@ -96,7 +101,7 @@ internal fun AndroidUpdateDialog(controller: UpdateController) {
                     is UpdateController.State.DownloadFailed, is UpdateController.State.InstallFailed ->
                         Text(stringResource(R.string.updater_failed), color = Palette.statusWarning)
                     UpdateController.State.Installing -> {
-                        CircularProgressIndicator(color = Palette.accent)
+                        UpdateActivityIndicator()
                         Text(stringResource(R.string.updater_verifying), color = Palette.textPrimary)
                     }
                     UpdateController.State.Idle -> Unit
@@ -127,4 +132,16 @@ internal fun AndroidUpdateDialog(controller: UpdateController) {
             }
         }
     )
+}
+
+/** An indeterminate update stage remains visible and accessible without continuous motion. */
+@Composable
+internal fun UpdateActivityIndicator(still: Boolean = rememberPoseStill()) {
+    if (still) {
+        // Same static indeterminate cue as the app-shell background sync host.
+        Box(Modifier.width(Metrics.sparkWidthWide).height(Metrics.space2)
+            .background(Palette.textTertiary).progressSemantics())
+    } else {
+        CircularProgressIndicator(color = Palette.accent)
+    }
 }
