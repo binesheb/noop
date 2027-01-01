@@ -2958,4 +2958,5 @@
     <string name="inbox_unread_description">Ungelesen. %1$s. %2$s</string>
     <string name="l10n_app_changelog_localized_unread_inbox_accessibility_0a7b464d">Lokalisierte Barrierefreiheit für ungelesene Nachrichten</string>
     <string name="l10n_app_changelog_reach_older_backup_choices_on_small_230076be">Ältere Sicherungen auch auf kleinen Displays auswählen</string>
+    <string name="l10n_app_changelog_localized_backup_preview_labels_a106b83e">Lokalisierte Bezeichnungen in der Sicherungsvorschau</string>
 </resources>

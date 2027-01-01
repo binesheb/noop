@@ -2963,4 +2963,5 @@
     <string name="inbox_unread_description">Nieprzeczytane. %1$s. %2$s</string>
     <string name="l10n_app_changelog_localized_unread_inbox_accessibility_0a7b464d">Zlokalizowana dostępność nieprzeczytanych wiadomości</string>
     <string name="l10n_app_changelog_reach_older_backup_choices_on_small_230076be">Wybieraj starsze kopie zapasowe na małych ekranach</string>
+    <string name="l10n_app_changelog_localized_backup_preview_labels_a106b83e">Przetłumaczone etykiety podglądu kopii zapasowej</string>
 </resources>
