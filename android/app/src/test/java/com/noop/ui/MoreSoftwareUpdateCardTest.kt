@@ -48,15 +48,17 @@ class MoreSoftwareUpdateCardTest {
         var toggles = 0
         val preview = "Devices · Data sources · Backup"
         compose.setContent {
-            MoreGroupHeader("Data", expanded, preview) {
+            MoreGroupHeader("Data", 3, expanded, preview) {
                 expanded = !expanded
                 toggles++
             }
         }
         compose.onNodeWithText(preview).assertExists()
-        compose.onNodeWithContentDescription("Data. $preview").performClick()
+        compose.onNodeWithText("DATA · 3").assertExists()
+        compose.onNodeWithContentDescription("Data · 3. $preview").performClick()
         compose.onNodeWithText(preview).assertDoesNotExist()
-        compose.onNodeWithContentDescription("Data").performClick()
+        compose.onNodeWithText("DATA · 3").assertExists()
+        compose.onNodeWithContentDescription("Data · 3").performClick()
         compose.onNodeWithText(preview).assertExists()
         compose.runOnIdle { assertEquals(2, toggles) }
     }

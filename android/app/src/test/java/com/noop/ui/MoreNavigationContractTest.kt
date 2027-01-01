@@ -100,6 +100,7 @@ class MoreNavigationContractTest {
         assumeTrue("AppRoot.kt not reachable", sourceFile != null)
         val more = sourceFile!!.readText().substringAfter("private fun MoreScreen(")
             .substringBefore("internal fun MoreSoftwareUpdateCard(")
+        assertTrue(more.contains("destinationCount = group.items.size"))
         assertTrue(more.contains("preview = if (isOpen) \"\" else group.items.map {"))
         assertTrue(more.contains("stringResource(it.titleRes)"))
         assertTrue(more.contains("MoreRow(dest = dest, onClick = { onNavigate(dest.route) })"))

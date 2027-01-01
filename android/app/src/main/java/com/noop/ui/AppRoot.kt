@@ -127,6 +127,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalConfiguration
+import java.text.NumberFormat
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -1246,6 +1248,7 @@ private fun MoreScreen(onNavigate: (String) -> Unit) {
                 } else {
                     MoreGroupHeader(
                         title = stringResource(group.headerRes),
+                        destinationCount = group.items.size,
                         expanded = isOpen,
                         preview = if (isOpen) "" else group.items.map {
                             stringResource(it.titleRes)
@@ -1396,7 +1399,12 @@ internal fun MoreSoftwareUpdateCard(
  *  with a trailing chevron that rotates between open (0deg) and closed (-90deg), mirroring the iOS
  *  collapsible More sections. Tapping toggles the group; the whole row is the tap target. */
 @Composable
-internal fun MoreGroupHeader(title: String, expanded: Boolean, preview: String, onToggle: () -> Unit) {
+internal fun MoreGroupHeader(title: String, destinationCount: Int, expanded: Boolean, preview: String, onToggle: () -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    val heading = stringResource(
+        R.string.today_source_count_joiner, title,
+        NumberFormat.getIntegerInstance(locale).format(destinationCount),
+    )
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 0f else -90f,
         animationSpec = tween(durationMillis = 240, easing = NavEasing),
@@ -1409,8 +1417,8 @@ internal fun MoreGroupHeader(title: String, expanded: Boolean, preview: String, 
             .clickable(onClick = onToggle)
             .semantics {
                 contentDescription = if (!expanded && preview.isNotEmpty()) {
-                    listOf(title, preview).joinToString(". ")
-                } else title
+                    listOf(heading, preview).joinToString(". ")
+                } else heading
                 stateDescription = if (expanded) "Expanded" else "Collapsed"
             },
         verticalAlignment = Alignment.CenterVertically,
@@ -1419,7 +1427,7 @@ internal fun MoreGroupHeader(title: String, expanded: Boolean, preview: String, 
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Overline(title, color = Palette.textTertiary)
+            Overline(heading, color = Palette.textTertiary)
             if (!expanded && preview.isNotEmpty()) {
                 Text(
                     text = preview,
