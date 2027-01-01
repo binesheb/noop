@@ -2920,4 +2920,5 @@
     <string name="l10n_app_changelog_live_heart_rate_on_today_de3d7a17">今日页面实时心率</string>
     <string name="l10n_app_changelog_heart_rate_history_stays_with_the_72cad4bb">心率历史对应正确日期</string>
     <string name="l10n_app_changelog_fresh_heart_rate_signal_status_1b7ec838">实时心率信号状态</string>
+    <string name="l10n_app_changelog_last_heartbeat_clearly_marked_9dea6be8">清楚标注上次心率读数</string>
 </resources>

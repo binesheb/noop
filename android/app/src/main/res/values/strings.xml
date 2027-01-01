@@ -2980,4 +2980,5 @@
     <string name="l10n_app_changelog_live_heart_rate_on_today_de3d7a17">Live heart rate on Today</string>
     <string name="l10n_app_changelog_heart_rate_history_stays_with_the_72cad4bb">Heart-rate history stays with the right day</string>
     <string name="l10n_app_changelog_fresh_heart_rate_signal_status_1b7ec838">Fresh heart-rate signal status</string>
+    <string name="l10n_app_changelog_last_heartbeat_clearly_marked_9dea6be8">Last heartbeat clearly marked</string>
 </resources>
