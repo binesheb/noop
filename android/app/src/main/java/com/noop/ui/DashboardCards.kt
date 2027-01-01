@@ -17,6 +17,9 @@ import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.json.JSONArray
 import com.noop.R
@@ -159,3 +162,14 @@ object DashboardCardPrefs {
         (0 until arr.length()).map { arr.getString(it) }
     }.getOrNull()
 }
+
+/** Save independent in-progress editor lists without applying the nonempty preference default.
+ *  An explicitly empty hidden list must stay empty across activity recreation. */
+internal val DashboardCardsEditorListSaver = Saver<SnapshotStateList<DashboardCard>, String>(
+    save = { cards -> cards.joinToString(",") { it.raw } },
+    restore = { raw ->
+        mutableStateListOf<DashboardCard>().apply {
+            addAll(raw.split(",").mapNotNull { DashboardCard.fromRaw(it) }.distinct())
+        }
+    },
+)

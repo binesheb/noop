@@ -558,7 +558,7 @@ fun TodayScreen(
     // Resting HR). The "CUSTOMISE" link on the section header opens a local sheet (no new nav destination).
     // Persistence is display-only, these cards read the SAME values the rest of Today already loads.
     // SharedPreferences isn't reactive, so it's mirrored into local state and re-read when the editor saves.
-    var showDashboardEditor by remember { mutableStateOf(false) }
+    var showDashboardEditor by rememberSaveable { mutableStateOf(false) }
     var enabledDashboardCards by remember { mutableStateOf(DashboardCardPrefs.enabled(context)) }
     // #today-hosted-cards: the Trends/Sleep cards hosted in Today (empty/opt-in). Mirrored into local
     // state like the dashboard selection and re-read when the hosted-cards editor saves.
@@ -5070,14 +5070,16 @@ internal fun <T> EditableVisibilityRows(
 // canonical remainder, and restoring a card appends it to Shown. At least one card must stay enabled.
 
 @Composable
-private fun DashboardCardsEditorDialog(
+internal fun DashboardCardsEditorDialog(
     initial: List<DashboardCard>,
     onDismiss: () -> Unit,
     onSave: (List<DashboardCard>) -> Unit,
 ) {
     val titles = DashboardCard.entries.associateWith { uiString(it.titleRes) }
-    val shown = remember { mutableStateListOf<DashboardCard>().apply { addAll(initial) } }
-    val hidden = remember {
+    val shown = rememberSaveable(saver = DashboardCardsEditorListSaver) {
+        mutableStateListOf<DashboardCard>().apply { addAll(initial) }
+    }
+    val hidden = rememberSaveable(saver = DashboardCardsEditorListSaver) {
         mutableStateListOf<DashboardCard>().apply {
             addAll(DashboardCard.hiddenOptions(initial))
         }
