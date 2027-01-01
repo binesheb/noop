@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.8.5"
+    const val CURRENT_VERSION = "12.8.6"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.8.6",
+            title = uiString(R.string.l10n_app_changelog_live_heartbeat_halo_on_your_profile_2758f724),
+            date = "January 2027",
+            items = listOf(
+                "**Android Today.** The profile photo now has a quiet rose heartbeat halo driven by fresh WHOOP heart-rate readings. It disappears when readings become stale or disconnect, and stays still in reduced-motion or battery-saver mode. The device battery ring remains unchanged apart from moving the halo.",
+            ),
+        ),
         Release(
             version = "12.8.5",
             title = uiString(R.string.l10n_app_changelog_localized_backup_preview_labels_a106b83e),

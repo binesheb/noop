@@ -2938,4 +2938,5 @@
     <string name="l10n_app_changelog_localized_unread_inbox_accessibility_0a7b464d">Acessibilidade localizada para mensagens por ler</string>
     <string name="l10n_app_changelog_reach_older_backup_choices_on_small_230076be">Aceda a cópias antigas em ecrãs pequenos</string>
     <string name="l10n_app_changelog_localized_backup_preview_labels_a106b83e">Etiquetas localizadas na pré-visualização de cópias</string>
+    <string name="l10n_app_changelog_live_heartbeat_halo_on_your_profile_2758f724">Halo de batimento cardíaco na foto de perfil</string>
 </resources>
