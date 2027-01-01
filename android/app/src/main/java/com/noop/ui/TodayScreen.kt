@@ -8302,10 +8302,13 @@ internal fun KeyMetricsEditorDialog(
                 }
                 HorizontalDivider(color = Palette.hairline, thickness = 1.dp)
 
+                // Keep the fixed controls and footer reachable when the screen is short.
+                // Only the visibility list scrolls within the space left by those controls.
                 EditableVisibilityRows(
                     shown = shown,
                     hidden = hidden,
                     itemTitle = { titles.getValue(it) },
+                    modifier = Modifier.weight(1f, fill = false),
                 )
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
