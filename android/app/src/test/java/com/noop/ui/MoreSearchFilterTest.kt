@@ -75,6 +75,28 @@ class MoreSearchFilterTest {
     }
 
     @Test
+    fun latinAccentsAreOptionalAcrossLocalizedGroupDestinationAndPinnedShortcut() {
+        val localized = labels + (R.string.nav_devices to "Geräte") +
+            (R.string.more_group_data to "Données")
+        assertEquals(listOf(Destination.Devices), filterMoreGroups("gerate", localized).single().items)
+        assertEquals(listOf(Destination.Devices), filterMoreGroups("DONNEES gera\u0308te", localized).single().items)
+        assertEquals(listOf(Destination.Devices), filterMoreGroups("données Geräte", localized).single().items)
+        assertTrue(moreUpdateShortcutMatches("mise a jour 12.3.4", "Mise à jour", "NOOP 12.3.4-staging"))
+        assertEquals(false, moreUpdateShortcutMatches("mise a jour .*", "Mise à jour", "NOOP 12.3.4-staging"))
+    }
+
+    @Test
+    fun canonicalEqualityPreservesNonLatinMarksAndDoesNotInventMatches() {
+        val greek = labels + (R.string.nav_devices to "Άσκηση")
+        assertEquals(listOf(Destination.Devices), filterMoreGroups("Α\u0301σκηση", greek).single().items)
+        assertTrue(filterMoreGroups("Ασκηση", greek).isEmpty())
+        val hindi = labels + (R.string.nav_devices to "किताब")
+        assertEquals(listOf(Destination.Devices), filterMoreGroups("किताब", hindi).single().items)
+        assertTrue(filterMoreGroups("कताब", hindi).isEmpty())
+        assertTrue(filterMoreGroups("gerate missing", labels).isEmpty())
+    }
+
+    @Test
     fun clearingSearchRestoresCanonicalGroupsWithoutMutatingThem() {
         filterMoreGroups("workouts", labels)
         assertSame(drawerGroups, filterMoreGroups("", labels))

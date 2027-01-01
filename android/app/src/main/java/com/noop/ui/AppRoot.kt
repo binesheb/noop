@@ -128,6 +128,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalConfiguration
+import java.text.Normalizer
 import java.text.NumberFormat
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.derivedStateOf
@@ -1306,12 +1307,35 @@ internal fun MoreSearchFeedback(matchCount: Int) {
 
 private val moreQuerySeparators = Regex("""[\s\p{Z}]+""")
 
+/** Normalize canonical Unicode spellings and ignore accents on Latin letters only.
+ * Non-Latin vowel/tonal marks remain meaningful; the displayed localized labels are unchanged. */
+private fun foldMoreSearchText(value: String): String {
+    val decomposed = Normalizer.normalize(value, Normalizer.Form.NFD)
+    val folded = StringBuilder(decomposed.length)
+    var latinBase = false
+    var index = 0
+    while (index < decomposed.length) {
+        val point = decomposed.codePointAt(index)
+        val type = Character.getType(point)
+        val isMark = type == Character.NON_SPACING_MARK.toInt() ||
+            type == Character.COMBINING_SPACING_MARK.toInt() ||
+            type == Character.ENCLOSING_MARK.toInt()
+        if (!isMark) latinBase = Character.UnicodeScript.of(point) == Character.UnicodeScript.LATIN
+        if (!isMark || !latinBase) folded.appendCodePoint(point)
+        index += Character.charCount(point)
+    }
+    return Normalizer.normalize(folded, Normalizer.Form.NFC)
+}
+
 /** Terms are literal and order-independent; no query text is interpreted as a regular expression. */
 private fun moreSearchTerms(query: String): List<String> =
-    query.split(moreQuerySeparators).filter { it.isNotBlank() }
+    foldMoreSearchText(query).split(moreQuerySeparators).filter { it.isNotBlank() }
 
-private fun matchesMoreSearchTerms(terms: List<String>, vararg labels: String): Boolean =
-    terms.isNotEmpty() && terms.all { term -> labels.any { label -> label.contains(term, ignoreCase = true) } }
+private fun matchesMoreSearchTerms(terms: List<String>, vararg labels: String): Boolean {
+    if (terms.isEmpty()) return false
+    val foldedLabels = labels.map(::foldMoreSearchText)
+    return terms.all { term -> foldedLabels.any { label -> label.contains(term, ignoreCase = true) } }
+}
 
 /** Match the single pinned update card without adding a duplicate navigation destination. */
 internal fun moreUpdateShortcutMatches(query: String, actionLabel: String, versionLabel: String): Boolean =
