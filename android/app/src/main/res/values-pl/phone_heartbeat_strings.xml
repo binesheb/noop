@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_feel_heartbeat">Poczuj bicie serca</string>
+    <string name="live_feel_heartbeat_detail">Delikatne wibracje telefonu w rytmie aktualnego tętna, nie dokładnych uderzeń serca.</string>
+    <string name="live_feel_heartbeat_unavailable">Wymaga aktualnego odczytu WHOOP, obsługi delikatnych wibracji i normalnego trybu zasilania.</string>
+</resources>

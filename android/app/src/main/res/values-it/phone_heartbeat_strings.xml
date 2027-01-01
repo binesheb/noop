@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_feel_heartbeat">Senti il battito</string>
+    <string name="live_feel_heartbeat_detail">Vibrazione delicata del telefono al ritmo della frequenza cardiaca attuale, non dei singoli battiti esatti.</string>
+    <string name="live_feel_heartbeat_unavailable">Richiede una lettura WHOOP recente, vibrazione delicata compatibile e modalità energetica normale.</string>
+</resources>

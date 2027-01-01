@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_feel_heartbeat">Feel heartbeat</string>
+    <string name="live_feel_heartbeat_detail">Gentle phone vibration paced by live heart rate, not exact beats.</string>
+    <string name="live_feel_heartbeat_unavailable">Needs a fresh WHOOP reading, supported gentle vibration and normal power settings.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_feel_heartbeat">Почувствовать пульс</string>
+    <string name="live_feel_heartbeat_detail">Мягкая вибрация телефона в ритме текущего пульса, а не точных ударов сердца.</string>
+    <string name="live_feel_heartbeat_unavailable">Нужны свежие данные WHOOP, поддержка мягкой вибрации и обычный режим питания.</string>
+</resources>

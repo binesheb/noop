@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_feel_heartbeat">感受心跳</string>
+    <string name="live_feel_heartbeat_detail">手机根据实时心率轻柔振动，并非精确复现每次心跳。</string>
+    <string name="live_feel_heartbeat_unavailable">需要最新的 WHOOP 读数、支持轻柔振动，且未开启省电模式。</string>
+</resources>

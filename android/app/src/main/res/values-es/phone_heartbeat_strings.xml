@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_feel_heartbeat">Sentir el latido</string>
+    <string name="live_feel_heartbeat_detail">Vibración suave del móvil al ritmo de la frecuencia cardíaca actual, no de latidos exactos.</string>
+    <string name="live_feel_heartbeat_unavailable">Requiere una lectura reciente de WHOOP, vibración suave compatible y modo de energía normal.</string>
+</resources>

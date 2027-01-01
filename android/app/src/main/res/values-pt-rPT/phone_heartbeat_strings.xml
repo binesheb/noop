@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_feel_heartbeat">Sentir o batimento</string>
+    <string name="live_feel_heartbeat_detail">Vibração suave do telemóvel ao ritmo da frequência cardíaca atual, não dos batimentos exatos.</string>
+    <string name="live_feel_heartbeat_unavailable">Requer leitura WHOOP recente, vibração suave compatível e modo de energia normal.</string>
+</resources>

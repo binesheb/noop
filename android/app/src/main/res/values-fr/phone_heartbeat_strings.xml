@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_feel_heartbeat">Ressentir les battements</string>
+    <string name="live_feel_heartbeat_detail">Vibration douce du téléphone au rythme de la fréquence cardiaque actuelle, sans reproduire les battements exacts.</string>
+    <string name="live_feel_heartbeat_unavailable">Nécessite une mesure WHOOP récente, une vibration douce compatible et un mode d’énergie normal.</string>
+</resources>

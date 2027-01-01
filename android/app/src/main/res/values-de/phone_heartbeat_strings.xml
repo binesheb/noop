@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_feel_heartbeat">Herzschlag spüren</string>
+    <string name="live_feel_heartbeat_detail">Sanfte Handyvibration im Takt der aktuellen Herzfrequenz, keine exakten Herzschläge.</string>
+    <string name="live_feel_heartbeat_unavailable">Benötigt aktuelle WHOOP-Messung, sanfte Vibration und normalen Energiemodus.</string>
+</resources>

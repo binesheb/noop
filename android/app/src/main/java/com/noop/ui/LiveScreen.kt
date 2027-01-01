@@ -356,7 +356,8 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
         // Body console — focal live HR VESSEL + live physiology (R-R thread, rolling RMSSD, frame/event).
         item {
         BodyConsole(live = live, bpm = bpm, activeConnection = activeConnection, zone = liveZone, hrMax = profile.hrMax,
-            activeIsOura = activeIsOura, ringPhase = ringPhase, viewModel = viewModel, activeIsWhoop = activeIsWhoop)
+            activeIsOura = activeIsOura, ringPhase = ringPhase, viewModel = viewModel, activeIsWhoop = activeIsWhoop,
+            heartbeatScreenClear = !showSportPicker && !showHrvSnapshot && !showLiveWorkout)
         }
 
         // Signal Trust rail — one tile per signal that has to be current for the console to be trusted.
@@ -1092,7 +1093,7 @@ private fun lastSyncLabel(live: LiveState): String =
 private fun BodyConsole(
     live: LiveState, bpm: Int?, activeConnection: Boolean, zone: Int, hrMax: Int,
     activeIsOura: Boolean, ringPhase: com.noop.ble.OuraLiveSource.LinkPhase,
-    viewModel: AppViewModel, activeIsWhoop: Boolean,
+    viewModel: AppViewModel, activeIsWhoop: Boolean, heartbeatScreenClear: Boolean,
 ) {
     // The liquid hero CARD: a translucent near-black that floats over the day-of-sky so the HR vessel + the
     // white count-up number stay crisp — the card does the contrast work, not a muted sky. A rounded 26
@@ -1108,7 +1109,8 @@ private fun BodyConsole(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
             HeartReadout(live = live, bpm = bpm, activeConnection = activeConnection, zone = zone, hrMax = hrMax,
-                activeIsOura = activeIsOura, ringPhase = ringPhase, viewModel = viewModel, activeIsWhoop = activeIsWhoop)
+                activeIsOura = activeIsOura, ringPhase = ringPhase, viewModel = viewModel, activeIsWhoop = activeIsWhoop,
+                heartbeatScreenClear = heartbeatScreenClear)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1124,7 +1126,7 @@ private fun BodyConsole(
 private fun HeartReadout(
     live: LiveState, bpm: Int?, activeConnection: Boolean, zone: Int, hrMax: Int,
     activeIsOura: Boolean, ringPhase: com.noop.ble.OuraLiveSource.LinkPhase,
-    viewModel: AppViewModel, activeIsWhoop: Boolean,
+    viewModel: AppViewModel, activeIsWhoop: Boolean, heartbeatScreenClear: Boolean,
 ) {
     // Keep the last numeric BPM and fill when packets go stale, but do not label them live.
     val freshWhoopBpm = if (activeIsWhoop) rememberDeviceHeartbeatBpm(viewModel) else null
@@ -1203,6 +1205,7 @@ private fun HeartReadout(
             color = Palette.textTertiary,
             textAlign = TextAlign.Center,
         )
+        if (activeIsWhoop) PhoneHeartbeatToggle(viewModel, freshWhoopBpm, heartbeatScreenClear)
     }
 }
 
