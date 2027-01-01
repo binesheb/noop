@@ -377,38 +377,9 @@ fun BackupSyncScreen() {
                 Text(uiString(R.string.l10n_backup_sync_screen_choose_a_backup_2fbfb0d6), style = NoopType.title2, color = Palette.textPrimary)
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        uiString(R.string.backup_merge_preview_note),
-                        style = NoopType.footnote, color = Palette.textSecondary,
-                    )
-                    snapshots.forEach { snap ->
-                        // Label + confirmation come from the resolved timeMs carried through from
-                        // listSnapshotDocs, so a hand-named / date-only backup still shows a friendly date
-                        // (its file-modification date) instead of the raw filename - parity with Swift. Only
-                        // when the date is genuinely unknown (timeMs == 0) do we fall back to the name.
-                        val whenLabel = if (snap.timeMs > 0L) {
-                            DateUtils.getRelativeTimeSpanString(snap.timeMs).toString()
-                        } else {
-                            snap.name
-                        }
-                        Text(
-                            text = whenLabel,
-                            style = NoopType.body,
-                            color = Palette.textPrimary,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    showSnapshotPicker = false
-                                    pendingRestore = if (snap.timeMs > 0L) {
-                                        "the backup from $whenLabel"
-                                    } else {
-                                        snap.name
-                                    } to snap.uri
-                                }
-                                .padding(vertical = 10.dp),
-                        )
-                    }
+                BackupSnapshotPickerBody(snapshots) { label, uri ->
+                    showSnapshotPicker = false
+                    pendingRestore = label to uri
                 }
             },
             confirmButton = {
@@ -621,6 +592,42 @@ internal fun BackupMergeDialog(uri: Uri, onClose: () -> Unit) {
             }
         },
     )
+}
+
+/** Scroll only the snapshot choices; leave the existing dialog actions and preview consent intact. */
+@Composable
+internal fun BackupSnapshotPickerBody(
+    snapshots: List<BackupSync.SnapshotDoc>,
+    onSelect: (String, Uri) -> Unit,
+) {
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            stringResource(R.string.backup_merge_preview_note),
+            style = NoopType.footnote, color = Palette.textSecondary,
+        )
+        snapshots.forEach { snap ->
+            // Keep the existing resolved-time label and filename fallback for unknown dates.
+            val whenLabel = if (snap.timeMs > 0L) {
+                DateUtils.getRelativeTimeSpanString(snap.timeMs).toString()
+            } else {
+                snap.name
+            }
+            Text(
+                text = whenLabel,
+                style = NoopType.body,
+                color = Palette.textPrimary,
+                modifier = Modifier.fillMaxWidth()
+                    .clickable {
+                        val label = if (snap.timeMs > 0L) "the backup from $whenLabel" else snap.name
+                        onSelect(label, snap.uri)
+                    }
+                    .padding(vertical = 10.dp),
+            )
+        }
+    }
 }
 
 /** Only the details scroll; the existing Material dialog action slots remain separate. */

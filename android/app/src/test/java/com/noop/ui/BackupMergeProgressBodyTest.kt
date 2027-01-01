@@ -1,6 +1,7 @@
 package com.noop.ui
 
 import android.app.Application
+import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
@@ -11,6 +12,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performClick
+import org.junit.Assert.assertEquals
 import androidx.compose.ui.unit.dp
 import org.junit.Rule
 import org.junit.Test
@@ -38,5 +41,22 @@ class BackupMergeProgressBodyTest {
         compose.onNodeWithText(elapsed).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(estimate).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(message).performScrollTo().assertExists()
+    }
+
+    @Test fun olderSnapshotRemainsReachableAndSelectsExactUri() {
+        val snapshots = (1..12).map { i ->
+            BackupSync.SnapshotDoc("backup-$i.noopbak", Uri.parse("content://synthetic/backup/$i"), 0L)
+        }
+        val selections = mutableListOf<Pair<String, Uri>>()
+        compose.setContent {
+            Box(Modifier.height(100.dp)) {
+                BackupSnapshotPickerBody(snapshots) { label, uri -> selections.add(label to uri) }
+            }
+        }
+        compose.onNode(hasScrollAction() and hasAnyDescendant(hasText("backup-12.noopbak"))).assertExists()
+        compose.onNodeWithText("backup-12.noopbak").performScrollTo().assertIsDisplayed().performClick()
+        compose.runOnIdle {
+            assertEquals(listOf(snapshots.last().name to snapshots.last().uri), selections)
+        }
     }
 }
