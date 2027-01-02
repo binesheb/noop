@@ -354,7 +354,7 @@ fun SleepScreen(
     // Mirrors TodayScreen's section-order state.
     var sleepSectionOrder by remember { mutableStateOf(SleepLayoutPrefs.order(context)) }
     var hiddenSections by remember { mutableStateOf(SleepLayoutPrefs.hidden(context)) }
-    var showSleepArrange by remember { mutableStateOf(false) }
+    var showSleepArrange by rememberSaveable { mutableStateOf(false) }
     // #sleep-layout (hold-to-drag): the hoisted list state (the drag math needs layoutInfo + scrollBy) and
     // the live drag state, mirroring Today (TodayScreen.kt §today-layout). The frame loop runs ONLY while a
     // card is lifted: each frame it retries the swap (so a card held still at a viewport edge keeps

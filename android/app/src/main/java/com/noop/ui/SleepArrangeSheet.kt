@@ -14,12 +14,23 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.noop.R
+
+/** Save the exact independent draft list; decodeOrder would backfill missing cards. */
+internal val SleepEditorSectionListSaver = Saver<SnapshotStateList<SleepSection>, String>(
+    save = { SleepLayoutPrefs.encode(it) },
+    restore = { raw ->
+        mutableStateListOf<SleepSection>().apply { addAll(SleepLayoutPrefs.decodeHidden(raw)) }
+    },
+)
 
 /**
  * "Arrange sleep cards" dialog (#sleep-layout) — reorder / show-hide the Sleep tab's analytical cards.
@@ -39,10 +50,10 @@ fun SleepArrangeSheet(
     onSave: (order: List<SleepSection>, hidden: List<SleepSection>) -> Unit,
 ) {
     val hiddenSet = remember(initialHidden) { initialHidden.toSet() }
-    val shown = remember {
+    val shown = rememberSaveable(saver = SleepEditorSectionListSaver) {
         mutableStateListOf<SleepSection>().apply { addAll(initialOrder.filterNot { it in hiddenSet }) }
     }
-    val hidden = remember {
+    val hidden = rememberSaveable(saver = SleepEditorSectionListSaver) {
         mutableStateListOf<SleepSection>().apply { addAll(initialOrder.filter { it in hiddenSet }) }
     }
 
