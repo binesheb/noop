@@ -2978,4 +2978,5 @@
     <string name="l10n_app_changelog_current_sync_status_b66f8c2d">Aktualny stan synchronizacji</string>
     <string name="l10n_app_changelog_quieter_backup_progress_af5237c0">Spokojniejsze wskazanie postępu kopii zapasowej</string>
     <string name="l10n_app_changelog_easier_workout_review_37f67b0b">Łatwiejszy przegląd treningów</string>
+    <string name="l10n_app_changelog_easier_inbox_actions_33e85d1a">Łatwiejsze działania w skrzynce</string>
 </resources>
