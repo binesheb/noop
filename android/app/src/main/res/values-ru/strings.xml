@@ -2854,4 +2854,5 @@
     <string name="l10n_app_changelog_quiet_update_progress_dd143e58">Спокойная индикация обновления</string>
     <string name="l10n_app_changelog_check_updates_from_your_inbox_a38196ed">Проверяйте обновления из входящих</string>
     <string name="l10n_app_changelog_clearer_update_verification_fcec165b">Более понятная проверка обновлений</string>
+    <string name="l10n_app_changelog_current_sync_status_b66f8c2d">Актуальный статус синхронизации</string>
 </resources>

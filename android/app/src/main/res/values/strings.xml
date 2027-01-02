@@ -2986,4 +2986,5 @@
     <string name="l10n_app_changelog_quiet_update_progress_dd143e58">Quiet update progress</string>
     <string name="l10n_app_changelog_check_updates_from_your_inbox_a38196ed">Check updates from your inbox</string>
     <string name="l10n_app_changelog_clearer_update_verification_fcec165b">Clearer update verification</string>
+    <string name="l10n_app_changelog_current_sync_status_b66f8c2d">Current sync status</string>
 </resources>

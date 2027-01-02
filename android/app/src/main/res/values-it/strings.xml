@@ -2925,4 +2925,5 @@
     <string name="l10n_app_changelog_quiet_update_progress_dd143e58">Avanzamento aggiornamento discreto</string>
     <string name="l10n_app_changelog_check_updates_from_your_inbox_a38196ed">Controlla gli aggiornamenti dalla posta in arrivo</string>
     <string name="l10n_app_changelog_clearer_update_verification_fcec165b">Verifica degli aggiornamenti più chiara</string>
+    <string name="l10n_app_changelog_current_sync_status_b66f8c2d">Stato della sincronizzazione aggiornato</string>
 </resources>

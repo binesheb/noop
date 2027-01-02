@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.11.1"
+    const val CURRENT_VERSION = "12.11.2"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.11.2",
+            title = uiString(R.string.l10n_app_changelog_current_sync_status_b66f8c2d),
+            date = "January 2027",
+            items = listOf(
+                "**Android Live and Health.** The time since your last sync now updates on screen even when no new wearable data arrives. Active sync progress and actual timestamps remain unchanged.",
+            ),
+        ),
         Release(
             version = "12.11.1",
             title = uiString(R.string.l10n_app_changelog_clearer_update_verification_fcec165b),
