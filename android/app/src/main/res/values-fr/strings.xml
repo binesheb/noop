@@ -2957,4 +2957,5 @@
     <string name="l10n_app_changelog_check_updates_from_your_inbox_a38196ed">Vérifier les mises à jour depuis la boîte de réception</string>
     <string name="l10n_app_changelog_clearer_update_verification_fcec165b">Vérification des mises à jour plus claire</string>
     <string name="l10n_app_changelog_current_sync_status_b66f8c2d">État de synchronisation actualisé</string>
+    <string name="l10n_app_changelog_quieter_backup_progress_af5237c0">Progression de sauvegarde plus discrète</string>
 </resources>
