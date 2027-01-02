@@ -1338,7 +1338,8 @@ private fun SignalTrustRail(
     val whoopDetail = if (activeIsWhoop) {
         uiString(if (trustBpm != null) R.string.action_live_hr else R.string.live_signal_no_fresh_hr)
     } else null
-    val tiles = signalTiles(live, trustBpm, activeConnection, activeIsWhoop, ouraBatteryPct, whoopDetail)
+    val historyValue = if (live.backfilling) "${live.syncChunksThisSession} chunks" else lastSyncLabel(live)
+    val tiles = signalTiles(live, trustBpm, activeConnection, activeIsWhoop, ouraBatteryPct, whoopDetail, historyValue)
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         SectionHeader(title = uiString(R.string.l10n_live_screen_signal_trust_4a91fe00), overline = "Proof that the console is current")
         // Two tiles per row (a LazyVerticalGrid can't live inside the scrolling ScreenScaffold —
@@ -1369,6 +1370,7 @@ private fun signalTiles(
     activeIsWhoop: Boolean,
     ouraBatteryPct: Int?,
     whoopHrDetail: String?,
+    historyValue: String,
 ): List<SignalTile> = listOf(
     SignalTile(
         "Heart rate",
@@ -1400,7 +1402,7 @@ private fun signalTiles(
     ),
     SignalTile(
         "History sync",
-        if (live.backfilling) "${live.syncChunksThisSession} chunks" else lastSyncLabel(live),
+        historyValue,
         when {
             live.lastSyncError != null -> live.lastSyncError
             live.backfilling -> "Offload in progress"
