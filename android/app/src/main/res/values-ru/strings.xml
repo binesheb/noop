@@ -2852,4 +2852,5 @@
     <string name="l10n_app_changelog_feel_your_live_heartbeat_11abdee3">Почувствуйте свой пульс</string>
     <string name="l10n_app_changelog_honest_live_heartbeat_trace_5caacc6e">Достоверный график сердечного ритма</string>
     <string name="l10n_app_changelog_quiet_update_progress_dd143e58">Спокойная индикация обновления</string>
+    <string name="l10n_app_changelog_check_updates_from_your_inbox_a38196ed">Проверяйте обновления из входящих</string>
 </resources>

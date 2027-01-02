@@ -2954,4 +2954,5 @@
     <string name="l10n_app_changelog_feel_your_live_heartbeat_11abdee3">Ressentez votre rythme cardiaque en direct</string>
     <string name="l10n_app_changelog_honest_live_heartbeat_trace_5caacc6e">Tracé cardiaque en direct fiable</string>
     <string name="l10n_app_changelog_quiet_update_progress_dd143e58">Progression de mise à jour discrète</string>
+    <string name="l10n_app_changelog_check_updates_from_your_inbox_a38196ed">Vérifier les mises à jour depuis la boîte de réception</string>
 </resources>

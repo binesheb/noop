@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.10.2"
+    const val CURRENT_VERSION = "12.11.0"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.11.0",
+            title = uiString(R.string.l10n_app_changelog_check_updates_from_your_inbox_a38196ed),
+            date = "January 2027",
+            items = listOf(
+                "**Android Updates.** Tap an available-version announcement in the Updates inbox to open the existing manual software update check. It checks the current release; it does not automatically download or install anything. Old announcements work too.",
+            ),
+        ),
         Release(
             version = "12.10.2",
             title = uiString(R.string.l10n_app_changelog_quiet_update_progress_dd143e58),
