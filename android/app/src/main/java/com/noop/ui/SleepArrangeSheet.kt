@@ -80,6 +80,8 @@ fun SleepArrangeSheet(
                     shown = shown,
                     hidden = hidden,
                     itemTitle = { titleFor.getValue(it) },
+                    // Reserve header and actions before giving the remaining height to the scrolling list.
+                    modifier = Modifier.weight(1f, fill = false),
                 )
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
