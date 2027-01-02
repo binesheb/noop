@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.11.7"
+    const val CURRENT_VERSION = "12.11.8"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.11.8",
+            title = uiString(R.string.l10n_app_changelog_honest_live_heart_rate_monitoring_cad7e7aa),
+            date = "January 2027",
+            items = listOf(
+                "**Android Health Monitor.** Stops adding stale WHOOP heart-rate readings when fresh packets stop, and resumes when live readings return.",
+            ),
+        ),
         Release(
             version = "12.11.7",
             title = uiString(R.string.l10n_app_changelog_easier_sleep_card_arrangement_a7b22b81),
