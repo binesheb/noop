@@ -2861,4 +2861,5 @@
     <string name="l10n_app_changelog_sleep_layout_keeps_your_edits_c7f70f2e">Настройки экрана сна сохраняют правки</string>
     <string name="l10n_app_changelog_easier_sleep_card_arrangement_a7b22b81">Более удобная настройка карточек сна</string>
     <string name="l10n_app_changelog_honest_live_heart_rate_monitoring_cad7e7aa">Достоверный мониторинг пульса в реальном времени</string>
+    <string name="l10n_app_changelog_clear_gaps_in_live_heart_rate_18b1438a">Видимые пропуски на графике пульса</string>
 </resources>

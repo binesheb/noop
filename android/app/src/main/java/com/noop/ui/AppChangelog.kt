@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.11.8"
+    const val CURRENT_VERSION = "12.11.9"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.11.9",
+            title = uiString(R.string.l10n_app_changelog_clear_gaps_in_live_heart_rate_18b1438a),
+            date = "January 2027",
+            items = listOf(
+                "**Android Health Monitor.** Shows gaps when live heart-rate samples are missing instead of drawing a continuous line across the interruption.",
+            ),
+        ),
         Release(
             version = "12.11.8",
             title = uiString(R.string.l10n_app_changelog_honest_live_heart_rate_monitoring_cad7e7aa),

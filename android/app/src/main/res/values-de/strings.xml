@@ -2977,4 +2977,5 @@
     <string name="l10n_app_changelog_sleep_layout_keeps_your_edits_c7f70f2e">Schlaflayout behält deine Änderungen</string>
     <string name="l10n_app_changelog_easier_sleep_card_arrangement_a7b22b81">Schlafkarten einfacher anordnen</string>
     <string name="l10n_app_changelog_honest_live_heart_rate_monitoring_cad7e7aa">Verlässliche Live-Herzfrequenzanzeige</string>
+    <string name="l10n_app_changelog_clear_gaps_in_live_heart_rate_18b1438a">Klare Lücken in Live-Herzfrequenzdiagrammen</string>
 </resources>

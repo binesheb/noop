@@ -2964,4 +2964,5 @@
     <string name="l10n_app_changelog_sleep_layout_keeps_your_edits_c7f70f2e">El diseño de sueño conserva tus cambios</string>
     <string name="l10n_app_changelog_easier_sleep_card_arrangement_a7b22b81">Personalización de tarjetas de sueño más fácil</string>
     <string name="l10n_app_changelog_honest_live_heart_rate_monitoring_cad7e7aa">Monitorización fiable de la frecuencia cardíaca</string>
+    <string name="l10n_app_changelog_clear_gaps_in_live_heart_rate_18b1438a">Intervalos sin datos visibles en la gráfica de pulso</string>
 </resources>
