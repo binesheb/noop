@@ -21,6 +21,14 @@ internal fun displayHr(bpm: Int?, live: LiveState): Int? {
 internal fun hrIsDerived(live: LiveState): Boolean =
     (live.heartRate ?: 0) <= 0 && live.rr.isNotEmpty()
 
+/** A smoothed/derived WHOOP value is live only with fresh address-bound packet evidence.
+ * Keep the existing other-device readout and use a valid fresh packet if smoothing is not ready. */
+internal fun healthMonitorLiveBpm(activeIsWhoop: Boolean, displayedBpm: Int?, freshWhoopBpm: Int?): Int? {
+    if (!activeIsWhoop) return displayedBpm
+    val fresh = freshWhoopBpm?.takeIf { it in 30..220 } ?: return null
+    return displayedBpm?.takeIf { it in 30..220 } ?: fresh
+}
+
 /** HR as a fraction of HR-max (0..1). */
 internal fun hrFraction(hr: Int?, hrMax: Int): Double {
     if (hr == null || hrMax <= 0) return 0.0

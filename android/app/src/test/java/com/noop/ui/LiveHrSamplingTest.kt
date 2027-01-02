@@ -58,6 +58,30 @@ class LiveHrSamplingTest {
         assertEquals(123_456L, history.single().timeMs)
     }
 
+    @Test fun whoopFreshnessGatesRetainedValuesAndChartSampling() {
+        val history = buf()
+        val observation = com.noop.ble.LiveHrObservation(73, 1000L, 1L, "AA")
+        fun tick(now: Long, address: String, connected: Boolean, current: com.noop.ble.LiveHrObservation?) {
+            val fresh = current?.bpm?.takeIf {
+                DeviceHeartbeatHaloPolicy.remainingMs(current, address, true, connected, now) != null
+            }
+            appendLiveHrSample(history, healthMonitorLiveBpm(true, 72, fresh), now)
+        }
+        tick(1000L, "AA", true, observation)
+        tick(5999L, "AA", true, observation)
+        tick(6000L, "AA", true, observation) // exact stale boundary
+        tick(6001L, "BB", true, observation.copy(receivedElapsedMs = 6000L))
+        tick(6002L, "AA", false, observation.copy(receivedElapsedMs = 6000L))
+        tick(6003L, "AA", true, observation.copy(receivedElapsedMs = 6003L))
+        assertEquals(listOf(1000L, 5999L, 6003L), history.map { it.timeMs })
+        assertTrue(history.all { it.bpm == 72.0 })
+        assertEquals(null, healthMonitorLiveBpm(true, 72, null))
+        assertEquals(null, healthMonitorLiveBpm(true, 72, 221))
+        assertEquals(73, healthMonitorLiveBpm(true, null, 73))
+        assertEquals(73, healthMonitorLiveBpm(true, 222, 73))
+        assertEquals(72, healthMonitorLiveBpm(false, 72, null))
+    }
+
     // ── steady HR keeps banking (the #941 point) ────────────────────────────────
 
     @Test fun repeatedIdenticalValuesEachBankASample() {

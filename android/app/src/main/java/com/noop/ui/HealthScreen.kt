@@ -1316,9 +1316,12 @@ private fun HeartRateSection(vm: AppViewModel, hrMax: Int) {
     // shipped Today fix (HeartRateTrendCard scopes its own collection). Appearance + behaviour identical.
     val live by vm.live.collectAsStateWithLifecycle()
     val bpm by vm.bpm.collectAsStateWithLifecycle()
-    val displayHr = displayHr(bpm, live)
+    val activeIsWhoop by vm.activeIsWhoop.collectAsStateWithLifecycle()
+    val freshWhoopBpm = if (activeIsWhoop) rememberDeviceHeartbeatBpm(vm) else null
+    val displayHr = healthMonitorLiveBpm(activeIsWhoop, displayHr(bpm, live), freshWhoopBpm)
     val hasLiveHr = displayHr != null
-    val derived = hrIsDerived(live)
+    val derived = hasLiveHr && hrIsDerived(live)
+    val noFreshReading = uiString(R.string.live_signal_no_fresh_hr)
     val fraction = hrFraction(displayHr, hrMax)
     val zone = hrZone(fraction)
     // Accumulate the streamed HR over time so the hero chart actually moves (issue #18 — it used to
@@ -1345,7 +1348,20 @@ private fun HeartRateSection(vm: AppViewModel, hrMax: Int) {
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                appendLiveHrSample(hrHistory, latestDisplayHr, System.currentTimeMillis())
+                // Composed values can lag expiry by a frame. Read the same volatile packet
+                // gate at the sampling tick so a frozen WHOOP reading cannot create new points.
+                val isWhoop = vm.activeIsWhoop.value
+                val sample = vm.ble.liveHrObservation.value
+                val fresh = sample?.bpm?.takeIf {
+                    DeviceHeartbeatHaloPolicy.remainingMs(
+                        sample, vm.ble.connectedPeripheralAddress.value, isWhoop,
+                        vm.live.value.connected, android.os.SystemClock.elapsedRealtime(),
+                    ) != null
+                }
+                val tickBpm = if (isWhoop) {
+                    healthMonitorLiveBpm(true, displayHr(vm.bpm.value, vm.live.value), fresh)
+                } else latestDisplayHr
+                appendLiveHrSample(hrHistory, tickBpm, System.currentTimeMillis())
                 delay(1000)
             }
         }
@@ -1356,7 +1372,7 @@ private fun HeartRateSection(vm: AppViewModel, hrMax: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         SectionHeader(
             title = uiString(R.string.l10n_health_screen_heart_rate_dde6e8f7),
-            overline = "Live",
+            overline = if (activeIsWhoop && !hasLiveHr) noFreshReading else "Live",
             trailing = if (derived) "from R-R" else null,
         )
 
@@ -1382,6 +1398,7 @@ private fun HeartRateSection(vm: AppViewModel, hrMax: Int) {
                             text = when {
                                 derived -> "Estimated from R-R interval"
                                 hasLiveHr -> "Streaming live"
+                                activeIsWhoop -> noFreshReading
                                 else -> "Awaiting strap"
                             },
                             style = NoopType.footnote,
@@ -1405,7 +1422,7 @@ private fun HeartRateSection(vm: AppViewModel, hrMax: Int) {
                             contentDescription = if (hasLiveHr) {
                                 "Live heart rate over time, $displayHr beats per minute, zone $zone"
                             } else {
-                                "Live heart rate over time, no data"
+                                if (activeIsWhoop) noFreshReading else "Live heart rate over time, no data"
                             }
                         },
                 ) {
