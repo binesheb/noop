@@ -91,8 +91,10 @@ internal fun AndroidUpdateDialog(controller: UpdateController) {
                             modifier = Modifier.fillMaxWidth(), color = Palette.accent)
                         Text(stringResource(R.string.updater_progress, Formatter.formatFileSize(context, p.bytes),
                             Formatter.formatFileSize(context, p.total)), color = Palette.textPrimary)
-                        if (p.bytesPerSecond > 0) Text(stringResource(R.string.updater_speed, Formatter.formatFileSize(context, p.bytesPerSecond)),
-                            color = Palette.textSecondary)
+                        p.transferRate?.let { rate ->
+                            Text(stringResource(R.string.updater_speed, Formatter.formatFileSize(context, rate)),
+                                color = Palette.textSecondary)
+                        }
                         p.etaSeconds?.let { Text(stringResource(R.string.updater_eta, it), color = Palette.textSecondary) }
                         if (p.bytes == p.total) Text(stringResource(R.string.updater_verifying), color = Palette.textSecondary)
                     }

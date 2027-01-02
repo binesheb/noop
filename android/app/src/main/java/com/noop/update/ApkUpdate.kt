@@ -72,8 +72,8 @@ internal object ApkUpdate {
     data class Progress(val bytes: Long, val total: Long, val bytesPerSecond: Long) {
         // An incomplete transfer always has at least one second remaining at the measured rate.
         // Once all bytes arrive, verification has a separate status and no download ETA.
-        val etaSeconds: Long? get() = if (bytesPerSecond > 0 && bytes in 1 until total)
-            (total - bytes - 1) / bytesPerSecond + 1 else null
+        val transferRate: Long? get() = bytesPerSecond.takeIf { it > 0 && bytes in 1 until total }
+        val etaSeconds: Long? get() = transferRate?.let { (total - bytes - 1) / it + 1 }
 
         companion object {
             fun measured(bytes: Long, total: Long, elapsedNanos: Long): Progress {

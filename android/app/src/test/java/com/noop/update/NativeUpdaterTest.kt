@@ -85,6 +85,15 @@ class NativeUpdaterTest {
         assertEquals(4L, ApkUpdate.Progress(1, 11, 3).etaSeconds)
     }
 
+    @Test fun transferRateIsShownOnlyDuringAnActuallyMeasuredIncompleteDownload() {
+        assertEquals(49L, ApkUpdate.Progress.measured(99, 100, 2_000_000_000L).transferRate)
+        assertNull(ApkUpdate.Progress(0, 100, 50).transferRate)
+        assertNull(ApkUpdate.Progress(50, 100, 0).transferRate)
+        assertNull(ApkUpdate.Progress(100, 100, 50).transferRate)
+        assertNull(ApkUpdate.Progress(101, 100, 50).transferRate)
+        assertNull(ApkUpdate.Progress(1, 0, 50).transferRate)
+    }
+
     @Test fun downloadEtaIsAbsentBeforeMeasurementAndDuringVerification() {
         assertNull(ApkUpdate.Progress(0, 100, 0).etaSeconds)
         assertNull(ApkUpdate.Progress.measured(50, 100, 0).etaSeconds)
