@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.analytics.HrZones
+import com.noop.analytics.HrZoneSet
 import com.noop.ble.StandardHrSource
 import kotlinx.coroutines.delay
 
@@ -52,7 +53,8 @@ import kotlinx.coroutines.delay
  * app uses (no invented numbers). Shown full-screen while a manual workout is active, entered from
  * the Start-workout control. End stops the workout and dismisses.
  *
- * Live HR is the smoothed [AppViewModel.bpm]; the zone is derived from the user's HR-max via the
+ * Live HR uses the smoothed [AppViewModel.bpm] with fresh WHOOP packet evidence when applicable;
+ * the zone is derived from the user's HR-max via the
  * shared [HrZones] model; elapsed time ticks from the workout's start; effort is the running
  * [AppViewModel.ActiveWorkout.liveStrain] (StrainScorer over the captured window). Keeps the realtime
  * HR stream on while visible, ref-counted in the ViewModel so it hands off cleanly with Live/Health.
@@ -65,6 +67,8 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
     val effortScale = UnitPrefs.effortScale(context)
     val unitSystem = UnitPrefs.distanceSystem(context)
     val bpm by vm.bpm.collectAsStateWithLifecycle()
+    val activeIsWhoop by vm.activeIsWhoop.collectAsStateWithLifecycle()
+    val freshWhoopBpm = if (activeIsWhoop) rememberDeviceHeartbeatBpm(vm) else null
     val activeWorkout by vm.activeWorkout.collectAsStateWithLifecycle()
     // Additive: instantaneous speed/cadence/power from a connected standard fitness sensor (RSC/CSC/CPS),
     // read ALONGSIDE HR by the SourceCoordinator's isolated StandardHrSource. Empty (all-null) when no such
@@ -97,7 +101,7 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
     if (w == null) return
 
     val zoneSet = remember(profile.hrMax, profile.hrZoneThresholds) { profile.hrZoneSet }
-    val zone = bpm?.let { zoneSet.zoneNumber(it.toDouble()) } ?: 0
+    val reading = liveWorkoutHeartRate(activeIsWhoop, bpm, freshWhoopBpm, zoneSet)
 
     // Guards the destructive End action behind a confirm (#517) — a stray tap on the full-width
     // button used to end the workout instantly with no way back.
@@ -174,14 +178,14 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
             }
 
             // Centered live-HR hero — tinted to the current zone; the zone label sits on the zone rail below.
-            HeroHeartRate(bpm = bpm, zone = zone)
+            LiveWorkoutHeroHeartRate(bpm = reading.bpm, zone = reading.zone)
 
             // The accumulating Effort — same liveStrain source and 0–21 / 0–100 scale, rendered as a centered
             // free metric to sit alongside TIME and HEART RATE. Keeps the "of N" scale the iOS redesign dropped.
             EffortGauge(liveStrain = w.liveStrain, effortScale = effortScale)
 
             // Zone section — the zone label capsule on the header row, the five-segment rail, and the band.
-            ZoneRail(zone = zone, zoneSet = zoneSet)
+            LiveWorkoutZoneRail(zone = reading.zone, zoneSet = zoneSet)
 
             // Live stats grid — avg / peak / effort, from the captured window.
             Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
@@ -353,11 +357,21 @@ private fun EffortGauge(liveStrain: Double, effortScale: EffortScale) {
     }
 }
 
+/** Null zone means no current measurement; zone zero means a real reading below Zone 1. */
+internal data class WorkoutLiveHeartRate(val bpm: Int?, val zone: Int?)
+
+internal fun liveWorkoutHeartRate(
+    activeIsWhoop: Boolean, bpm: Int?, freshWhoopBpm: Int?, zoneSet: HrZoneSet,
+): WorkoutLiveHeartRate {
+    val current = healthMonitorLiveBpm(activeIsWhoop, bpm, freshWhoopBpm)
+    return WorkoutLiveHeartRate(current, current?.let { zoneSet.zoneNumber(it.toDouble()) })
+}
+
 @Composable
-private fun HeroHeartRate(bpm: Int?, zone: Int) {
+internal fun LiveWorkoutHeroHeartRate(bpm: Int?, zone: Int?) {
     val tint = when {
         bpm == null -> Palette.textSecondary
-        zone >= 1 -> Palette.hrZoneColor(zone)
+        zone != null && zone >= 1 -> Palette.hrZoneColor(zone)
         else -> Palette.effortColor
     }
     // Centered free metric — no card chrome, matching the TIME and EFFORT heroes. The zone label moved
@@ -374,15 +388,23 @@ private fun HeroHeartRate(bpm: Int?, zone: Int) {
 }
 
 @Composable
-private fun ZoneRail(zone: Int, zoneSet: com.noop.analytics.HrZoneSet) {
+internal fun LiveWorkoutZoneRail(zone: Int?, zoneSet: HrZoneSet) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Header row: the section label with the current-zone capsule on the right (moved off the HR hero).
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Overline("HR zone")
             Spacer(Modifier.weight(1f))
-            val capsuleTint = if (zone >= 1) Palette.hrZoneColor(zone) else Palette.effortColor
+            val capsuleTint = when {
+                zone == null -> Palette.textSecondary
+                zone >= 1 -> Palette.hrZoneColor(zone)
+                else -> Palette.effortColor
+            }
             Text(
-                if (zone >= 1) "Zone $zone · ${zoneName(zone)}" else "Below Zone 1",
+                when {
+                    zone == null -> stringResource(R.string.live_signal_no_fresh_hr)
+                    zone >= 1 -> "Zone $zone · ${zoneName(zone)}"
+                    else -> "Below Zone 1"
+                },
                 style = NoopType.captionNumber,
                 color = capsuleTint,
                 modifier = Modifier
@@ -419,7 +441,7 @@ private fun ZoneRail(zone: Int, zoneSet: com.noop.analytics.HrZoneSet) {
         }
         // The bpm band of the current zone, so the rail reads as concrete, not abstract.
         val band = zoneSet.zones.firstOrNull { it.number == zone }
-        Text(
+        if (zone != null) Text(
             if (band != null)
                 "Zone $zone: ${band.lower.toInt()} - ${band.upper.toInt()} bpm (${(band.lowerPct * 100).toInt()} - ${(band.upperPct * 100).toInt()}% max HR)"
             else "Warming up - keep moving to climb into Zone 1.",
