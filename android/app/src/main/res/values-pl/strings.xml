@@ -2974,4 +2974,5 @@
     <string name="l10n_app_changelog_honest_live_heartbeat_trace_5caacc6e">Wiarygodny wykres rytmu serca na żywo</string>
     <string name="l10n_app_changelog_quiet_update_progress_dd143e58">Spokojny postęp aktualizacji</string>
     <string name="l10n_app_changelog_check_updates_from_your_inbox_a38196ed">Sprawdzaj aktualizacje ze skrzynki odbiorczej</string>
+    <string name="l10n_app_changelog_clearer_update_verification_fcec165b">Czytelniejsza weryfikacja aktualizacji</string>
 </resources>

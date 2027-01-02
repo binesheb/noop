@@ -2969,4 +2969,5 @@
     <string name="l10n_app_changelog_honest_live_heartbeat_trace_5caacc6e">Verlässliche Live-Herzkurve</string>
     <string name="l10n_app_changelog_quiet_update_progress_dd143e58">Ruhiger Update-Fortschritt</string>
     <string name="l10n_app_changelog_check_updates_from_your_inbox_a38196ed">Updates direkt im Posteingang prüfen</string>
+    <string name="l10n_app_changelog_clearer_update_verification_fcec165b">Klarere Update-Überprüfung</string>
 </resources>

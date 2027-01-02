@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "12.11.0"
+    const val CURRENT_VERSION = "12.11.1"
 
     data class Release(
         val version: String,
@@ -37,6 +37,14 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "12.11.1",
+            title = uiString(R.string.l10n_app_changelog_clearer_update_verification_fcec165b),
+            date = "January 2027",
+            items = listOf(
+                "**Android Updates.** Once the APK download completes, the update dialog no longer displays an obsolete transfer speed while verifying the downloaded file. Actual bytes and the verification status remain visible.",
+            ),
+        ),
         Release(
             version = "12.11.0",
             title = uiString(R.string.l10n_app_changelog_check_updates_from_your_inbox_a38196ed),
