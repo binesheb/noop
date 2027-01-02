@@ -46,7 +46,7 @@ internal fun hrZone(fraction: Double): Int = when {
 
 /** One streamed live-HR reading with the wall-clock time it arrived (epoch millis). Carrying the
  *  time — not a bare bpm — is what lets the hero render a real time x-axis (#198). */
-data class LiveHrSample(val timeMs: Long, val bpm: Double)
+data class LiveHrSample(val timeMs: Long, val bpm: Double, val breakBefore: Boolean = false)
 
 /** A short, time-stamped HR series for the hero chart. Prefers the accumulated live-HR history
  *  (which moves over time); falls back to per-beat HR from R-R, then to a flat pair while the
@@ -85,9 +85,34 @@ internal fun appendLiveHrSample(
     bpm: Int?,
     timeMs: Long,
     cap: Int = LIVE_HR_BUFFER_CAP,
+    breakBefore: Boolean = false,
 ) {
     val v = bpm ?: return
     if (v !in 30..220) return
-    history.add(LiveHrSample(timeMs = timeMs, bpm = v.toDouble()))
+    history.add(LiveHrSample(timeMs = timeMs, bpm = v.toDouble(), breakBefore = breakBefore))
     while (history.size > cap) history.removeAt(0)
+}
+
+/** A restarted visible sampling session or a skipped tick begins a new chart segment. */
+internal class LiveHrSamplingContinuity {
+    private var breakBefore = true
+
+    fun tick(history: MutableList<LiveHrSample>, bpm: Int?, timeMs: Long) {
+        if (bpm == null || bpm !in 30..220) {
+            breakBefore = true
+            return
+        }
+        appendLiveHrSample(history, bpm, timeMs, breakBefore = breakBefore)
+        breakBefore = false
+    }
+}
+
+/** Keep measured points, but never draw across a known missing HR interval. */
+internal fun liveHrChartSegments(samples: List<LiveHrSample>): List<List<LiveHrSample>> {
+    val segments = mutableListOf<MutableList<LiveHrSample>>()
+    for (sample in samples) {
+        if (segments.isEmpty() || sample.breakBefore) segments.add(mutableListOf())
+        segments.last().add(sample)
+    }
+    return segments
 }

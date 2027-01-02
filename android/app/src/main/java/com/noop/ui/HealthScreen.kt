@@ -1347,6 +1347,7 @@ private fun HeartRateSection(vm: AppViewModel, hrMax: Int) {
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            val continuity = LiveHrSamplingContinuity()
             while (true) {
                 // Composed values can lag expiry by a frame. Read the same volatile packet
                 // gate at the sampling tick so a frozen WHOOP reading cannot create new points.
@@ -1361,7 +1362,7 @@ private fun HeartRateSection(vm: AppViewModel, hrMax: Int) {
                 val tickBpm = if (isWhoop) {
                     healthMonitorLiveBpm(true, displayHr(vm.bpm.value, vm.live.value), fresh)
                 } else latestDisplayHr
-                appendLiveHrSample(hrHistory, tickBpm, System.currentTimeMillis())
+                continuity.tick(hrHistory, tickBpm, System.currentTimeMillis())
                 delay(1000)
             }
         }
@@ -1553,39 +1554,45 @@ private fun LiveHrTimeChart(
                 return topPad + (1f - norm) * usableH
             }
 
-            val pts = samples.map { Offset(xFor(it.timeMs), yFor(it.bpm)) }
+            // Render discrete traces with the same time axis and scale. The first point after
+            // a skipped tick or lifecycle restart must not invent a bridge to older readings.
+            for (segment in liveHrChartSegments(samples)) {
+                val pts = segment.map { Offset(xFor(it.timeMs), yFor(it.bpm)) }
+                if (pts.size == 1) {
+                    drawCircle(color = color, radius = strokePx, center = pts.single())
+                    continue
+                }
 
-            // Soft gradient fill under the curve (down to the plot baseline, above the axis strip).
-            val fillPath = Path().apply {
-                moveTo(pts.first().x, plotBottom)
-                lineTo(pts.first().x, pts.first().y)
-                for (i in 1 until pts.size) lineTo(pts[i].x, pts[i].y)
-                lineTo(pts.last().x, plotBottom)
-                close()
-            }
-            drawPath(
-                path = fillPath,
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        color.copy(alpha = StrandAlpha.chartFillStrong),
-                        color.copy(alpha = StrandAlpha.chartFillSoft),
-                        Color.Transparent,
+                // Soft gradient fill under each measured segment (not across the gap).
+                val fillPath = Path().apply {
+                    moveTo(pts.first().x, plotBottom)
+                    lineTo(pts.first().x, pts.first().y)
+                    for (i in 1 until pts.size) lineTo(pts[i].x, pts[i].y)
+                    lineTo(pts.last().x, plotBottom)
+                    close()
+                }
+                drawPath(
+                    path = fillPath,
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            color.copy(alpha = StrandAlpha.chartFillStrong),
+                            color.copy(alpha = StrandAlpha.chartFillSoft),
+                            Color.Transparent,
+                        ),
+                        startY = 0f,
+                        endY = plotBottom,
                     ),
-                    startY = 0f,
-                    endY = plotBottom,
-                ),
-            )
-
-            // The line itself.
-            val linePath = Path().apply {
-                moveTo(pts.first().x, pts.first().y)
-                for (i in 1 until pts.size) lineTo(pts[i].x, pts[i].y)
+                )
+                val linePath = Path().apply {
+                    moveTo(pts.first().x, pts.first().y)
+                    for (i in 1 until pts.size) lineTo(pts[i].x, pts[i].y)
+                }
+                drawPath(
+                    path = linePath,
+                    color = color,
+                    style = Stroke(width = strokePx, cap = StrokeCap.Round, join = StrokeJoin.Round),
+                )
             }
-            drawPath(
-                path = linePath,
-                color = color,
-                style = Stroke(width = strokePx, cap = StrokeCap.Round, join = StrokeJoin.Round),
-            )
 
             // Time x-axis: a faint baseline + evenly-spaced clock labels across the time span.
             drawLine(

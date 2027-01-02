@@ -82,6 +82,39 @@ class LiveHrSamplingTest {
         assertEquals(72, healthMonitorLiveBpm(false, 72, null))
     }
 
+    @Test fun chartSegmentsLeaveKnownGapsWithoutDiscardingReadings() {
+        val history = buf()
+        val continuity = LiveHrSamplingContinuity()
+        continuity.tick(history, 65, 1000L)
+        continuity.tick(history, 65, 2000L)
+        continuity.tick(history, null, 3000L)
+        continuity.tick(history, 67, 4000L)
+        continuity.tick(history, 29, 5000L)
+        continuity.tick(history, 68, 6000L)
+        continuity.tick(history, 69, 7000L)
+        // A new lifecycle session starts a new segment even with a valid first reading.
+        LiveHrSamplingContinuity().tick(history, 70, 8000L)
+        assertEquals(
+            listOf(listOf(1000L, 2000L), listOf(4000L), listOf(6000L, 7000L), listOf(8000L)),
+            liveHrChartSegments(history).map { segment -> segment.map { it.timeMs } },
+        )
+        assertEquals(history, liveHrChartSegments(history).flatten())
+        assertEquals(emptyList<List<LiveHrSample>>(), liveHrChartSegments(emptyList()))
+    }
+
+    @Test fun chartSegmentsPreserveRollingCapAndUninterruptedTrace() {
+        val history = buf()
+        val continuity = LiveHrSamplingContinuity()
+        repeat(200) { continuity.tick(history, 72, it * 1000L) }
+        assertEquals(LIVE_HR_BUFFER_CAP, history.size)
+        assertEquals(1, liveHrChartSegments(history).size)
+        assertEquals(20_000L, history.first().timeMs)
+        continuity.tick(history, null, 200_000L)
+        continuity.tick(history, 73, 201_000L)
+        assertEquals(LIVE_HR_BUFFER_CAP, history.size)
+        assertEquals(listOf(179, 1), liveHrChartSegments(history).map { it.size })
+    }
+
     // ── steady HR keeps banking (the #941 point) ────────────────────────────────
 
     @Test fun repeatedIdenticalValuesEachBankASample() {
