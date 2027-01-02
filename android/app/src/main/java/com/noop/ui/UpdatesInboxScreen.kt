@@ -5,6 +5,8 @@ package com.noop.ui
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -128,48 +130,56 @@ fun UpdatesInboxScreen(
                 )
             }
 
-            // Footer — Clear all (left) + Mark all read (right). Both disabled when they'd no-op.
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(
-                    onClick = { store.clearAll() },
-                    enabled = store.items.isNotEmpty(),
-                ) {
-                    Icon(
-                        Icons.Outlined.DeleteSweep,
-                        contentDescription = null,
-                        tint = Palette.textSecondary,
-                        modifier = Modifier.size(Metrics.iconSmall),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(uiString(R.string.l10n_updates_inbox_screen_clear_all_c043160a), style = NoopType.subhead, color = Palette.textSecondary)
-                }
-                Spacer(Modifier.weight(1f))
-                Button(
-                    onClick = { store.markAllRead() },
-                    enabled = store.unreadCount > 0,
-                    // Filled accent PILL, matching the iOS "Mark all read" button (blue in light, gold in
-                    // dark). Icon + label inherit the button's contentColor.
-                    shape = RoundedCornerShape(percent = 50),
-                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Palette.accent,
-                        contentColor = if (Palette.isLight) Color.White else Palette.goldDeepText,
-                        disabledContainerColor = Palette.surfaceInset,
-                        disabledContentColor = Palette.textTertiary,
-                    ),
-                ) {
-                    Icon(
-                        Icons.Outlined.DoneAll,
-                        contentDescription = null,
-                        modifier = Modifier.size(Metrics.iconSmall),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(uiString(R.string.l10n_updates_inbox_screen_mark_all_read_8958e22c), style = NoopType.subhead)
-                }
-            }
+            UpdatesInboxActions(
+                hasItems = store.items.isNotEmpty(), unreadCount = store.unreadCount,
+                onClear = store::clearAll, onMarkRead = store::markAllRead,
+            )
+        }
+    }
+}
+
+/** Preserve both actual actions when localized text or a narrow screen needs another line. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun UpdatesInboxActions(hasItems: Boolean, unreadCount: Int, onClear: () -> Unit, onMarkRead: () -> Unit) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        TextButton(
+            onClick = onClear,
+            enabled = hasItems,
+        ) {
+            Icon(
+                Icons.Outlined.DeleteSweep,
+                contentDescription = null,
+                tint = Palette.textSecondary,
+                modifier = Modifier.size(Metrics.iconSmall),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.l10n_updates_inbox_screen_clear_all_c043160a), style = NoopType.subhead, color = Palette.textSecondary)
+        }
+        Button(
+            onClick = onMarkRead,
+            enabled = unreadCount > 0,
+            // Filled accent PILL, matching the iOS "Mark all read" button (blue in light, gold in
+            // dark). Icon + label inherit the button's contentColor.
+            shape = RoundedCornerShape(percent = 50),
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Palette.accent,
+                contentColor = if (Palette.isLight) Color.White else Palette.goldDeepText,
+                disabledContainerColor = Palette.surfaceInset,
+                disabledContentColor = Palette.textTertiary,
+            ),
+        ) {
+            Icon(
+                Icons.Outlined.DoneAll,
+                contentDescription = null,
+                modifier = Modifier.size(Metrics.iconSmall),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.l10n_updates_inbox_screen_mark_all_read_8958e22c), style = NoopType.subhead)
         }
     }
 }

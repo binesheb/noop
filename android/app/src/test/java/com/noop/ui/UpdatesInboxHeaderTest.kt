@@ -1,6 +1,16 @@
 package com.noop.ui
 
 import android.app.Application
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import com.noop.R
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.robolectric.RuntimeEnvironment
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -18,6 +28,32 @@ import org.robolectric.annotation.Config
 @Config(sdk = [33], application = Application::class, qualifiers = "de")
 class UpdatesInboxHeaderTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test
+    @Config(qualifiers = "en-rUS-w420dp-h360dp")
+    fun narrowInboxActionsWrapAndKeepDistinctEnabledStates() {
+        var hasItems by mutableStateOf(true)
+        var unread by mutableStateOf(2)
+        val app = RuntimeEnvironment.getApplication()
+        val clear = app.getString(R.string.l10n_updates_inbox_screen_clear_all_c043160a)
+        val mark = app.getString(R.string.l10n_updates_inbox_screen_mark_all_read_8958e22c)
+        val actions = mutableListOf<String>()
+        compose.setContent {
+            Box(Modifier.width(180.dp)) {
+                UpdatesInboxActions(hasItems, unread,
+                    onClear = { actions.add("clear"); hasItems = false },
+                    onMarkRead = { actions.add("read"); unread = 0 })
+            }
+        }
+        val clearNode = compose.onNodeWithText(clear).assertIsDisplayed()
+        val markNode = compose.onNodeWithText(mark).assertIsDisplayed()
+        assertTrue(markNode.fetchSemanticsNode().boundsInRoot.top > clearNode.fetchSemanticsNode().boundsInRoot.top)
+        markNode.performClick()
+        markNode.assertIsNotEnabled()
+        clearNode.performClick()
+        clearNode.assertIsNotEnabled()
+        compose.runOnIdle { assertEquals(listOf("read", "clear"), actions) }
+    }
 
     @Test
     fun localizedSummaryFollowsActualInboxState() {
