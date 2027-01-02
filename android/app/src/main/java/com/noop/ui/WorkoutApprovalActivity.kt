@@ -12,7 +12,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -134,16 +135,14 @@ class WorkoutApprovalActivity : ComponentActivity() {
                             Button(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = { error = false; editId = current.id }) {
                                 Text(stringResource(R.string.workout_approval_edit))
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(Metrics.space4)) {
-                                TextButton(enabled = !busy, onClick = { decide(current, false) }) {
-                                    Text(stringResource(R.string.workout_approval_reject))
-                                }
-                                TextButton(enabled = !busy, onClick = {
+                            WorkoutApprovalSecondaryActions(
+                                enabled = !busy, onReject = { decide(current, false) },
+                                onLater = {
                                     cursor = currentIndex + 1
                                     error = false
                                     editId = null
-                                }) { Text(stringResource(R.string.workout_approval_later)) }
-                            }
+                                },
+                            )
                         }
                     }
                 }
@@ -218,6 +217,20 @@ class WorkoutApprovalActivity : ComponentActivity() {
     companion object {
         fun open(context: Context) {
             context.startActivity(Intent(context, WorkoutApprovalActivity::class.java))
+        }
+    }
+}
+
+/** Keep both explicit secondary decisions reachable at narrow widths and large text sizes. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun WorkoutApprovalSecondaryActions(enabled: Boolean, onReject: () -> Unit, onLater: () -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Metrics.space4)) {
+        TextButton(enabled = enabled, onClick = onReject) {
+            Text(stringResource(R.string.workout_approval_reject))
+        }
+        TextButton(enabled = enabled, onClick = onLater) {
+            Text(stringResource(R.string.workout_approval_later))
         }
     }
 }
