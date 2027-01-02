@@ -39,7 +39,8 @@ class UpdatesInboxHeaderTest {
         val mark = app.getString(R.string.l10n_updates_inbox_screen_mark_all_read_8958e22c)
         val actions = mutableListOf<String>()
         compose.setContent {
-            Box(Modifier.width(180.dp)) {
+            // Keep below the combined minimum button widths even with Robolectric fonts.
+            Box(Modifier.width(100.dp)) {
                 UpdatesInboxActions(hasItems, unread,
                     onClear = { actions.add("clear"); hasItems = false },
                     onMarkRead = { actions.add("read"); unread = 0 })
