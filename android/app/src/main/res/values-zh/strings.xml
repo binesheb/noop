@@ -2923,4 +2923,5 @@
     <string name="l10n_app_changelog_last_heartbeat_clearly_marked_9dea6be8">清楚标注上次心率读数</string>
     <string name="l10n_app_changelog_feel_your_live_heartbeat_11abdee3">感受实时心跳</string>
     <string name="l10n_app_changelog_honest_live_heartbeat_trace_5caacc6e">真实的实时心率曲线</string>
+    <string name="l10n_app_changelog_quiet_update_progress_dd143e58">安静的更新进度</string>
 </resources>

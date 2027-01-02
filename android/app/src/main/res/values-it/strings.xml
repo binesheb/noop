@@ -2922,4 +2922,5 @@
     <string name="l10n_app_changelog_last_heartbeat_clearly_marked_9dea6be8">Ultimo battito indicato chiaramente</string>
     <string name="l10n_app_changelog_feel_your_live_heartbeat_11abdee3">Senti il tuo battito in tempo reale</string>
     <string name="l10n_app_changelog_honest_live_heartbeat_trace_5caacc6e">Traccia cardiaca in tempo reale affidabile</string>
+    <string name="l10n_app_changelog_quiet_update_progress_dd143e58">Avanzamento aggiornamento discreto</string>
 </resources>

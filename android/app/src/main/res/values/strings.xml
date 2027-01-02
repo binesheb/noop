@@ -2983,4 +2983,5 @@
     <string name="l10n_app_changelog_last_heartbeat_clearly_marked_9dea6be8">Last heartbeat clearly marked</string>
     <string name="l10n_app_changelog_feel_your_live_heartbeat_11abdee3">Feel your live heartbeat</string>
     <string name="l10n_app_changelog_honest_live_heartbeat_trace_5caacc6e">Honest live heartbeat trace</string>
+    <string name="l10n_app_changelog_quiet_update_progress_dd143e58">Quiet update progress</string>
 </resources>
