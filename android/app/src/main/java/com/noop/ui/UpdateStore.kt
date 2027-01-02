@@ -313,6 +313,7 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
         /** Deep-link key a What's New row routes to (#984). `AppRoot`'s `onDeepLink` maps it to the
          *  changelog sheet; any key it does not know is ignored, so this must stay in step with it. */
         const val WHATS_NEW_DEEP_LINK = "whatsNew"
+        const val SOFTWARE_UPDATE_DEEP_LINK = "softwareUpdate"
 
         /**
          * What a tap on [item] should open, or null when the row is purely informational (#984).
@@ -323,10 +324,23 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
          *
          * The kind fallback exists for rows posted BEFORE the fix: a What's New item already sitting in
          * someone's inbox carries no `deepLink`, and without this it would stay inert until the next
-         * release replaced it. New rows carry the key themselves.
+         * release replaced it. What's New seeding carries its explicit key. Availability rows keep
+         * their existing persisted shape; the kind supplies their manual-check action.
          */
-        fun deepLinkTarget(item: UpdateItem): String? =
-            item.deepLink ?: WHATS_NEW_DEEP_LINK.takeIf { item.kind == UpdateKind.WHATS_NEW }
+        fun deepLinkTarget(item: UpdateItem): String? = item.deepLink ?: when (item.kind) {
+            UpdateKind.WHATS_NEW -> WHATS_NEW_DEEP_LINK
+            // Old availability rows intentionally had no stored route. They are actionable too.
+            UpdateKind.NEW_VERSION -> SOFTWARE_UPDATE_DEEP_LINK
+            else -> null
+        }
+
+        /** Only an explicit software-update row tap enters the existing manual checker.
+         * No controller (e.g. a preview) falls back to the existing More shortcut. */
+        internal fun openSoftwareUpdateLink(key: String, manualCheck: (() -> Unit)?, openMore: () -> Unit): Boolean {
+            if (key != SOFTWARE_UPDATE_DEEP_LINK) return false
+            (manualCheck ?: openMore)()
+            return true
+        }
 
         /** Inbox guard-rails (#521). Cap the informational ([UpdateKind.READING]/[WHATS_NEW]) backlog and
          *  collapse an identical informational post landing within this window into the existing row, so

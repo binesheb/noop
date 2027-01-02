@@ -555,6 +555,7 @@ fun AppRoot(
     // the Today cards and the import path post to the same inbox this sheet renders.
     val context = androidx.compose.ui.platform.LocalContext.current
     val updateStore = remember { UpdateStore.from(context) }
+    val inboxUpdater = LocalUpdateController.current
     var showUpdatesInbox by remember { mutableStateOf(false) }
     // #984: the changelog sheet a What's New inbox row opens. Held here (not inside the inbox) so it
     // survives the inbox sheet closing — the tap dismisses the inbox and presents this over the app.
@@ -944,7 +945,12 @@ fun AppRoot(
                         // route table. Before this it fell to `else` and the tap did nothing at all.
                         if (key == UpdateStore.WHATS_NEW_DEEP_LINK) {
                             showWhatsNewFromInbox = true
-                        } else {
+                        } else if (!UpdateStore.openSoftwareUpdateLink(
+                                key, inboxUpdater?.let { it::manual },
+                                openMore = { nav.navigateTopLevel(Destination.More.route) },
+                            )) {
+                            // The software-update tap is handled by the shared controller above;
+                            // no download or installation is triggered here.
                             val route = when (key) {
                                 "trends" -> Destination.Trends.route
                                 else -> null

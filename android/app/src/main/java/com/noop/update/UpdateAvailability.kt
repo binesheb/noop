@@ -224,8 +224,9 @@ object UpdateWatch {
                     com.noop.R.string.l10n_updates_noop_1s_is_available_05d8ef55, available.version),
                 message = UpdateAvailability.composeMessage(
                     body = context.getString(
-                        com.noop.R.string.l10n_updates_youre_on_1s_open_settings_and_35b9e135,
-                        currentVersion, available.version),
+                        com.noop.R.string.updater_versions,
+                        currentVersion, available.version) + "\n" + context.getString(
+                            com.noop.R.string.l10n_settings_screen_check_for_updates_736b9062),
                     sideload = null,
                     notes = available.notes,
                 ),

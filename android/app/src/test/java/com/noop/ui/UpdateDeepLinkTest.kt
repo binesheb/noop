@@ -1,6 +1,8 @@
 package com.noop.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -39,6 +41,24 @@ class UpdateDeepLinkTest {
         val legacyRow = UpdateItem(kind = UpdateKind.WHATS_NEW, title = "NOOP 9.2.3", message = "m")
         assertNull("precondition: the old row carries no link", legacyRow.deepLink)
         assertEquals(UpdateStore.WHATS_NEW_DEEP_LINK, UpdateStore.deepLinkTarget(legacyRow))
+    }
+
+    @Test
+    fun availableVersionRowsOpenTheManualCheckerIncludingLegacyRows() {
+        val key = UpdateStore.deepLinkTarget(item(UpdateKind.NEW_VERSION))
+        assertEquals(UpdateStore.SOFTWARE_UPDATE_DEEP_LINK, key)
+        var checks = 0
+        var more = 0
+        assertTrue(UpdateStore.openSoftwareUpdateLink(requireNotNull(key), { checks++ }, { more++ }))
+        assertEquals(1, checks)
+        assertEquals(0, more)
+        assertTrue(UpdateStore.openSoftwareUpdateLink(requireNotNull(key), null, { more++ }))
+        assertEquals(1, checks)
+        assertEquals(1, more)
+        assertFalse(UpdateStore.openSoftwareUpdateLink(UpdateStore.WHATS_NEW_DEEP_LINK, { checks++ }, { more++ }))
+        assertEquals(1, checks)
+        assertEquals(1, more)
+        assertEquals("trends", UpdateStore.deepLinkTarget(item(UpdateKind.NEW_VERSION, "trends")))
     }
 
     /** An explicit link always wins, so the fallback can never hijack a row that names its own target. */
