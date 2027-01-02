@@ -4,7 +4,15 @@ import android.app.Application
 import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollAction
@@ -41,6 +49,33 @@ class BackupMergeProgressBodyTest {
         compose.onNodeWithText(elapsed).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(estimate).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(message).performScrollTo().assertExists()
+    }
+
+    @Test fun unknownStagePosesStillWithoutLosingMeasuredProgress() {
+        var still by mutableStateOf(true)
+        var fraction by mutableStateOf<Float?>(null)
+        var running by mutableStateOf(true)
+        compose.setContent {
+            BackupMergeProgressBody("Checking backup", "Elapsed: 00:04", null, running, fraction, still)
+        }
+        val indeterminate = SemanticsMatcher.expectValue(
+            SemanticsProperties.ProgressBarRangeInfo, ProgressBarRangeInfo.Indeterminate,
+        )
+        compose.onNode(indeterminate).assertWidthIsEqualTo(Metrics.sparkWidthWide)
+            .assertHeightIsEqualTo(Metrics.space2)
+        compose.onNodeWithText("Checking backup").assertIsDisplayed()
+        compose.onNodeWithText("Elapsed: 00:04").assertIsDisplayed()
+        compose.runOnIdle { still = false }
+        compose.onNode(indeterminate).assertExists()
+        compose.runOnIdle { still = true; fraction = 0.25f }
+        val measured = SemanticsMatcher.expectValue(
+            SemanticsProperties.ProgressBarRangeInfo, ProgressBarRangeInfo(0.25f, 0f..1f),
+        )
+        compose.onNode(measured).assertExists()
+        compose.onNode(indeterminate).assertDoesNotExist()
+        compose.runOnIdle { running = false }
+        compose.onNode(measured).assertDoesNotExist()
+        compose.onNode(indeterminate).assertDoesNotExist()
     }
 
     @Test fun olderSnapshotRemainsReachableAndSelectsExactUri() {
