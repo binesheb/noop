@@ -42,6 +42,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -342,7 +343,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
             } else {
                 live.lastSyncAt?.let { at ->
                     Text(
-                        uiString(R.string.l10n_live_screen_history_synced_relativeago_at_0ece753a, relativeAgo(at)),
+                        uiString(R.string.l10n_live_screen_history_synced_relativeago_at_0ece753a, rememberHistorySyncAge(at)),
                         style = NoopType.footnote,
                         color = Palette.textTertiary,
                         modifier = Modifier.fillMaxWidth(),
@@ -1084,8 +1085,9 @@ private fun connectionModeColor(live: LiveState, activeConnection: Boolean): Col
     else -> Palette.metricRose
 }
 
+@Composable
 private fun lastSyncLabel(live: LiveState): String =
-    live.lastSyncAt?.let { relativeAgo(it) } ?: "Never"
+    live.lastSyncAt?.let { rememberHistorySyncAge(it, refresh = !live.backfilling) } ?: "Never"
 
 // MARK: - Body console (focal HR ring + live physiology)
 
@@ -1491,6 +1493,18 @@ internal fun relativeAgo(epochSec: Long, nowSec: Long = System.currentTimeMillis
         d < 86_400L -> "${d / 3600L} h ago"
         else -> "${d / 86_400L} d ago"
     }
+}
+
+/** Age of the confirmed last sync, refreshed only while this readout is visible and idle.
+ * This local clock never requests a strap sync; callers preserve the existing sync/error states. */
+@Composable
+internal fun rememberHistorySyncAge(epochSec: Long, refresh: Boolean = true, clock: Flow<Long>? = null): String {
+    val nowSec = if (refresh) {
+        val ticks = remember(clock) { clock ?: syncAgeClock() }
+        val tick by ticks.collectAsStateWithLifecycle(initialValue = System.currentTimeMillis() / 1000L)
+        tick
+    } else System.currentTimeMillis() / 1000L
+    return relativeAgo(epochSec, nowSec)
 }
 
 /** Live workout distance from metres, 2-decimal precision, re-labelled to the active system (km / mi). */
